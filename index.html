@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDA EXCHANGE - P2P Digital Marketplace</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b1623;
+      --card-bg: #132235;
+      --card-border: #1e324a;
+      --gold: #eab952;
+      --gold-text: #0b1623;
+      --text-main: #ffffff;
+      --text-muted: #8a9bb0;
+      --green-kyc: #10b981;
+      --nav-bg: #0f1d2e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      padding-bottom: 85px;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .brand {
+      text-align: right;
+    }
+
+    .brand h1 {
+      color: var(--gold);
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .brand p {
+      color: var(--text-muted);
+      font-size: 0.65rem;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    .lang-btn {
+      background-color: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* Title & Post Ad Row */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .top-bar h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .post-ad-btn {
+      background-color: var(--gold);
+      color: var(--gold-text);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Buy / Sell Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--card-border);
+      background-color: var(--card-bg);
+      color: var(--text-muted);
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background-color: var(--gold);
+      color: var(--gold-text);
+      border-color: var(--gold);
+    }
+
+    /* Offer Cards */
+    .offer-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .trader-info {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .trader-rate {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 400;
+    }
+
+    .kyc-badge {
+      color: var(--green-kyc);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .price {
+      color: var(--gold);
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .details-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    .bank-name {
+      font-weight: 600;
+      color: #b0c0d4;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 12px;
+      background-color: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .action-btn:hover {
+      background-color: var(--gold);
+      color: var(--gold-text);
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: var(--nav-bg);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.75rem;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .nav-icon {
+      font-size: 1.1rem;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .modal-box h3 {
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .modal-box input, .modal-box select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: var(--bg-dark);
+      color: white;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-confirm {
+      flex: 1;
+      background: var(--gold);
+      color: var(--gold-text);
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>SDA EXCHANGE ♦</h1>
+      <p>P2P DIGITAL MARKETPLACE</p>
+    </div>
+    <button class="lang-btn" onclick="alert('اللغة الحالية: العربية (AR)')">▾ AR</button>
+  </header>
+
+  <div class="container">
+    <div class="top-bar">
+      <h2>سوق التداول P2P</h2>
+      <button class="post-ad-btn" onclick="openModal('adModal')">+ نشر إعلان</button>
+    </div>
+
+    <div class="tabs">
+      <button id="buyTab" class="tab-btn active" onclick="switchMode('buy')">شراء SDA</button>
+      <button id="sellTab" class="tab-btn" onclick="switchMode('sell')">بيع SDA</button>
+    </div>
+
+    <div id="offersList"></div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a class="nav-item" onclick="setNav(this)">
+      <span class="nav-icon">⌂</span>
+      <span>الرئيسية</span>
+    </a>
+    <a class="nav-item active" onclick="setNav(this)">
+      <span class="nav-icon">⇄</span>
+      <span>السوق</span>
+    </a>
+    <a class="nav-item" onclick="setNav(this)">
+      <span class="nav-icon">▣</span>
+      <span>المحفظة</span>
+    </a>
+    <a class="nav-item" onclick="setNav(this)">
+      <span class="nav-icon">◷</span>
+      <span>الصفقات</span>
+    </a>
+    <a class="nav-item" onclick="setNav(this)">
+      <span class="nav-icon">☺</span>
+      <span>حسابي</span>
+    </a>
+  </nav>
+
+  <!-- Order Modal -->
+  <div id="orderModal" class="modal">
+    <div class="modal-box">
+      <h3 id="modalTitle">شراء SDA</h3>
+      <p id="modalTrader" style="margin-bottom: 10px; font-size: 0.9rem; color: #8a9bb0;"></p>
+      <input type="number" id="amountInput" placeholder="أدخل الكمية (SDA)" oninput="calcTotal()" />
+      <p id="totalPrice" style="margin-bottom: 14px; font-weight: 700; color: var(--gold);">المجموع: 0.00 MAD</p>
+      <div class="modal-actions">
+        <button class="btn-confirm" onclick="confirmOrder()">تأكيد الطلب</button>
+        <button class="btn-cancel" onclick="closeModal('orderModal')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post Ad Modal -->
+  <div id="adModal" class="modal">
+    <div class="modal-box">
+      <h3>نشر إعلان جديد</h3>
+      <input type="text" id="newTrader" placeholder="اسم التاجر" />
+      <input type="number" step="0.01" id="newPrice" placeholder="السعر بالدرهم (MAD)" />
+      <input type="number" id="newAvailable" placeholder="الكمية المتوفرة (SDA)" />
+      <select id="newBank">
+        <option value="CIH Bank">CIH Bank</option>
+        <option value="Attijariwafa Bank">Attijariwafa Bank</option>
+        <option value="Bank of Africa">Bank of Africa</option>
+      </select>
+      <div class="modal-actions">
+        <button class="btn-confirm" onclick="addOffer()">نشر</button>
+        <button class="btn-cancel" onclick="closeModal('adModal')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'buy';
+    let selectedPrice = 0;
+
+    const offers = {
+      buy: [
+        { trader: 'Ahmed Trader', rate: '99.8%', price: 12.50, available: '850', bank: 'CIH Bank' },
+        { trader: 'Crypto Maroc', rate: '98.5%', price: 12.65, available: '1,200', bank: 'Attijariwafa Bank' }
+      ],
+      sell: [
+        { trader: 'Atlas Exchange', rate: '99.2%', price: 12.35, available: '2,500', bank: 'CIH Bank' },
+        { trader: 'Maghreb P2P', rate: '97.9%', price: 12.20, available: '600', bank: 'Bank of Africa' }
+      ]
+    };
+
+    function renderOffers() {
+      const list = document.getElementById('offersList');
+      const btnText = currentMode === 'buy' ? 'شراء SDA الآن' : 'بيع SDA الآن';
+      list.innerHTML = offers[currentMode].map(item => `
+        <div class="offer-card">
+          <div class="card-row">
+            <div class="trader-info">${item.trader} <span class="trader-rate">(${item.rate})</span></div>
+            <span class="kyc-badge">✓ KYC</span>
+          </div>
+          <div class="card-row">
+            <div class="price">MAD ${item.price.toFixed(2)}</div>
+          </div>
+          <div class="details-row">
+            <span>المتوفر: ${item.available} SDA</span>
+            <span class="bank-name">${item.bank}</span>
+          </div>
+          <button class="action-btn" onclick="openOrder('${item.trader}', ${item.price})">${btnText}</button>
+        </div>
+      `).join('');
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('buyTab').classList.toggle('active', mode === 'buy');
+      document.getElementById('sellTab').classList.toggle('active', mode === 'sell');
+      renderOffers();
+    }
+
+    function openOrder(trader, price) {
+      selectedPrice = price;
+      document.getElementById('modalTitle').innerText = (currentMode === 'buy' ? 'شراء SDA من ' : 'بيع SDA إلى ') + trader;
+      document.getElementById('modalTrader').innerText = `السعر: MAD ${price.toFixed(2)}`;
+      document.getElementById('amountInput').value = '';
+      document.getElementById('totalPrice').innerText = 'المجموع: 0.00 MAD';
+      openModal('orderModal');
+    }
+
+    function calcTotal() {
+      const amt = parseFloat(document.getElementById('amountInput').value) || 0;
+      document.getElementById('totalPrice').innerText = `المجموع: ${(amt * selectedPrice).toFixed(2)} MAD`;
+    }
+
+    function confirmOrder() {
+      const amt = document.getElementById('amountInput').value;
+      if (!amt || amt <= 0) return alert('المرجو إدخال كمية صحيحة');
+      alert('تم إرسال طلبك بنجاح! في انتظار تأكيد الطرف الآخر.');
+      closeModal('orderModal');
+    }
+
+    function addOffer() {
+      const trader = document.getElementById('newTrader').value || 'مستخدم جديد';
+      const price = parseFloat(document.getElementById('newPrice').value);
+      const available = document.getElementById('newAvailable').value;
+      const bank = document.getElementById('newBank').value;
+      if (!price || !available) return alert('المرجو ملء السعر والكمية');
+
+      offers[currentMode].unshift({ trader, rate: '100%', price, available, bank });
+      renderOffers();
+      closeModal('adModal');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+    function setNav(el) {
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    renderOffers();
+  </script>
+</body>
+</html>
