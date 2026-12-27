@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -194,7 +194,7 @@
       <button class="btn-outline" onclick="alert('تم تحديث بياناتك البنكية بنجاح')">تحديث بيانات الحساب البنكي</button>
     </section>
   </div>
-<nav class="bottom-nav">
+  <nav class="bottom-nav">
     <div id="nav-home" class="nav-item" onclick="switchPage('home')"><span class="nav-icon">⌂</span><span>الرئيسية</span></div>
     <div id="nav-market" class="nav-item active" onclick="switchPage('market')"><span class="nav-icon">⇄</span><span>السوق</span></div>
     <div id="nav-wallet" class="nav-item" onclick="switchPage('wallet')"><span class="nav-icon">▣</span><span>المحفظة</span></div>
@@ -409,3 +409,197 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDA EXCHANGE - P2P Digital Marketplace</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b1623;
+      --card-bg: #132235;
+      --card-border: #1e324a;
+      --gold: #eab952;
+      --gold-text: #0b1623;
+      --text-main: #ffffff;
+      --text-muted: #8a9bb0;
+      --green-kyc: #10b981;
+      --nav-bg: #0f1d2e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background-color: var(--bg-dark); color: var(--text-main); padding-bottom: 85px; min-height: 100vh; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 20px; border-bottom: 1px solid var(--card-border);
+      position: sticky; top: 0; background: var(--bg-dark); z-index: 50;
+    }
+    .brand h1 { color: var(--gold); font-size: 1.2rem; font-weight: 800; }
+    .brand p { color: var(--text-muted); font-size: 0.65rem; letter-spacing: 1px; font-weight: 600; }
+
+    /* Language Selector */
+    .lang-wrapper { position: relative; }
+    .lang-btn {
+      background-color: var(--card-bg); color: var(--text-main); border: 1px solid var(--card-border);
+      padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+    }
+    .lang-menu {
+      display: none; position: absolute; top: 115%; inset-inline-end: 0;
+      background-color: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 10px; min-width: 145px; overflow: hidden; z-index: 150;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    }
+    .lang-menu.show { display: block; }
+    .lang-option {
+      padding: 10px 14px; font-size: 0.85rem; color: var(--text-main);
+      cursor: pointer; display: flex; justify-content: space-between; border-bottom: 1px solid var(--card-border);
+    }
+    .lang-option:last-child { border-bottom: none; }
+    .lang-option:hover { background-color: var(--gold); color: var(--gold-text); font-weight: 700; }
+
+    .container { max-width: 500px; margin: 0 auto; padding: 20px 16px; }
+    .page-section { display: none; animation: fadeIn 0.25s ease; }
+    .page-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .section-header h2 { font-size: 1.15rem; font-weight: 700; }
+
+    .btn-gold {
+      background-color: var(--gold); color: var(--gold-text); border: none;
+      padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    }
+    .btn-outline {
+      width: 100%; padding: 11px; background: transparent; border: 1px solid var(--gold);
+      color: var(--gold); border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .btn-outline:hover { background: var(--gold); color: var(--gold-text); }
+
+    .card {
+      background-color: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    }
+
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .tab-btn {
+      padding: 12px; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--card-border); background-color: var(--card-bg); color: var(--text-muted);
+    }
+    .tab-btn.active { background-color: var(--gold); color: var(--gold-text); border-color: var(--gold); }
+
+    .card-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .trader-info { font-weight: 700; font-size: 1rem; }
+    .trader-rate { color: var(--text-muted); font-size: 0.85rem; font-weight: 400; }
+    .kyc-badge { color: var(--green-kyc); font-size: 0.8rem; font-weight: 700; }
+    .price { color: var(--gold); font-size: 1.35rem; font-weight: 800; }
+    .details-row { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 14px; }
+
+    .balance-box { text-align: center; padding: 24px 16px; background: linear-gradient(145deg, #16283f, #0f1c2e); }
+    .balance-label { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 6px; }
+    .balance-amount { color: var(--gold); font-size: 2rem; font-weight: 800; }
+    .balance-sub { color: var(--green-kyc); font-size: 0.9rem; font-weight: 600; margin-top: 4px; }
+    .wallet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+
+    .status-badge { padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
+    .status-pending { background: rgba(234, 185, 82, 0.15); color: var(--gold); }
+    .status-done { background: rgba(16, 185, 129, 0.15); color: var(--green-kyc); }
+
+    .profile-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 0; border-bottom: 1px solid var(--card-border);
+    }
+    .profile-item:last-child { border-bottom: none; }
+
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background-color: var(--nav-bg);
+      border-top: 1px solid var(--card-border); display: flex; justify-content: space-around; padding: 10px 0; z-index: 100;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; color: var(--text-muted);
+      font-size: 0.75rem; gap: 4px; cursor: pointer; flex: 1;
+    }
+    .nav-item.active { color: var(--gold); font-weight: 700; }
+    .nav-icon { font-size: 1.15rem; }
+
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      align-items: center; justify-content: center; padding: 16px; z-index: 200;
+    }
+    .modal.show { display: flex; }
+    .modal-box {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 14px; padding: 20px; width: 100%; max-width: 400px;
+    }
+    .modal-box h3 { color: var(--gold); margin-bottom: 12px; }
+    .modal-box input, .modal-box select {
+      width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 8px;
+      border: 1px solid var(--card-border); background: var(--bg-dark); color: white;
+    }
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-cancel {
+      flex: 1; background: transparent; color: var(--text-muted);
+      border: 1px solid var(--card-border); padding: 10px; border-radius: 8px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>SDA EXCHANGE ♦</h1>
+      <p>P2P DIGITAL MARKETPLACE</p>
+    </div>
+    <div class="lang-wrapper">
+      <button class="lang-btn" id="currentLangBtn" onclick="toggleLangMenu()">▾ AR</button>
+      <div class="lang-menu" id="langMenu">
+        <div class="lang-option" onclick="setLanguage('ar')"><span>العربية</span><span>AR</span></div>
+        <div class="lang-option" onclick="setLanguage('en')"><span>English</span><span>EN</span></div>
+        <div class="lang-option" onclick="setLanguage('fr')"><span>Français</span><span>FR</span></div>
+        <div class="lang-option" onclick="setLanguage('es')"><span>Español</span><span>ES</span></div>
+        <div class="lang-option" onclick="setLanguage('ru')"><span>Русский</span><span>RU</span></div>
+        <div class="lang-option" onclick="setLanguage('zh')"><span>中文</span><span>ZH</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <section id="page-home" class="page-section">
+      <div class="card balance-box">
+        <div class="balance-label" data-i18n="estBalance">إجمالي رصيدك التقديري</div>
+        <div class="balance-amount" id="homeBalanceSDA">1,450.00 SDA</div>
+        <div class="balance-sub" id="homeBalanceMAD">≈ 18,125.00 MAD</div>
+        <div class="wallet-actions">
+          <button class="btn-gold" onclick="switchPage('market')" data-i18n="startTrade">ابدأ التداول P2P</button>
+          <button class="btn-outline" onclick="switchPage('wallet')" data-i18n="manageWallet">إدارة المحفظة</button>
+        </div>
+      </div>
+      <div class="section-header"><h2 data-i18n="marketStats">مؤشرات السوق المباشرة</h2></div>
+      <div class="card">
+        <div class="card-row"><span data-i18n="rateLabel">سعر SDA / MAD</span><span style="color: var(--gold); font-weight: 800;">12.50 MAD</span></div>
+        <div class="card-row" style="margin-bottom: 0;"><span data-i18n="volLabel">حجم التداول (24 ساعة)</span><span style="color: var(--green-kyc); font-weight: 700;">48,900 SDA</span></div>
+      </div>
+    </section>
+
+    <section id="page-market" class="page-section active">
+      <div class="section-header">
+        <h2 data-i18n="marketTitle">سوق التداول P2P</h2>
+        <button class="btn-gold" onclick="openModal('adModal')" data-i18n="postAd">+ نشر إعلان</button>
+      </div>
+      <div class="tabs">
+        <button id="buyTab" class="tab-btn active" onclick="switchMode('buy')" data-i18n="buyTab">شراء SDA</button>
+        <button id="sellTab" class="tab-btn" onclick="switchMode('sell')" data-i18n="sellTab">بيع SDA</button>
+      </div>
+      <div id="offersList"></div>
+    </section>
+
+    <section id="page-wallet" class="page-section">
+      <div class="section-header"><h2 data-i18n="walletTitle">محفظتي الرقمية</h2></div>
+      <div class="card balance-box">
+        <div class="balance-label" data-i18n="availBalance">الرصيد المتاح للتداول</div>
+        <div class="balance-amount" id="walletBalance">1,450.00 SDA</div>
+        <div class="balance-sub" id="walletMad">18,125.00 MAD</div>
+        <div class="wallet-actions">
+          <button class="btn-gold" onclick="openWalletAction('deposit')" data-i18n="depositBtn">+ إيداع SDA</button>
