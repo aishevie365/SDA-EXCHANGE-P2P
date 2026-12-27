@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SDA EXCHANGE - P2P Digital Marketplace</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https://googleapis.com https://gstatic.com;">
+  <title>SDA EXCHANGE - Secure P2P Marketplace</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
@@ -15,6 +16,7 @@
       --text-main: #ffffff;
       --text-muted: #8a9bb0;
       --green-kyc: #10b981;
+      --red-alert: #ef4444;
       --nav-bg: #0f1d2e;
     }
 
@@ -23,11 +25,15 @@
 
     header {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 16px 20px; border-bottom: 1px solid var(--card-border);
+      padding: 14px 18px; border-bottom: 1px solid var(--card-border);
       position: sticky; top: 0; background: var(--bg-dark); z-index: 50;
     }
-    .brand h1 { color: var(--gold); font-size: 1.2rem; font-weight: 800; }
+    .brand h1 { color: var(--gold); font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
     .brand p { color: var(--text-muted); font-size: 0.65rem; letter-spacing: 1px; font-weight: 600; }
+    .shield-tag {
+      background: rgba(16, 185, 129, 0.15); color: var(--green-kyc);
+      border: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.65rem; padding: 2px 6px; border-radius: 6px;
+    }
 
     .lang-wrapper { position: relative; }
     .lang-btn {
@@ -38,7 +44,7 @@
       display: none; position: absolute; top: 115%; inset-inline-end: 0;
       background-color: var(--card-bg); border: 1px solid var(--card-border);
       border-radius: 10px; min-width: 145px; overflow: hidden; z-index: 150;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.6);
     }
     .lang-menu.show { display: block; }
     .lang-option {
@@ -48,13 +54,13 @@
     .lang-option:last-child { border-bottom: none; }
     .lang-option:hover { background-color: var(--gold); color: var(--gold-text); font-weight: 700; }
 
-    .container { max-width: 500px; margin: 0 auto; padding: 20px 16px; }
+    .container { max-width: 500px; margin: 0 auto; padding: 18px 16px; }
     .page-section { display: none; animation: fadeIn 0.25s ease; }
     .page-section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-    .section-header h2 { font-size: 1.15rem; font-weight: 700; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .section-header h2 { font-size: 1.1rem; font-weight: 700; }
 
     .btn-gold {
       background-color: var(--gold); color: var(--gold-text); border: none;
@@ -65,13 +71,24 @@
       color: var(--gold); border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: 0.2s;
     }
     .btn-outline:hover { background: var(--gold); color: var(--gold-text); }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15); color: var(--red-alert);
+      border: 1px solid rgba(239, 68, 68, 0.4); padding: 6px 10px; border-radius: 8px;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
 
     .card {
       background-color: var(--card-bg); border: 1px solid var(--card-border);
-      border-radius: 14px; padding: 18px; margin-bottom: 16px;
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
     }
 
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .security-banner {
+      background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 12px; padding: 10px 14px; margin-bottom: 16px;
+      display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: #cbd5e1;
+    }
+
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
     .tab-btn {
       padding: 12px; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer;
       border: 1px solid var(--card-border); background-color: var(--card-bg); color: var(--text-muted);
@@ -80,24 +97,26 @@
 
     .card-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .trader-info { font-weight: 700; font-size: 1rem; }
-    .trader-rate { color: var(--text-muted); font-size: 0.85rem; font-weight: 400; }
-    .kyc-badge { color: var(--green-kyc); font-size: 0.8rem; font-weight: 700; }
+    .trader-rate { color: var(--text-muted); font-size: 0.82rem; font-weight: 400; }
+    .kyc-badge { color: var(--green-kyc); font-size: 0.78rem; font-weight: 700; }
     .price { color: var(--gold); font-size: 1.35rem; font-weight: 800; }
     .details-row { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 14px; }
 
-    .balance-box { text-align: center; padding: 24px 16px; background: linear-gradient(145deg, #16283f, #0f1c2e); }
+    .balance-box { text-align: center; padding: 22px 16px; background: linear-gradient(145deg, #16283f, #0f1c2e); }
     .balance-label { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 6px; }
     .balance-amount { color: var(--gold); font-size: 2rem; font-weight: 800; }
-    .balance-sub { color: var(--green-kyc); font-size: 0.9rem; font-weight: 600; margin-top: 4px; }
-    .wallet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    .balance-sub { color: var(--green-kyc); font-size: 0.88rem; font-weight: 600; margin-top: 4px; }
+    .escrow-lock { font-size: 0.78rem; color: #fbbf24; margin-top: 6px; font-weight: 600; }
+    .wallet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
 
     .status-badge { padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
     .status-pending { background: rgba(234, 185, 82, 0.15); color: var(--gold); }
     .status-done { background: rgba(16, 185, 129, 0.15); color: var(--green-kyc); }
+    .status-dispute { background: rgba(239, 68, 68, 0.15); color: var(--red-alert); }
 
     .profile-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 0; border-bottom: 1px solid var(--card-border);
+      padding: 13px 0; border-bottom: 1px solid var(--card-border);
     }
     .profile-item:last-child { border-bottom: none; }
 
@@ -113,7 +132,7 @@
     .nav-icon { font-size: 1.15rem; }
 
     .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
       align-items: center; justify-content: center; padding: 16px; z-index: 200;
     }
     .modal.show { display: flex; }
@@ -121,8 +140,8 @@
       background: var(--card-bg); border: 1px solid var(--card-border);
       border-radius: 14px; padding: 20px; width: 100%; max-width: 400px;
     }
-    .modal-box h3 { color: var(--gold); margin-bottom: 12px; }
-    .modal-box input, .modal-box select {
+    .modal-box h3 { color: var(--gold); margin-bottom: 10px; }
+    .modal-box input, .modal-box select, .modal-box textarea {
       width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 8px;
       border: 1px solid var(--card-border); background: var(--bg-dark); color: white;
     }
@@ -131,14 +150,18 @@
       flex: 1; background: transparent; color: var(--text-muted);
       border: 1px solid var(--card-border); padding: 10px; border-radius: 8px; cursor: pointer;
     }
+    .anti-scam-box {
+      background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5; font-size: 0.78rem; padding: 8px 10px; border-radius: 8px; margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
 
   <header>
     <div class="brand">
-      <h1>SDA EXCHANGE ♦</h1>
-      <p>P2P DIGITAL MARKETPLACE</p>
+      <h1>SDA EXCHANGE ♦ <span class="shield-tag">🛡️ ESCROW</span></h1>
+      <p>ENCRYPTED P2P MARKETPLACE</p>
     </div>
     <div class="lang-wrapper">
       <button class="lang-btn" id="currentLangBtn" onclick="toggleLangMenu()">▾ AR</button>
@@ -154,88 +177,38 @@
   </header>
 
   <div class="container">
+    <div class="security-banner">
+      <span>🔒</span>
+      <span data-i18n="escrowNotice">جميع الصفقات محمية بنظام الضمان الذكي (Escrow) وتشفير SHA-256 لحماية البائع والمشتري.</span>
+    </div>
+
     <section id="page-home" class="page-section">
       <div class="card balance-box">
         <div class="balance-label" data-i18n="estBalance">إجمالي رصيدك التقديري</div>
         <div class="balance-amount" id="homeBalanceSDA">1,450.00 SDA</div>
         <div class="balance-sub" id="homeBalanceMAD">≈ 18,125.00 MAD</div>
+        <div class="escrow-lock" id="homeEscrowLock">🔒 محجوز في الضمان: 0.00 SDA</div>
         <div class="wallet-actions">
           <button class="btn-gold" onclick="switchPage('market')" data-i18n="startTrade">ابدأ التداول P2P</button>
           <button class="btn-outline" onclick="switchPage('wallet')" data-i18n="manageWallet">إدارة المحفظة</button>
         </div>
-      </div>
-      <div class="section-header"><h2 data-i18n="marketStats">مؤشرات السوق المباشرة</h2></div>
-      <div class="card">
-        <div class="card-row"><span data-i18n="rateLabel">سعر SDA / MAD</span><span style="color: var(--gold); font-weight: 800;">12.50 MAD</span></div>
-        <div class="card-row" style="margin-bottom: 0;"><span data-i18n="volLabel">حجم التداول (24 ساعة)</span><span style="color: var(--green-kyc); font-weight: 700;">48,900 SDA</span></div>
-      </div>
-    </section>
-
-    <section id="page-market" class="page-section active">
-      <div class="section-header">
-        <h2 data-i18n="marketTitle">سوق التداول P2P</h2>
-        <button class="btn-gold" onclick="openModal('adModal')" data-i18n="postAd">+ نشر إعلان</button>
-      </div>
-      <div class="tabs">
-        <button id="buyTab" class="tab-btn active" onclick="switchMode('buy')" data-i18n="buyTab">شراء SDA</button>
-        <button id="sellTab" class="tab-btn" onclick="switchMode('sell')" data-i18n="sellTab">بيع SDA</button>
-      </div>
-      <div id="offersList"></div>
-    </section>
-
-    <section id="page-wallet" class="page-section">
-      <div class="section-header"><h2 data-i18n="walletTitle">محفظتي الرقمية</h2></div>
-      <div class="card balance-box">
-        <div class="balance-label" data-i18n="availBalance">الرصيد المتاح للتداول</div>
-        <div class="balance-amount" id="walletBalance">1,450.00 SDA</div>
-        <div class="balance-sub" id="walletMad">18,125.00 MAD</div>
-        <div class="wallet-actions">
-          <button class="btn-gold" onclick="openWalletAction('deposit')" data-i18n="depositBtn">+ إيداع SDA</button>
-          <button class="btn-outline" onclick="openWalletAction('withdraw')" data-i18n="withdrawBtn">↑ سحب SDA</button>
-        </div>
-      </div>
-      <div class="card">
-        <h3 style="font-size: 0.95rem; margin-bottom: 10px; color: var(--gold);" data-i18n="walletAddr">عنوان محفظتك (SDA Network)</h3>
-        <div style="background: var(--bg-dark); padding: 10px; border-radius: 8px; font-size: 0.8rem; color: var(--text-muted); word-break: break-all;">0x89F4b2C91E3a74D09c6B12A85e4F9012C7D3A1B9</div>
-      </div>
-    </section>
-
-    <section id="page-deals" class="page-section">
-      <div class="section-header"><h2 data-i18n="dealsTitle">سجل الصفقات والطلبات</h2></div>
-      <div id="dealsList"></div>
-    </section>
-
-    <section id="page-profile" class="page-section">
-      <div class="section-header">
-        <h2 data-i18n="profileTitle">الملف الشخصي</h2>
-        <span class="kyc-badge">✓ KYC</span>
-      </div>
-      <div class="card">
-        <div class="profile-item"><span style="color: var(--text-muted);" data-i18n="usernameLabel">اسم المستخدم</span><strong>aishevie365</strong></div>
-        <div class="profile-item"><span style="color: var(--text-muted);" data-i18n="compRateLabel">نسبة إتمام الصفقات</span><strong style="color: var(--green-kyc);">99.5%</strong></div>
-        <div class="profile-item"><span style="color: var(--text-muted);" data-i18n="payMethodLabel">وسيلة الدفع المفضلة</span><strong>CIH Bank</strong></div>
-        <div class="profile-item"><span style="color: var(--text-muted);">RIB</span><strong>230 780 **** **** 0014</strong></div>
-      </div>
-      <button class="btn-outline" onclick="alert('OK')" data-i18n="updateBankBtn">تحديث بيانات الحساب البنكي</button>
-    </section>
-  </div>
-
   <nav class="bottom-nav">
     <div id="nav-home" class="nav-item" onclick="switchPage('home')"><span class="nav-icon">⌂</span><span data-i18n="navHome">الرئيسية</span></div>
     <div id="nav-market" class="nav-item active" onclick="switchPage('market')"><span class="nav-icon">⇄</span><span data-i18n="navMarket">السوق</span></div>
     <div id="nav-wallet" class="nav-item" onclick="switchPage('wallet')"><span class="nav-icon">▣</span><span data-i18n="navWallet">المحفظة</span></div>
     <div id="nav-deals" class="nav-item" onclick="switchPage('deals')"><span class="nav-icon">◷</span><span data-i18n="navDeals">الصفقات</span></div>
-    <div id="nav-profile" class="nav-item" onclick="switchPage('profile')"><span class="nav-icon">☺</span><span data-i18n="navProfile">حسابي</span></div>
+    <div id="nav-profile" class="nav-item" onclick="switchPage('profile')"><span class="nav-icon">🛡️</span><span data-i18n="navProfile">الأمان</span></div>
   </nav>
 
   <div id="orderModal" class="modal">
     <div class="modal-box">
       <h3 id="modalTitle">SDA</h3>
-      <p id="modalTrader" style="margin-bottom: 10px; font-size: 0.9rem; color: #8a9bb0;"></p>
+      <p id="modalTrader" style="margin-bottom: 8px; font-size: 0.9rem; color: #8a9bb0;"></p>
+      <div class="anti-scam-box" data-i18n="antiScamWarn">⚠️ تنبيه أمني: تأكد من مطابقة اسم صاحب الحساب البنكي مع اسم التاجر الموثق. سيتم حجز العملات في الضمان فوراً.</div>
       <input type="number" id="amountInput" placeholder="SDA" oninput="calcTotal()" />
       <p id="totalPrice" style="margin-bottom: 14px; font-weight: 700; color: var(--gold);">0.00 MAD</p>
       <div class="modal-actions">
-        <button class="btn-gold" style="flex:1;" onclick="confirmOrder()" data-i18n="confirmBtn">تأكيد</button>
+        <button class="btn-gold" style="flex:1;" onclick="confirmOrder()" data-i18n="confirmBtn">تأكيد وحجز الضمان</button>
         <button class="btn-cancel" onclick="closeModal('orderModal')" data-i18n="cancelBtn">إلغاء</button>
       </div>
     </div>
@@ -253,7 +226,7 @@
         <option value="Bank of Africa">Bank of Africa</option>
       </select>
       <div class="modal-actions">
-        <button class="btn-gold" style="flex:1;" onclick="addOffer()" data-i18n="publishBtn">نشر</button>
+        <button class="btn-gold" style="flex:1;" onclick="requirePin(addOffer)" data-i18n="publishBtn">نشر</button>
         <button class="btn-cancel" onclick="closeModal('adModal')" data-i18n="cancelBtn">إلغاء</button>
       </div>
     </div>
@@ -270,85 +243,125 @@
     </div>
   </div>
 
-  <script>
+  <div id="pinModal" class="modal">
+    <div class="modal-box">
+      <h3 id="pinModalTitle">🔐 رمز الحماية PIN (4 أرقام)</h3>
+      <p id="pinModalDesc" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;"></p>
+      <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••" style="text-align:center; font-size:1.4rem; letter-spacing:8px;" />
+      <div class="modal-actions">
+        <button class="btn-gold" style="flex:1;" onclick="submitPin()" data-i18n="confirmBtn">تأكيد</button>
+        <button class="btn-cancel" onclick="closeModal('pinModal')" data-i18n="cancelBtn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="disputeModal" class="modal">
+    <div class="modal-box">
+      <h3 style="color:var(--red-alert);">⚠️ فتح نزاع (Escrow Dispute)</h3>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px;">سيتم تجميد العملات في خزينة الضمان فوراً لحين مراجعة الإدارة.</p>
+      <textarea id="disputeReason" rows="3" placeholder="اكتب سبب النزاع ورقم مرجع التحويل البنكي..."></textarea>
+      <div class="modal-actions">
+        <button class="btn-gold" style="flex:1; background:var(--red-alert); color:white;" onclick="submitDispute()">تجميد وفتح نزاع</button>
+        <button class="btn-cancel" onclick="closeModal('disputeModal')" data-i18n="cancelBtn">إلغاء</button>
+      </div>
+    </div>
+  </div>  <script>
     const translations = {
       ar: {
-        dir: 'rtl', code: 'AR', estBalance: 'إجمالي رصيدك التقديري', startTrade: 'ابدأ التداول P2P', manageWallet: 'إدارة المحفظة',
-        marketStats: 'مؤشرات السوق المباشرة', rateLabel: 'سعر SDA / MAD', volLabel: 'حجم التداول (24 ساعة)',
+        dir: 'rtl', code: 'AR', escrowNotice: 'جميع الصفقات محمية بنظام الضمان الذكي (Escrow) وتشفير SHA-256 لحماية البائع والمشتري.',
+        estBalance: 'إجمالي رصيدك التقديري', startTrade: 'ابدأ التداول P2P', manageWallet: 'إدارة المحفظة',
+        marketStats: 'مؤشرات الأمان والسوق', rateLabel: 'سعر SDA / MAD', secLevel: 'مستوى الحماية', volLabel: 'حجم التداول المحمي (24س)',
         marketTitle: 'سوق التداول P2P', postAd: '+ نشر إعلان', buyTab: 'شراء SDA', sellTab: 'بيع SDA',
         buyNow: 'شراء SDA الآن', sellNow: 'بيع SDA الآن', available: 'المتوفر',
         walletTitle: 'محفظتي الرقمية', availBalance: 'الرصيد المتاح للتداول', depositBtn: '+ إيداع SDA', withdrawBtn: '↑ سحب SDA',
-        walletAddr: 'عنوان محفظتك (SDA Network)', dealsTitle: 'سجل الصفقات والطلبات',
-        profileTitle: 'الملف الشخصي', usernameLabel: 'اسم المستخدم', compRateLabel: 'نسبة إتمام الصفقات',
-        payMethodLabel: 'وسيلة الدفع المفضلة', updateBankBtn: 'تحديث بيانات الحساب البنكي',
-        navHome: 'الرئيسية', navMarket: 'السوق', navWallet: 'المحفظة', navDeals: 'الصفقات', navProfile: 'حسابي',
+        walletAddr: 'عنوان محفظتك (SDA Network)', dealsTitle: 'سجل الصفقات والضمان',
+        profileTitle: 'مركز الأمان والحساب', usernameLabel: 'اسم المستخدم', compRateLabel: 'نسبة إتمام الصفقات',
+        payMethodLabel: 'وسيلة الدفع المفضلة', changePinBtn: '🔐 تعيين / تغيير رمز الحماية PIN',
+        navHome: 'الرئيسية', navMarket: 'السوق', navWallet: 'المحفظة', navDeals: 'الصفقات', navProfile: 'الأمان',
         confirmBtn: 'تأكيد', cancelBtn: 'إلغاء', newAdTitle: 'نشر إعلان جديد', publishBtn: 'نشر',
-        statusDone: 'مكتملة', statusPending: 'قيد التنفيذ', confirmReceive: 'تأكيد الاستلام', totalLabel: 'المجموع'
+        statusDone: 'مكتملة', statusPending: '🔒 في الضمان', statusDispute: '⚠️ نزاع مجمد',
+        confirmReceive: 'تحرير العملات', disputeBtn: 'نزاع', totalLabel: 'المجموع',
+        antiScamWarn: '⚠️ تنبيه أمني: تأكد من مطابقة اسم صاحب الحساب البنكي مع اسم التاجر الموثق. سيتم حجز العملات في الضمان فوراً.'
       },
       en: {
-        dir: 'ltr', code: 'EN', estBalance: 'Estimated Total Balance', startTrade: 'Start P2P Trading', manageWallet: 'Manage Wallet',
-        marketStats: 'Live Market Stats', rateLabel: 'SDA / MAD Rate', volLabel: '24h Trading Volume',
+        dir: 'ltr', code: 'EN', escrowNotice: 'All trades are protected by Smart Escrow & SHA-256 encryption for buyer and seller safety.',
+        estBalance: 'Estimated Total Balance', startTrade: 'Start P2P Trading', manageWallet: 'Manage Wallet',
+        marketStats: 'Security & Market Stats', rateLabel: 'SDA / MAD Rate', secLevel: 'Security Level', volLabel: 'Protected 24h Volume',
         marketTitle: 'P2P Marketplace', postAd: '+ Post Ad', buyTab: 'Buy SDA', sellTab: 'Sell SDA',
         buyNow: 'Buy SDA Now', sellNow: 'Sell SDA Now', available: 'Available',
         walletTitle: 'My Digital Wallet', availBalance: 'Available Balance', depositBtn: '+ Deposit SDA', withdrawBtn: '↑ Withdraw SDA',
-        walletAddr: 'Your Wallet Address (SDA Network)', dealsTitle: 'Orders & Deals History',
-        profileTitle: 'User Profile', usernameLabel: 'Username', compRateLabel: 'Completion Rate',
-        payMethodLabel: 'Preferred Payment', updateBankBtn: 'Update Bank Details',
-        navHome: 'Home', navMarket: 'Market', navWallet: 'Wallet', navDeals: 'Deals', navProfile: 'Profile',
+        walletAddr: 'Your Wallet Address (SDA Network)', dealsTitle: 'Escrow & Deals History',
+        profileTitle: 'Security & Profile', usernameLabel: 'Username', compRateLabel: 'Completion Rate',
+        payMethodLabel: 'Preferred Payment', changePinBtn: '🔐 Set / Change Security PIN',
+        navHome: 'Home', navMarket: 'Market', navWallet: 'Wallet', navDeals: 'Deals', navProfile: 'Security',
         confirmBtn: 'Confirm', cancelBtn: 'Cancel', newAdTitle: 'Post New Ad', publishBtn: 'Publish',
-        statusDone: 'Completed', statusPending: 'Pending', confirmReceive: 'Confirm Receipt', totalLabel: 'Total'
+        statusDone: 'Completed', statusPending: '🔒 In Escrow', statusDispute: '⚠️ Frozen Dispute',
+        confirmReceive: 'Release Funds', disputeBtn: 'Dispute', totalLabel: 'Total',
+        antiScamWarn: '⚠️ Security Alert: Verify bank account name matches KYC trader. Funds are locked in Escrow immediately.'
       },
       fr: {
-        dir: 'ltr', code: 'FR', estBalance: 'Solde Total Estimé', startTrade: 'Trader en P2P', manageWallet: 'Gérer le Portefeuille',
-        marketStats: 'Statistiques du Marché', rateLabel: 'Taux SDA / MAD', volLabel: 'Volume 24h',
+        dir: 'ltr', code: 'FR', escrowNotice: 'Transactions protégées par Smart Escrow et chiffrement SHA-256.',
+        estBalance: 'Solde Total Estimé', startTrade: 'Trader en P2P', manageWallet: 'Gérer le Portefeuille',
+        marketStats: 'Sécurité & Marché', rateLabel: 'Taux SDA / MAD', secLevel: 'Niveau Sécurité', volLabel: 'Volume Protégé 24h',
         marketTitle: 'Marché P2P', postAd: '+ Publier', buyTab: 'Acheter SDA', sellTab: 'Vendre SDA',
         buyNow: 'Acheter SDA', sellNow: 'Vendre SDA', available: 'Disponible',
         walletTitle: 'Mon Portefeuille', availBalance: 'Solde Disponible', depositBtn: '+ Dépôt SDA', withdrawBtn: '↑ Retrait SDA',
-        walletAddr: 'Adresse du Portefeuille (SDA)', dealsTitle: 'Historique des Transactions',
-        profileTitle: 'Mon Profil', usernameLabel: 'Nom d’utilisateur', compRateLabel: 'Taux de réussite',
-        payMethodLabel: 'Méthode de paiement', updateBankBtn: 'Modifier les infos bancaires',
-        navHome: 'Accueil', navMarket: 'Marché', navWallet: 'Portefeuille', navDeals: 'Ordres', navProfile: 'Profil',
+        walletAddr: 'Adresse du Portefeuille (SDA)', dealsTitle: 'Escrow & Transactions',
+        profileTitle: 'Sécurité & Profil', usernameLabel: 'Nom d’utilisateur', compRateLabel: 'Taux de réussite',
+        payMethodLabel: 'Méthode de paiement', changePinBtn: '🔐 Définir / Changer le code PIN',
+        navHome: 'Accueil', navMarket: 'Marché', navWallet: 'Portefeuille', navDeals: 'Ordres', navProfile: 'Sécurité',
         confirmBtn: 'Confirmer', cancelBtn: 'Annuler', newAdTitle: 'Nouvelle Annonce', publishBtn: 'Publier',
-        statusDone: 'Terminé', statusPending: 'En cours', confirmReceive: 'Confirmer réception', totalLabel: 'Total'
+        statusDone: 'Terminé', statusPending: '🔒 En Escrow', statusDispute: '⚠️ Litige Gelé',
+        confirmReceive: 'Libérer fonds', disputeBtn: 'Litige', totalLabel: 'Total',
+        antiScamWarn: '⚠️ Alerte Sécurité: Vérifiez que le nom bancaire correspond au vendeur KYC.'
       },
       es: {
-        dir: 'ltr', code: 'ES', estBalance: 'Saldo Total Estimado', startTrade: 'Comerciar P2P', manageWallet: 'Gestionar Billetera',
-        marketStats: 'Estadísticas del Mercado', rateLabel: 'Tasa SDA / MAD', volLabel: 'Volumen 24h',
+        dir: 'ltr', code: 'ES', escrowNotice: 'Operaciones protegidas por Smart Escrow y cifrado SHA-256.',
+        estBalance: 'Saldo Total Estimado', startTrade: 'Comerciar P2P', manageWallet: 'Gestionar Billetera',
+        marketStats: 'Seguridad y Mercado', rateLabel: 'Tasa SDA / MAD', secLevel: 'Nivel Seguridad', volLabel: 'Volumen Protegido 24h',
         marketTitle: 'Mercado P2P', postAd: '+ Publicar', buyTab: 'Comprar SDA', sellTab: 'Vender SDA',
         buyNow: 'Comprar SDA', sellNow: 'Vender SDA', available: 'Disponible',
         walletTitle: 'Mi Billetera Digital', availBalance: 'Saldo Disponible', depositBtn: '+ Depositar SDA', withdrawBtn: '↑ Retirar SDA',
-        walletAddr: 'Dirección de Billetera (SDA)', dealsTitle: 'Historial de Órdenes',
-        profileTitle: 'Mi Perfil', usernameLabel: 'Usuario', compRateLabel: 'Tasa de finalización',
-        payMethodLabel: 'Método de pago', updateBankBtn: 'Actualizar datos bancarios',
-        navHome: 'Inicio', navMarket: 'Mercado', navWallet: 'Billetera', navDeals: 'Órdenes', navProfile: 'Perfil',
+        walletAddr: 'Dirección de Billetera (SDA)', dealsTitle: 'Escrow e Historial',
+        profileTitle: 'Seguridad y Perfil', usernameLabel: 'Usuario', compRateLabel: 'Tasa de finalización',
+        payMethodLabel: 'Método de pago', changePinBtn: '🔐 Configurar / Cambiar PIN',
+        navHome: 'Inicio', navMarket: 'Mercado', navWallet: 'Billetera', navDeals: 'Órdenes', navProfile: 'Seguridad',
         confirmBtn: 'Confirmar', cancelBtn: 'Cancelar', newAdTitle: 'Publicar Anuncio', publishBtn: 'Publicar',
-        statusDone: 'Completado', statusPending: 'Pendiente', confirmReceive: 'Confirmar recibo', totalLabel: 'Total'
+        statusDone: 'Completado', statusPending: '🔒 En Escrow', statusDispute: '⚠️ Disputa Congelada',
+        confirmReceive: 'Liberar fondos', disputeBtn: 'Disputa', totalLabel: 'Total',
+        antiScamWarn: '⚠️ Alerta: Verifique que el titular bancario coincida con el comerciante KYC.'
       },
       ru: {
-        dir: 'ltr', code: 'RU', estBalance: 'Ориентировочный баланс', startTrade: 'Начать P2P торговлю', manageWallet: 'Кошелек',
-        marketStats: 'Статистика рынка', rateLabel: 'Курс SDA / MAD', volLabel: 'Объем за 24ч',
+        dir: 'ltr', code: 'RU', escrowNotice: 'Все сделки защищены Smart Escrow и шифрованием SHA-256.',
+        estBalance: 'Ориентировочный баланс', startTrade: 'Начать P2P торговлю', manageWallet: 'Кошелек',
+        marketStats: 'Безопасность и рынок', rateLabel: 'Курс SDA / MAD', secLevel: 'Защита', volLabel: 'Защищенный объем 24ч',
         marketTitle: 'P2P Рынок', postAd: '+ Объявление', buyTab: 'Купить SDA', sellTab: 'Продать SDA',
         buyNow: 'Купить SDA', sellNow: 'Продать SDA', available: 'Доступно',
         walletTitle: 'Мой кошелек', availBalance: 'Доступный баланс', depositBtn: '+ Пополнить', withdrawBtn: '↑ Вывести',
-        walletAddr: 'Адрес кошелька (SDA)', dealsTitle: 'История сделок',
-        profileTitle: 'Профиль', usernameLabel: 'Имя пользователя', compRateLabel: 'Выполнено сделок',
-        payMethodLabel: 'Способ оплаты', updateBankBtn: 'Обновить банковские данные',
-        navHome: 'Главная', navMarket: 'Рынок', navWallet: 'Кошелек', navDeals: 'Сделки', navProfile: 'Профиль',
+        walletAddr: 'Адрес кошелька (SDA)', dealsTitle: 'Escrow и сделки',
+        profileTitle: 'Безопасность и профиль', usernameLabel: 'Имя пользователя', compRateLabel: 'Выполнено сделок',
+        payMethodLabel: 'Способ оплаты', changePinBtn: '🔐 Установить / Изменить PIN',
+        navHome: 'Главная', navMarket: 'Рынок', navWallet: 'Кошелек', navDeals: 'Сделки', navProfile: 'Защита',
         confirmBtn: 'Подтвердить', cancelBtn: 'Отмена', newAdTitle: 'Новое объявление', publishBtn: 'Опубликовать',
-        statusDone: 'Завершено', statusPending: 'В процессе', confirmReceive: 'Подтвердить', totalLabel: 'Итого'
+        statusDone: 'Завершено', statusPending: '🔒 В Escrow', statusDispute: '⚠️ Спор (Заморожено)',
+        confirmReceive: 'Отпустить средства', disputeBtn: 'Спор', totalLabel: 'Итого',
+        antiScamWarn: '⚠️ Внимание: Проверьте совпадение имени плательщика с KYC продавца.'
       },
       zh: {
-        dir: 'ltr', code: 'ZH', estBalance: '预估总资产', startTrade: '开始 P2P 交易', manageWallet: '管理钱包',
-        marketStats: '实时市场数据', rateLabel: 'SDA / MAD 汇率', volLabel: '24小时交易量',
+        dir: 'ltr', code: 'ZH', escrowNotice: '所有交易均受智能托管 (Escrow) 和 SHA-256 加密保护。',
+        estBalance: '预估总资产', startTrade: '开始 P2P 交易', manageWallet: '管理钱包',
+        marketStats: '安全与市场数据', rateLabel: 'SDA / MAD 汇率', secLevel: '安全等级', volLabel: '24小时受保护交易量',
         marketTitle: 'P2P 交易市场', postAd: '+ 发布广告', buyTab: '购买 SDA', sellTab: '出售 SDA',
         buyNow: '立即购买 SDA', sellNow: '立即出售 SDA', available: '可用数量',
         walletTitle: '我的数字钱包', availBalance: '可用余额', depositBtn: '+ 充值 SDA', withdrawBtn: '↑ 提现 SDA',
-        walletAddr: '钱包地址 (SDA 网络)', dealsTitle: '交易订单记录',
-        profileTitle: '个人中心', usernameLabel: '用户名', compRateLabel: '成单率',
-        payMethodLabel: '收付款方式', updateBankBtn: '更新银行账户信息',
-        navHome: '首页', navMarket: '市场', navWallet: '钱包', navDeals: '订单', navProfile: '我的',
+        walletAddr: '钱包地址 (SDA 网络)', dealsTitle: '托管与订单记录',
+        profileTitle: '安全与个人中心', usernameLabel: '用户名', compRateLabel: '成单率',
+        payMethodLabel: '收付款方式', changePinBtn: '🔐 设置 / 修改安全 PIN 码',
+        navHome: '首页', navMarket: '市场', navWallet: '钱包', navDeals: '订单', navProfile: '安全',
         confirmBtn: '确认', cancelBtn: '取消', newAdTitle: '发布新广告', publishBtn: '发布',
-        statusDone: '已完成', statusPending: '进行中', confirmReceive: '确认收款', totalLabel: '总计'
+        statusDone: '已完成', statusPending: '🔒 托管锁定中', statusDispute: '⚠️ 争议冻结',
+        confirmReceive: '确认放行', disputeBtn: '申诉', totalLabel: '总计',
+        antiScamWarn: '⚠️ 安全提示：请核对银行账户姓名与认证商家一致，资金已由系统托管锁定。'
       }
     };
 
@@ -356,10 +369,16 @@
     let currentMode = 'buy';
     let selectedTrader = '';
     let selectedPrice = 0;
-    let userBalance = 1450.00;
     let walletActionType = 'deposit';
+    let pendingCallback = null;
+    let isSettingPin = false;
+    let activeDisputeIndex = null;
 
-    const offers = {
+    let userBalance = parseFloat(localStorage.getItem('sda_balance')) || 1450.00;
+    let escrowBalance = parseFloat(localStorage.getItem('sda_escrow')) || 0.00;
+    let savedPinHash = localStorage.getItem('sda_pin_hash') || '';
+
+    const offers = JSON.parse(localStorage.getItem('sda_offers')) || {
       buy: [
         { trader: 'Ahmed Trader', rate: '99.8%', price: 12.50, available: '850', bank: 'CIH Bank' },
         { trader: 'Crypto Maroc', rate: '98.5%', price: 12.65, available: '1,200', bank: 'Attijariwafa Bank' }
@@ -370,9 +389,62 @@
       ]
     };
 
-    const deals = [
-      { id: '#ORD-1042', typeKey: 'buyTab', trader: 'Ahmed Trader', amount: 200, total: 2500, done: true }
+    const deals = JSON.parse(localStorage.getItem('sda_deals')) || [
+      { id: '#ORD-1042', typeKey: 'buyTab', trader: 'Ahmed Trader', amount: 200, total: 2500, status: 'done' }
+
     ];
+
+    function saveState() {
+      localStorage.setItem('sda_balance', userBalance);
+      localStorage.setItem('sda_escrow', escrowBalance);
+      localStorage.setItem('sda_offers', JSON.stringify(offers));
+      localStorage.setItem('sda_deals', JSON.stringify(deals));
+    }
+
+    async function hashPin(pin) {
+      const msgBuffer = new TextEncoder().encode(pin + '_SDA_SALT_2026');
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function requirePin(callback) {
+      pendingCallback = callback;
+      isSettingPin = !savedPinHash;
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinModalTitle').innerText = isSettingPin ? '🔐 إنشاء رمز حماية PIN جديد' : '🔐 أدخل رمز الحماية PIN';
+      document.getElementById('pinModalDesc').innerText = isSettingPin
+        ? 'لحماية أموالك، أنشئ رمزاً سرياً من 4 أرقام (سيُشفر بخوارزمية SHA-256).'
+        : 'أدخل رمز الحماية المكون من 4 أرقام للمتابعة بأمان.';
+      openModal('pinModal');
+    }
+
+    function setupPinModal() {
+      savedPinHash = '';
+      requirePin(() => alert('تم تحديث رمز الحماية PIN وتشفيره بنجاح!'));
+    }
+
+    async function submitPin() {
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!/^\d{4}$/.test(pin)) return alert('المرجو إدخال 4 أرقام صحيحة');
+      const hashed = await hashPin(pin);
+      if (isSettingPin) {
+        savedPinHash = hashed;
+        localStorage.setItem('sda_pin_hash', hashed);
+        closeModal('pinModal');
+        if (pendingCallback) pendingCallback();
+      } else {
+        if (hashed === savedPinHash) {
+          closeModal('pinModal');
+          if (pendingCallback) pendingCallback();
+        } else {
+          alert('❌ رمز الحماية PIN غير صحيح!');
+        }
+      }
+    }
+
+    function revealRib() {
+      document.getElementById('ribDisplay').innerText = '230 780 4519283746 0014';
+    }
 
     function toggleLangMenu() { document.getElementById('langMenu').classList.toggle('show'); }
 
@@ -403,10 +475,13 @@
     function updateBalanceDisplay() {
       const madVal = (userBalance * 12.50).toLocaleString('en-US', { minimumFractionDigits: 2 });
       const sdaVal = userBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
+      const escVal = escrowBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
       document.getElementById('homeBalanceSDA').innerText = sdaVal + ' SDA';
       document.getElementById('homeBalanceMAD').innerText = '≈ ' + madVal + ' MAD';
       document.getElementById('walletBalance').innerText = sdaVal + ' SDA';
       document.getElementById('walletMad').innerText = madVal + ' MAD';
+      document.getElementById('homeEscrowLock').innerText = `🔒 Escrow: ${escVal} SDA`;
+      document.getElementById('walletEscrowLock').innerText = `🔒 Escrow: ${escVal} SDA`;
     }
 
     function renderOffers() {
@@ -417,7 +492,7 @@
         <div class="card">
           <div class="card-row">
             <div class="trader-info">${item.trader} <span class="trader-rate">(${item.rate})</span></div>
-            <div class="kyc-badge">✓ KYC</div>
+            <div class="kyc-badge">✓ KYC | 🛡️ Escrow</div>
           </div>
           <div class="card-row"><div class="price">MAD ${item.price.toFixed(2)}</div></div>
           <div class="details-row">
@@ -432,31 +507,56 @@
     function renderDeals() {
       const t = translations[currentLang];
       const list = document.getElementById('dealsList');
-      list.innerHTML = deals.map((d, index) => `
+      list.innerHTML = deals.map((d, index) => {
+        let badgeClass = d.status === 'done' ? 'status-done' : (d.status === 'dispute' ? 'status-dispute' : 'status-pending');
+        let badgeText = d.status === 'done' ? t.statusDone : (d.status === 'dispute' ? t.statusDispute : t.statusPending);
+        return `
         <div class="card">
           <div class="card-row">
             <strong>${t[d.typeKey]} (${d.id})</strong>
-            <span class="status-badge ${d.done ? 'status-done' : 'status-pending'}">${d.done ? t.statusDone : t.statusPending}</span>
+            <span class="status-badge ${badgeClass}">${badgeText}</span>
           </div>
-          <div class="details-row" style="margin-bottom:6px;">
+          <div class="details-row" style="margin-bottom:8px;">
             <span>${d.trader}</span>
             <span>${d.amount} SDA</span>
           </div>
           <div class="card-row" style="margin-bottom:0;">
             <span style="color:var(--gold); font-weight:700;">${d.total.toFixed(2)} MAD</span>
-            ${!d.done ? `<button class="btn-gold" style="padding:4px 10px; font-size:0.8rem;" onclick="completeDeal(${index})">${t.confirmReceive}</button>` : ''}
+            ${d.status === 'pending' ? `
+              <div style="display:flex; gap:6px;">
+                <button class="btn-danger" onclick="openDispute(${index})">⚠️ ${t.disputeBtn}</button>
+                <button class="btn-gold" style="padding:4px 10px; font-size:0.8rem;" onclick="requirePin(() => completeDeal(${index}))">${t.confirmReceive}</button>
+              </div>` : ''}
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function completeDeal(index) {
       const deal = deals[index];
-      deal.done = true;
+      deal.status = 'done';
+      escrowBalance = Math.max(0, escrowBalance - deal.amount);
       if (deal.typeKey === 'buyTab') userBalance += deal.amount;
-      else userBalance = Math.max(0, userBalance - deal.amount);
+      saveState();
       updateBalanceDisplay();
       renderDeals();
+    }
+
+    function openDispute(index) {
+      activeDisputeIndex = index;
+      document.getElementById('disputeReason').value = '';
+      openModal('disputeModal');
+    }
+
+    function submitDispute() {
+      const reason = document.getElementById('disputeReason').value.trim();
+      if (!reason) return alert('المرجو كتابة سبب النزاع');
+      deals[activeDisputeIndex].status = 'dispute';
+      saveState();
+      closeModal('disputeModal');
+      renderDeals();
+      alert('تم تجميد الصفقة في خزينة الضمان وإرسال الملف للإدارة.');
     }
 
     function switchMode(mode) {
@@ -486,14 +586,20 @@
     function confirmOrder() {
       const amt = parseFloat(document.getElementById('amountInput').value);
       if (!amt || amt <= 0) return;
+      if (currentMode === 'sell') {
+        if (amt > userBalance) return alert('رصيدك غير كافٍ لحجزه في الضمان!');
+        userBalance -= amt;
+      }
+      escrowBalance += amt;
       deals.unshift({
         id: '#ORD-' + Math.floor(1000 + Math.random() * 9000),
         typeKey: currentMode === 'buy' ? 'buyTab' : 'sellTab',
         trader: selectedTrader,
         amount: amt,
         total: amt * selectedPrice,
-        done: false
+        status: 'pending'
       });
+      saveState();
       closeModal('orderModal');
       switchPage('deals');
     }
@@ -505,6 +611,7 @@
       const bank = document.getElementById('newBank').value;
       if (!price || !available) return;
       offers[currentMode].unshift({ trader, rate: '100%', price, available, bank });
+      saveState();
       renderOffers();
       closeModal('adModal');
     }
@@ -522,6 +629,8 @@
       if (!amt || amt <= 0) return;
       if (walletActionType === 'deposit') userBalance += amt;
       else if (amt <= userBalance) userBalance -= amt;
+      else return alert('الرصيد غير كافٍ');
+      saveState();
       updateBalanceDisplay();
       closeModal('walletModal');
     }
