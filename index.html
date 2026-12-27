@@ -642,4 +642,82 @@
     updateBalanceDisplay();
   </script>
 </body>
-</html>
+</html><div class="security-banner">
+  <span>🔒</span>
+  <span data-i18n="escrowNotice">جميع الصفقات محمية بنظام الضمان الذكي (Escrow) وتشفير SHA-256 لحماية البائع والمشتري.</span>
+</div>
+    <section id="page-home" class="page-section">
+      <div class="card balance-box">
+        <div class="balance-label" data-i18n="estBalance">إجمالي رصيدك التقديري</div>
+        <div class="balance-amount" id="homeBalanceSDA">1,450.00 SDA</div>
+        <div class="balance-sub" id="homeBalanceMAD">≈ 18,125.00 MAD</div>
+        <div class="escrow-lock" id="homeEscrowLock">🔒 Escrow: 0.00 SDA</div>
+        <div class="wallet-actions">
+          <button class="btn-gold" onclick="switchPage('market')" data-i18n="startTrade">ابدأ التداول P2P</button>
+          <button class="btn-outline" onclick="switchPage('wallet')" data-i18n="manageWallet">إدارة المحفظة</button>
+        </div>
+      </div>
+      <div class="section-header"><h2 data-i18n="marketStats">مؤشرات الأمان والسوق</h2></div>
+      <div class="card">
+        <div class="card-row"><span data-i18n="rateLabel">سعر SDA / MAD</span><span style="color: var(--gold); font-weight: 800;">12.50 MAD</span></div>
+        <div class="card-row"><span data-i18n="secLevel">مستوى الحماية</span><span style="color: var(--green-kyc); font-weight: 700;">AES-256 + PIN ✓</span></div>
+        <div class="card-row" style="margin-bottom: 0;"><span data-i18n="volLabel">حجم التداول المحمي (24س)</span><span style="color: var(--green-kyc); font-weight: 700;">48,900 SDA</span></div>
+      </div>
+    </section>
+
+    <section id="page-market" class="page-section active">
+      <div class="section-header">
+        <h2 data-i18n="marketTitle">سوق التداول P2P</h2>
+        <button class="btn-gold" onclick="openModal('adModal')" data-i18n="postAd">+ نشر إعلان</button>
+      </div>
+      <div class="tabs">
+        <button id="buyTab" class="tab-btn active" onclick="switchMode('buy')" data-i18n="buyTab">شراء SDA</button>
+        <button id="sellTab" class="tab-btn" onclick="switchMode('sell')" data-i18n="sellTab">بيع SDA</button>
+      </div>
+      <div id="offersList"></div>
+    </section>
+
+    <section id="page-wallet" class="page-section">
+      <div class="section-header">
+        <h2 data-i18n="walletTitle">محفظتي الرقمية</h2>
+        <span class="kyc-badge">🔐 PIN مفعل</span>
+      </div>
+      <div class="card balance-box">
+        <div class="balance-label" data-i18n="availBalance">الرصيد المتاح للتداول</div>
+        <div class="balance-amount" id="walletBalance">1,450.00 SDA</div>
+        <div class="balance-sub" id="walletMad">18,125.00 MAD</div>
+        <div class="escrow-lock" id="walletEscrowLock">🔒 Escrow: 0.00 SDA</div>
+        <div class="wallet-actions">
+          <button class="btn-gold" onclick="requirePin(() => openWalletAction('deposit'))" data-i18n="depositBtn">+ إيداع SDA</button>
+          <button class="btn-outline" onclick="requirePin(() => openWalletAction('withdraw'))" data-i18n="withdrawBtn">↑ سحب SDA</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size: 0.95rem; margin-bottom: 10px; color: var(--gold);" data-i18n="walletAddr">عنوان محفظتك (SDA Network)</h3>
+        <div style="background: var(--bg-dark); padding: 10px; border-radius: 8px; font-size: 0.8rem; color: var(--text-muted); word-break: break-all;">0x89F4b2C91E3a74D09c6B12A85e4F9012C7D3A1B9</div>
+      </div>
+    </section>
+
+    <section id="page-deals" class="page-section">
+      <div class="section-header"><h2 data-i18n="dealsTitle">سجل الصفقات والضمان</h2></div>
+      <div id="dealsList"></div>
+    </section>
+
+    <section id="page-profile" class="page-section">
+      <div class="section-header">
+        <h2 data-i18n="profileTitle">مركز الأمان والحساب</h2>
+        <span class="kyc-badge">✓ KYC</span>
+      </div>
+      <div class="card">
+        <div class="profile-item"><span style="color: var(--text-muted);" data-i18n="usernameLabel">اسم المستخدم</span><strong>aishevie365</strong></div>
+        <div class="profile-item"><span style="color: var(--text-muted);" data-i18n="compRateLabel">نسبة إتمام الصفقات</span><strong style="color: var(--green-kyc);">99.5%</strong></div>
+        <div class="profile-item"><span style="color: var(--text-muted);" data-i18n="payMethodLabel">وسيلة الدفع المفضلة</span><strong>CIH Bank</strong></div>
+        <div class="profile-item">
+          <span style="color: var(--text-muted);">RIB</span>
+          <strong id="ribDisplay">230 780 **** **** 0014 <button onclick="requirePin(revealRib)" style="background:none;border:none;color:var(--gold);cursor:pointer;font-size:0.8rem;">👁️</button></strong>
+        </div>
+      </div>
+      <button class="btn-outline" style="margin-bottom: 10px;" onclick="setupPinModal()" data-i18n="changePinBtn">🔐 تعيين / تغيير رمز الحماية PIN</button>
+    </section>
+  </div>
+
