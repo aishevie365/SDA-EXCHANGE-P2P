@@ -514,10 +514,10 @@
 
     function openOrder(idx) {
       selectedOffer = activeOffersList[idx];
-      document.getElementById('modalTitle').innerText = selectedOffer.trader;
-      document.getElementById('modalTrader').innerText = 'USDT ' + Number(selectedOffer.price).toFixed(2);
+      document.getElementById('modalTitle').innerHTML = selectedOffer.trader;
+      document.getElementById('modalTrader').innerHTML = 'USDT ' + Number(selectedOffer.price).toFixed(2);
       document.getElementById('amountInput').value = '';
-      document.getElementById('totalPrice').innerText = '0.00 USDT';
+      document.getElementById('totalPrice').innerHTML = '0.00 USDT';
       openModal('orderModal');
     }
 
