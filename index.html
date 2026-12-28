@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SDA EXCHANGE - P2P Marketplace</title>
   <script>document.write('<scr'+'ipt src="https://'+'cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></scr'+'ipt>');</script>
-  <style>
+  <style>    .wallet-chip { display: inline-flex; align-items: center; cursor: pointer; }
+    .wallet-chip input { display: none; }
+    .wallet-chip span { padding: 5px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; background: var(--bg-dark); border: 1px solid var(--card-border); color: var(--text-muted); transition: 0.2s; }
+    .wallet-chip input:checked + span { background: rgba(234, 185, 82, 0.18); border-color: var(--gold); color: var(--gold); }
+
     :root {
       --bg-dark: #0b1623; --card-bg: #132235; --card-border: #1e324a;
       --gold: #eab952; --gold-text: #0b1623; --text-main: #ffffff;
@@ -285,33 +289,28 @@
       <input type="text" id="newTrader" placeholder="اسم التاجر" />
       <input type="number" step="0.01" id="newPrice" placeholder="السعر بالدولار (USDT)" />
       <input type="number" id="newAvailable" placeholder="الكمية المتوفرة (SDA)" />
-                  <select id="newBank">
-        <optgroup label="🏦 منصات التداول المركزية (USDT / Pay)">
-          <option value="Binance Pay (USDT)">Binance Pay (USDT)</option>
-          <option value="OKX Pay (USDT)">OKX Pay (USDT)</option>
-          <option value="Bybit Pay (USDT)">Bybit Pay (USDT)</option>
-          <option value="KuCoin Pay (USDT)">KuCoin Pay (USDT)</option>
-          <option value="Bitget Pay (USDT)">Bitget Pay (USDT)</option>
-          <option value="MEXC Global (USDT)">MEXC Global (USDT)</option>
-          <option value="Gate.io (USDT)">Gate.io (USDT)</option>
-        </optgroup>
-        <optgroup label="🦊 المحافظ اللامركزية وشبكة Sidra">
-          <option value="Sidra Chain Wallet (SDA Direct)">Sidra Chain Wallet (SDA Direct)</option>
-          <option value="MetaMask (USDT / Sidra EVM)">MetaMask (USDT / Sidra EVM)</option>
-          <option value="Trust Wallet (USDT BEP20/TRC20)">Trust Wallet (USDT BEP20/TRC20)</option>
-          <option value="OKX Web3 Wallet">OKX Web3 Wallet</option>
-          <option value="Binance Web3 Wallet">Binance Web3 Wallet</option>
-          <option value="Coinbase Wallet">Coinbase Wallet</option>
-          <option value="SafePal Wallet">SafePal Wallet</option>
-          <option value="Exodus Wallet">Exodus Wallet</option>
-        </optgroup>
-        <optgroup label="🌐 شبكات التحويل المباشر (USDT)">
-          <option value="USDT - TRC20 (Tron)">USDT - TRC20 (Tron)</option>
-          <option value="USDT - BEP20 (BNB Smart Chain)">USDT - BEP20 (BNB Smart Chain)</option>
-          <option value="USDT - ERC20 (Ethereum)">USDT - ERC20 (Ethereum)</option>
-          <option value="USDT - Polygon / Arbitrum">USDT - Polygon / Arbitrum</option>
-        </optgroup>
-      </select>
+                        <div style="margin-bottom: 12px;">
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">اختر المحافظ التي تقبلها (يمكنك اختيار أكثر من محفظة):</p>
+        <div id="multiWalletGroup" style="display: flex; flex-wrap: wrap; gap: 6px; max-height: 145px; overflow-y: auto; padding: 4px;">
+          <label class="wallet-chip"><input type="checkbox" value="Binance Pay" checked> <span>Binance Pay</span></label>
+          <label class="wallet-chip"><input type="checkbox" value="OKX Pay"> <span>OKX Pay</span></label>
+          <label class="wallet-chip"><input type="checkbox" value="Bybit Pay"> <span>Bybit Pay</span></label>
+          <label class="wallet-chip"><input type="checkbox" value="KuCoin Pay"> <span>KuCoin Pay</span></label>
+          <label class="wallet-chip"><input type="checkbox" value="Bitget Pay"> <span>Bitget Pay</span></label>
+          <label class="wallet-chip"><input type="checkbox" value="MEXC Global"> <span>MEXC</span></label>
+          <label class="wallet-chip"><input type="checkbox" value="Gate.io"> <span>Gate.io</span></label>
+          <label class="wallet-chip"><input type="checkbox" value="Sidra Chain Wallet"> <span>Sidra Wallet</span></label>
+          <label class="wallet-chip"><input type="checkbox" value="MetaMask"> <span>MetaMask</span></label>
+          <label class="wallet-chip"><input type="checkbox" value="Trust Wallet"> <span>Trust Wallet</span></label>
+          <label class="wallet-chip"><input type="checkbox" value="OKX Web3"> <span>OKX Web3</span></label>
+          <label class="wallet-chip"><input type="checkbox" value="Binance Web3"> <span>Binance Web3</span></label>
+          <label class="wallet-chip"><input type="checkbox" value="SafePal"> <span>SafePal</span></label>
+          <label class="wallet-chip"><input type="checkbox" value="USDT TRC20"> <span>USDT TRC20</span></label>
+          <label class="wallet-chip"><input type="checkbox" value="USDT BEP20"> <span>USDT BEP20</span></label>
+          <label class="wallet-chip"><input type="checkbox" value="USDT ERC20"> <span>USDT ERC20</span></label>
+        </div>
+      </div>
+
 
       <div class="modal-actions">
         <button class="btn-gold" style="flex:1;" onclick="addOffer()">نشر الإعلان</button>
@@ -583,7 +582,10 @@
       const trader = document.getElementById('newTrader').value.trim() || (currentUser ? currentUser.email.split('@')[0] : 'تاجر موثق');
       const price = parseFloat(document.getElementById('newPrice').value);
       const available = parseFloat(document.getElementById('newAvailable').value);
-      const bank_name = document.getElementById('newBank').value;
+            const selectedWallets = Array.from(document.querySelectorAll('#multiWalletGroup input:checked')).map(cb => cb.value);
+      if (selectedWallets.length === 0) return alert('⚠️ يرجى اختيار محفظة واحدة على الأقل لتلقي الأموال');
+      const bank_name = selectedWallets.join(' • ');
+
 
       if (!price || !available) return alert('المرجو إدخال السعر والكمية المتوفرة');
 
