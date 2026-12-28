@@ -528,17 +528,21 @@
       `).join('');
     }
 
-    function openOrder(idx) {
+        function openOrder(idx) {
       selectedOffer = activeOffersList[idx];
       if (!selectedOffer) return;
-      document.getElementById('modalTitle').innerHTML = selectedOffer.trader;
-      document.getElementById('modalTrader').innerText = 'USDT ' + Number(selectedOffer.price).toFixed(2);
-      document.getElementById('amountInput').value = '';
+      const mTitle = document.getElementById('modalTitle');
+      const mTrader = document.getElementById('modalTrader');
+      if (mTitle) mTitle.innerHTML = selectedOffer.trader;
+      if (mTrader) mTrader.innerText = 'USDT ' + Number(selectedOffer.price).toFixed(2);
+      const amtInput = document.getElementById('amountInput');
+      if (amtInput) amtInput.value = '';
       if (document.getElementById('basePrice')) document.getElementById('basePrice').innerText = '0.00 USDT';
       if (document.getElementById('feePrice')) document.getElementById('feePrice').innerText = '0.00 USDT';
-      document.getElementById('totalPrice').innerHTML = '0.00 USDT';
+      if (document.getElementById('totalPrice')) document.getElementById('totalPrice').innerText = '0.00 USDT';
       openModal('orderModal');
     }
+
 
     function calcTotal() {
       const amt = parseFloat(document.getElementById('amountInput').value) || 0;
