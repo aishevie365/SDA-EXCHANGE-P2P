@@ -3,22 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-              <script>document.write('<scr'+'ipt src="https://'+'cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></scr'+'ipt>');</script>
+  <title>SDA EXCHANGE - P2P Marketplace</title>
+  <script>document.write('<scr'+'ipt src="https://'+'cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></scr'+'ipt>');</script>
   <style>
     :root {
       --bg-dark: #0b1623; --card-bg: #132235; --card-border: #1e324a;
       --gold: #eab952; --gold-text: #0b1623; --text-main: #ffffff;
       --text-muted: #8a9bb0; --green-kyc: #10b981; --red-alert: #ef4444; --nav-bg: #0f1d2e;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-    body { background-color: var(--bg-dark); color: var(--text-main); padding-bottom: 85px; min-height: 100vh; }
-    body { display: block !important; width: 100%; overflow-x: hidden; }
-    .container { display: block !important; width: 100% !important; max-width: 500px; margin: 0 auto; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg-dark); color: var(--text-main); padding-bottom: 85px; min-height: 100vh; display: block; }
 
-    header {
+    .top-bar {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 18px; border-bottom: 1px solid var(--card-border);
-      position: sticky; top: 0; background: var(--bg-dark); z-index: 50;
+      padding: 14px 16px; border-bottom: 1px solid var(--card-border);
+      position: sticky; top: 0; background: var(--bg-dark); z-index: 50; width: 100%;
     }
     .brand h1 { color: var(--gold); font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
     .brand p { color: var(--text-muted); font-size: 0.65rem; letter-spacing: 1px; font-weight: 600; }
@@ -27,6 +26,7 @@
       border: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.65rem; padding: 2px 6px; border-radius: 6px;
     }
 
+    .top-actions { display: flex; gap: 8px; align-items: center; }
     .lang-wrapper { position: relative; }
     .lang-btn {
       background-color: var(--card-bg); color: var(--text-main); border: 1px solid var(--card-border);
@@ -35,7 +35,7 @@
     .lang-menu {
       display: none; position: absolute; top: 115%; inset-inline-end: 0;
       background-color: var(--card-bg); border: 1px solid var(--card-border);
-      border-radius: 10px; min-width: 145px; overflow: hidden; z-index: 150;
+      border-radius: 10px; min-width: 140px; overflow: hidden; z-index: 150;
     }
     .lang-menu.show { display: block; }
     .lang-option {
@@ -44,7 +44,7 @@
     }
     .lang-option:hover { background-color: var(--gold); color: var(--gold-text); font-weight: 700; }
 
-    .container { max-width: 500px; margin: 0 auto; padding: 18px 16px; }
+    .main-wrap { max-width: 500px; margin: 0 auto; padding: 18px 16px; width: 100%; display: block; }
     .page-section { display: none; }
     .page-section.active { display: block; }
 
@@ -60,10 +60,6 @@
       color: var(--gold); border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer;
     }
     .btn-outline:hover { background: var(--gold); color: var(--gold-text); }
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.15); color: var(--red-alert);
-      border: 1px solid rgba(239, 68, 68, 0.4); padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
-    }
 
     .card {
       background-color: var(--card-bg); border: 1px solid var(--card-border);
@@ -72,7 +68,7 @@
     .security-banner {
       background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3);
       border-radius: 12px; padding: 10px 14px; margin-bottom: 16px;
-      display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: #cbd5e1;
+      display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: #cbd5e1;
     }
 
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
@@ -98,7 +94,6 @@
     .status-badge { padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
     .status-pending { background: rgba(234, 185, 82, 0.15); color: var(--gold); }
     .status-done { background: rgba(16, 185, 129, 0.15); color: var(--green-kyc); }
-    .status-dispute { background: rgba(239, 68, 68, 0.15); color: var(--red-alert); }
 
     .profile-item {
       display: flex; justify-content: space-between; align-items: center;
@@ -106,7 +101,7 @@
     }
     .profile-item:last-child { border-bottom: none; }
 
-    nav.bottom-nav {
+    .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background-color: var(--nav-bg);
       border-top: 1px solid var(--card-border); display: flex; justify-content: space-around; padding: 10px 0; z-index: 100;
     }
@@ -127,7 +122,7 @@
       border-radius: 14px; padding: 20px; width: 100%; max-width: 400px;
     }
     .modal-box h3 { color: var(--gold); margin-bottom: 10px; }
-    .modal-box input, .modal-box select, .modal-box textarea {
+    .modal-box input, .modal-box select {
       width: 100%; padding: 11px; margin-bottom: 12px; border-radius: 8px;
       border: 1px solid var(--card-border); background: var(--bg-dark); color: white;
     }
@@ -140,44 +135,17 @@
       background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3);
       color: #fca5a5; font-size: 0.78rem; padding: 8px 10px; border-radius: 8px; margin-bottom: 12px;
     }
-
-    /* Auth Screen */
-    #authScreen {
-      position: fixed; inset: 0; background: var(--bg-dark); z-index: 300;
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-    }
-    #authScreen.hidden { display: none; }
   </style>
 </head>
 <body>
 
-  <!-- Cloud Login / Register Screen -->
-  <div id="authScreen">  <div id="authScreen" class="hidden">
-      <button onclick="document.getElementById('authScreen').classList.add('hidden')" style="background:none;border:none;color:#8a9bb0;font-size:1.2rem;cursor:pointer;float:left;">✕</button>
-
-    <div class="modal-box" style="max-width: 420px;">
-      <div style="text-align:center; margin-bottom:18px;">
-        <h2 style="color:var(--gold); font-size:1.4rem; font-weight:800;">SDA EXCHANGE ♦</h2>
-        <p style="color:var(--text-muted); font-size:0.75rem;">CLOUD ENCRYPTED P2P NETWORK</p>
-      </div>
-      <div class="tabs" style="margin-bottom:14px;">
-        <button id="authLoginTab" class="tab-btn active" onclick="setAuthMode('login')">تسجيل الدخول</button>
-        <button id="authSignupTab" class="tab-btn" onclick="setAuthMode('signup')">حساب جديد</button>
-      </div>
-      <input type="email" id="authEmail" placeholder="البريد الإلكتروني (Email)" />
-      <input type="password" id="authPassword" placeholder="كلمة المرور (6 أحرف على الأقل)" />
-      <button class="btn-gold" style="width:100%; padding:12px;" id="authSubmitBtn" onclick="handleAuth()">دخول آمن إلى المنصة</button>
-      <p id="authMsg" style="margin-top:10px; font-size:0.82rem; text-align:center; color:var(--gold);"></p>
-    </div>
-  </div>
-
-   <header>
+  <div class="top-bar">
     <div class="brand">
-      <h1>SDA EXCHANGE ♦ <span class="shield-tag">☁️ CLOUD</span></h1>
-      <p>SUPABASE PROTECTED P2P</p>
+      <h1>SDA EXCHANGE ♦ <span class="shield-tag">🛡️ ESCROW</span></h1>
+      <p>P2P DIGITAL MARKETPLACE</p>
     </div>
-    <div style="display:flex; gap:8px; align-items:center;">
-      <button class="btn-gold" id="headerLoginBtn" style="padding:6px 12px; font-size:0.8rem;" onclick="openAuthModal()">دخول</button>
+    <div class="top-actions">
+      <button class="btn-gold" id="headerLoginBtn" style="padding:6px 12px; font-size:0.8rem;" onclick="openModal('authModal')">دخول</button>
       <div class="lang-wrapper">
         <button class="lang-btn" id="currentLangBtn" onclick="toggleLangMenu()">▾ AR</button>
         <div class="lang-menu" id="langMenu">
@@ -190,28 +158,29 @@
         </div>
       </div>
     </div>
-  </header>
-  <div class="container">
-  <div class="security-banner">
+  </div>
+
+  <div class="main-wrap">
+    <div class="security-banner">
       <span>🛡️</span>
-      <span>بياناتك وأرصدتك محمية ومزامنة عبر خادم سحابي مشفر ونظام ضمان Escrow.</span>
+      <span>تصفح العروض بحرية. جميع الصفقات محمية بنظام الضمان الذكي Escrow وقاعدة بيانات سحابية.</span>
     </div>
 
     <section id="page-home" class="page-section">
       <div class="card balance-box">
-        <div class="balance-label">رصيد محفظتك السحابية</div>
-        <div class="balance-amount" id="homeBalanceSDA">0.00 SDA</div>
-        <div class="balance-sub" id="homeBalanceMAD">≈ 0.00 MAD</div>
+        <div class="balance-label">إجمالي رصيدك التقديري</div>
+        <div class="balance-amount" id="homeBalanceSDA">1,450.00 SDA</div>
+        <div class="balance-sub" id="homeBalanceMAD">≈ 18,125.00 MAD</div>
         <div class="escrow-lock" id="homeEscrowLock">🔒 Escrow: 0.00 SDA</div>
         <div class="wallet-actions">
           <button class="btn-gold" onclick="switchPage('market')">ابدأ التداول P2P</button>
           <button class="btn-outline" onclick="switchPage('wallet')">إدارة المحفظة</button>
         </div>
       </div>
-      <div class="section-header"><h2>حالة الخادم والسوق</h2></div>
+      <div class="section-header"><h2>حالة السوق والأمان</h2></div>
       <div class="card">
         <div class="card-row"><span>سعر SDA / MAD</span><span style="color: var(--gold); font-weight: 800;">12.50 MAD</span></div>
-        <div class="card-row" style="margin-bottom: 0;"><span>قاعدة البيانات</span><span style="color: var(--green-kyc); font-weight: 700;">Supabase RLS Active ✓</span></div>
+        <div class="card-row" style="margin-bottom: 0;"><span>حالة الخادم</span><span style="color: var(--green-kyc); font-weight: 700;">Cloud & Escrow Active ✓</span></div>
       </div>
     </section>
 
@@ -229,13 +198,13 @@
 
     <section id="page-wallet" class="page-section">
       <div class="section-header">
-        <h2>محفظتي السحابية</h2>
+        <h2>محفظتي الرقمية</h2>
         <span class="kyc-badge">🔐 PIN مفعل</span>
       </div>
       <div class="card balance-box">
         <div class="balance-label">الرصيد المتاح للتداول</div>
-        <div class="balance-amount" id="walletBalance">0.00 SDA</div>
-        <div class="balance-sub" id="walletMad">0.00 MAD</div>
+        <div class="balance-amount" id="walletBalance">1,450.00 SDA</div>
+        <div class="balance-sub" id="walletMad">18,125.00 MAD</div>
         <div class="escrow-lock" id="walletEscrowLock">🔒 Escrow: 0.00 SDA</div>
         <div class="wallet-actions">
           <button class="btn-gold" onclick="requirePin(() => openWalletAction('deposit'))">+ إيداع SDA</button>
@@ -245,38 +214,55 @@
     </section>
 
     <section id="page-deals" class="page-section">
-      <div class="section-header"><h2>سجل الصفقات السحابي</h2></div>
+      <div class="section-header"><h2>سجل الصفقات والضمان</h2></div>
       <div id="dealsList"></div>
     </section>
 
     <section id="page-profile" class="page-section">
       <div class="section-header">
         <h2>مركز الأمان والحساب</h2>
-        <span class="kyc-badge">☁️ متصل</span>
+        <span class="kyc-badge" id="accountStatusBadge">وضع الزائر</span>
       </div>
       <div class="card">
-        <div class="profile-item"><span style="color: var(--text-muted);">الحساب</span><strong id="profileUser">...</strong></div>
-        <div class="profile-item"><span style="color: var(--text-muted);">ID</span><strong id="profileId" style="font-size:0.8rem;">...</strong></div>
+        <div class="profile-item"><span style="color: var(--text-muted);">المستخدم</span><strong id="profileUser">زائر (Guest)</strong></div>
+        <div class="profile-item"><span style="color: var(--text-muted);">الحماية</span><strong style="color: var(--green-kyc);">SHA-256 + Escrow</strong></div>
       </div>
       <button class="btn-outline" style="margin-bottom:10px;" onclick="setupPinModal()">🔐 تعيين / تغيير رمز الحماية PIN</button>
-      <button class="btn-outline" style="border-color:var(--red-alert); color:var(--red-alert);" onclick="logoutUser()">تسجيل الخروج</button>
+      <button class="btn-gold" style="width:100%;" onclick="openModal('authModal')">تسجيل الدخول / ربط حساب سحابي</button>
     </section>
   </div>
 
-  <nav class="bottom-nav">
+  <div class="bottom-nav">
     <div id="nav-home" class="nav-item" onclick="switchPage('home')"><span class="nav-icon">⌂</span><span>الرئيسية</span></div>
     <div id="nav-market" class="nav-item active" onclick="switchPage('market')"><span class="nav-icon">⇄</span><span>السوق</span></div>
     <div id="nav-wallet" class="nav-item" onclick="switchPage('wallet')"><span class="nav-icon">▣</span><span>المحفظة</span></div>
     <div id="nav-deals" class="nav-item" onclick="switchPage('deals')"><span class="nav-icon">◷</span><span>الصفقات</span></div>
     <div id="nav-profile" class="nav-item" onclick="switchPage('profile')"><span class="nav-icon">🛡️</span><span>الأمان</span></div>
-  </nav>
+  </div>
+
+  <div id="authModal" class="modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0;">☁️ الحساب السحابي</h3>
+        <button onclick="closeModal('authModal')" style="background:none;border:none;color:#8a9bb0;font-size:1.2rem;cursor:pointer;">✕</button>
+      </div>
+      <div class="tabs" style="margin-bottom:12px;">
+        <button id="authLoginTab" class="tab-btn active" onclick="setAuthMode('login')">دخول</button>
+        <button id="authSignupTab" class="tab-btn" onclick="setAuthMode('signup')">حساب جديد</button>
+      </div>
+      <input type="email" id="authEmail" placeholder="البريد الإلكتروني (Email)" />
+      <input type="password" id="authPassword" placeholder="كلمة المرور (6 أحرف على الأقل)" />
+      <button class="btn-gold" style="width:100%; padding:11px;" id="authSubmitBtn" onclick="handleAuth()">تسجيل الدخول</button>
+      <p id="authMsg" style="margin-top:10px; font-size:0.82rem; text-align:center; color:var(--gold);"></p>
+    </div>
+  </div>
 
   <div id="orderModal" class="modal">
     <div class="modal-box">
       <h3 id="modalTitle">SDA</h3>
       <p id="modalTrader" style="margin-bottom: 8px; font-size: 0.9rem; color: #8a9bb0;"></p>
-      <div class="anti-scam-box">⚠️ تنبيه أمني: سيتم تسجيل الصفقة في قاعدة البيانات السحابية وحجز الضمان فوراً.</div>
-      <input type="number" id="amountInput" placeholder="SDA" oninput="calcTotal()" />
+      <div class="anti-scam-box">⚠️ تنبيه أمني: سيتم حجز العملات في الضمان الذكي Escrow لحماية الطرفين.</div>
+      <input type="number" id="amountInput" placeholder="الكمية (SDA)" oninput="calcTotal()" />
       <p id="totalPrice" style="margin-bottom: 14px; font-weight: 700; color: var(--gold);">0.00 MAD</p>
       <div class="modal-actions">
         <button class="btn-gold" style="flex:1;" onclick="confirmOrder()">تأكيد الصفقة</button>
@@ -287,7 +273,8 @@
 
   <div id="adModal" class="modal">
     <div class="modal-box">
-      <h3>نشر إعلان سحابي جديد</h3>
+      <h3>نشر إعلان جديد</h3>
+      <input type="text" id="newTrader" placeholder="اسم التاجر" />
       <input type="number" step="0.01" id="newPrice" placeholder="السعر بالدرهم (MAD)" />
       <input type="number" id="newAvailable" placeholder="الكمية المتوفرة (SDA)" />
       <select id="newBank">
@@ -296,7 +283,7 @@
         <option value="Bank of Africa">Bank of Africa</option>
       </select>
       <div class="modal-actions">
-        <button class="btn-gold" style="flex:1;" onclick="requirePin(addOffer)">نشر للجميع</button>
+        <button class="btn-gold" style="flex:1;" onclick="addOffer()">نشر الإعلان</button>
         <button class="btn-cancel" onclick="closeModal('adModal')">إلغاء</button>
       </div>
     </div>
@@ -305,7 +292,7 @@
   <div id="walletModal" class="modal">
     <div class="modal-box">
       <h3 id="walletModalTitle">SDA</h3>
-      <input type="number" id="walletAmountInput" placeholder="SDA" />
+      <input type="number" id="walletAmountInput" placeholder="الكمية (SDA)" />
       <div class="modal-actions">
         <button class="btn-gold" style="flex:1;" onclick="processWalletAction()">تأكيد</button>
         <button class="btn-cancel" onclick="closeModal('walletModal')">إلغاء</button>
@@ -323,8 +310,8 @@
         <button class="btn-cancel" onclick="closeModal('pinModal')">إلغاء</button>
       </div>
     </div>
-  <script>  
-      </html>
+  </div>
+  <script>
     const SUPABASE_URL = 'https://' + 'qqtvsefucsvpzhxfurwj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
     let db = null;
@@ -337,7 +324,6 @@
     }
 
     let currentUser = null;
-    let userProfile = { username: '', balance: 0, escrow_balance: 0 };
     let authMode = 'login';
     let currentLang = 'ar';
     let currentMode = 'buy';
@@ -345,7 +331,25 @@
     let walletActionType = 'deposit';
     let pendingCallback = null;
     let isSettingPin = false;
+
+    let userBalance = parseFloat(localStorage.getItem('sda_balance')) || 1450.00;
+    let escrowBalance = parseFloat(localStorage.getItem('sda_escrow')) || 0.00;
     let savedPinHash = localStorage.getItem('sda_pin_hash') || '';
+
+    const offers = JSON.parse(localStorage.getItem('sda_offers')) || {
+      buy: [
+        { trader: 'Ahmed Trader (99.8%)', price: 12.50, available: '850', bank: 'CIH Bank' },
+        { trader: 'Crypto Maroc (98.5%)', price: 12.65, available: '1,200', bank: 'Attijariwafa Bank' }
+      ],
+      sell: [
+        { trader: 'Atlas Exchange (99.2%)', price: 12.35, available: '2,500', bank: 'CIH Bank' },
+        { trader: 'Maghreb P2P (97.9%)', price: 12.20, available: '600', bank: 'Bank of Africa' }
+      ]
+    };
+
+    const deals = JSON.parse(localStorage.getItem('sda_deals')) || [
+      { id: '#ORD-1042', type: 'شراء SDA', trader: 'Ahmed Trader', amount: 200, total: 2500, status: 'done' }
+    ];
 
     const translations = {
       ar: { dir: 'rtl', code: 'AR', buyNow: 'شراء SDA الآن', sellNow: 'بيع SDA الآن', available: 'المتوفر', statusDone: 'مكتملة', statusPending: '🔒 في الضمان', confirmReceive: 'تحرير العملات' },
@@ -356,11 +360,18 @@
       zh: { dir: 'ltr', code: 'ZH', buyNow: '立即购买', sellNow: '立即出售', available: '可用', statusDone: '已完成', statusPending: '🔒 托管中', confirmReceive: '确认放行' }
     };
 
+    function saveState() {
+      localStorage.setItem('sda_balance', userBalance);
+      localStorage.setItem('sda_escrow', escrowBalance);
+      localStorage.setItem('sda_offers', JSON.stringify(offers));
+      localStorage.setItem('sda_deals', JSON.stringify(deals));
+    }
+
     function setAuthMode(mode) {
       authMode = mode;
       document.getElementById('authLoginTab').classList.toggle('active', mode === 'login');
       document.getElementById('authSignupTab').classList.toggle('active', mode === 'signup');
-      document.getElementById('authSubmitBtn').innerText = mode === 'login' ? 'دخول آمن إلى المنصة' : 'إنشاء حساب سحابي جديد';
+      document.getElementById('authSubmitBtn').innerText = mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد';
       document.getElementById('authMsg').innerText = '';
     }
 
@@ -368,131 +379,69 @@
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value.trim();
       const msg = document.getElementById('authMsg');
-      if (!email || password.length < 6) {
-        msg.innerText = 'أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.';
-        return;
-      }
-
+      if (!email || password.length < 6) { msg.innerText = 'أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.'; return; }
       try {
         const client = getDb();
-        if (!client) {
-          msg.innerText = '⚠️ تعذر تحميل مكتبة الحماية. أعد تحديث الصفحة.';
-          return;
-        }
-        msg.innerText = 'جاري الاتصال بالخادم المشفر...';
+        if (!client) { msg.innerText = '⚠️ تعذر الاتصال بالسحابة حالياً.'; return; }
+        msg.innerText = 'جاري الاتصال...';
         if (authMode === 'signup') {
           const { data, error } = await client.auth.signUp({ email, password });
-          if (error) {
-            msg.innerText = 'خطأ من الخادم: ' + error.message;
-            return;
-          }
-          if (data.session) {
-            initApp(data.user);
-          } else {
-            msg.innerText = '✅ تم إنشاء الحساب! افحص بريدك للتفعيل أو أوقف Confirm Email في Supabase.';
-          }
+          if (error) { msg.innerText = 'خطأ: ' + error.message; return; }
+          if (data.session) onUserLoggedIn(data.user);
+          else msg.innerText = '✅ تم التسجيل! أوقف Confirm Email في Supabase أو فعّل بريدك.';
         } else {
           const { data, error } = await client.auth.signInWithPassword({ email, password });
-          if (error) {
-            msg.innerText = 'خطأ في الدخول: ' + error.message;
-            return;
-          }
-          initApp(data.user);
+          if (error) { msg.innerText = 'خطأ: ' + error.message; return; }
+          onUserLoggedIn(data.user);
         }
-      } catch (err) {
-        msg.innerText = '⚠️ خطأ تقني: ' + err.message;
+      } catch (e) {
+        msg.innerText = '⚠️ ' + e.message;
       }
     }
 
-    async function logoutUser() {
-      const client = getDb();
-      if (client) await client.auth.signOut();
-      location.reload();
-    }
-
-    async function initApp(user) {
+    function onUserLoggedIn(user) {
       currentUser = user;
-      document.getElementById('authScreen').classList.add('hidden');
-      document.getElementById('profileId').innerText = user.id.slice(0, 18) + '...';
-      await loadProfile();
-      await loadOffers();
-      await loadDeals();
-    }
-
-    async function loadProfile() {
-      const client = getDb();
-      const { data } = await client.from('profiles').select('*').eq('id', currentUser.id).single();
-      if (data) {
-        userProfile = data;
-        document.getElementById('profileUser').innerText = data.username || currentUser.email;
-        updateBalanceDisplay();
-      }
+      closeModal('authModal');
+      document.getElementById('headerLoginBtn').innerText = '☁️ متصل';
+      document.getElementById('profileUser').innerText = user.email;
+      document.getElementById('accountStatusBadge').innerText = '☁️ حساب سحابي موثق';
     }
 
     function updateBalanceDisplay() {
-      const bal = Number(userProfile.balance || 0);
-      const esc = Number(userProfile.escrow_balance || 0);
-      const mad = (bal * 12.50).toLocaleString('en-US', { minimumFractionDigits: 2 });
-      const sda = bal.toLocaleString('en-US', { minimumFractionDigits: 2 });
+      const mad = (userBalance * 12.50).toLocaleString('en-US', { minimumFractionDigits: 2 });
+      const sda = userBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
       document.getElementById('homeBalanceSDA').innerText = sda + ' SDA';
       document.getElementById('homeBalanceMAD').innerText = '≈ ' + mad + ' MAD';
       document.getElementById('walletBalance').innerText = sda + ' SDA';
       document.getElementById('walletMad').innerText = mad + ' MAD';
-      document.getElementById('homeEscrowLock').innerText = `🔒 Escrow: ${esc.toFixed(2)} SDA`;
-      document.getElementById('walletEscrowLock').innerText = `🔒 Escrow: ${esc.toFixed(2)} SDA`;
+      document.getElementById('homeEscrowLock').innerText = '🔒 Escrow: ' + escrowBalance.toFixed(2) + ' SDA';
+      document.getElementById('walletEscrowLock').innerText = '🔒 Escrow: ' + escrowBalance.toFixed(2) + ' SDA';
     }
 
-    async function loadOffers() {
-      const client = getDb();
+    function renderOffers() {
       const t = translations[currentLang];
       const list = document.getElementById('offersList');
-      list.innerHTML = '<p style="text-align:center; color:var(--text-muted);">جاري تحميل العروض السحابية...</p>';
-      const { data } = await client.from('offers').select('*').eq('type', currentMode).order('created_at', { ascending: false });
       const btnText = currentMode === 'buy' ? t.buyNow : t.sellNow;
-      if (!data || data.length === 0) {
-        list.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted);">لا توجد عروض حالياً. اضغط (+ نشر إعلان) لإضافة أول عرض!</div>';
-        return;
-      }
-      list.innerHTML = data.map(item => `
+      list.innerHTML = offers[currentMode].map((item, idx) => `
         <div class="card">
           <div class="card-row">
-            <div class="trader-info">${item.trader_name}</div>
+            <div class="trader-info">${item.trader}</div>
             <div class="kyc-badge">✓ KYC | 🛡️ Escrow</div>
           </div>
           <div class="card-row"><div class="price">MAD ${Number(item.price).toFixed(2)}</div></div>
           <div class="details-row">
             <span>${t.available}: ${item.available} SDA</span>
-            <span style="font-weight:600; color:#b0c0d4;">${item.bank_name}</span>
+            <span style="font-weight:600; color:#b0c0d4;">${item.bank}</span>
           </div>
-          <button class="btn-outline" onclick='openOrder(${JSON.stringify(item)})'>${btnText}</button>
+          <button class="btn-outline" onclick="openOrder(${idx})">${btnText}</button>
         </div>
       `).join('');
     }
 
-    async function addOffer() {
-      const client = getDb();
-      const price = parseFloat(document.getElementById('newPrice').value);
-      const available = parseFloat(document.getElementById('newAvailable').value);
-      const bank_name = document.getElementById('newBank').value;
-      if (!price || !available) return alert('أدخل السعر والكمية');
-
-      const { error } = await client.from('offers').insert([{
-        user_id: currentUser.id,
-        trader_name: userProfile.username || currentUser.email.split('@')[0],
-        type: currentMode,
-        price,
-        available,
-        bank_name
-      }]);
-      if (error) return alert('خطأ في النشر: ' + error.message);
-      closeModal('adModal');
-      loadOffers();
-    }
-
-    function openOrder(offer) {
-      selectedOffer = offer;
-      document.getElementById('modalTitle').innerText = offer.trader_name;
-      document.getElementById('modalTrader').innerText = `MAD ${Number(offer.price).toFixed(2)}`;
+    function openOrder(idx) {
+      selectedOffer = offers[currentMode][idx];
+      document.getElementById('modalTitle').innerText = selectedOffer.trader;
+      document.getElementById('modalTrader').innerText = 'MAD ' + Number(selectedOffer.price).toFixed(2);
       document.getElementById('amountInput').value = '';
       document.getElementById('totalPrice').innerText = '0.00 MAD';
       openModal('orderModal');
@@ -500,256 +449,72 @@
 
     function calcTotal() {
       const amt = parseFloat(document.getElementById('amountInput').value) || 0;
-      document.getElementById('totalPrice').innerText = `${(amt * Number(selectedOffer.price)).toFixed(2)} MAD`;
+      document.getElementById('totalPrice').innerText = (amt * Number(selectedOffer.price)).toFixed(2) + ' MAD';
     }
 
-    async function confirmOrder() {
-      const client = getDb();
+    function confirmOrder() {
       const amt = parseFloat(document.getElementById('amountInput').value);
       if (!amt || amt <= 0) return;
-      const total_mad = amt * Number(selectedOffer.price);
-
-      const { error } = await client.from('deals').insert([{
-        buyer_id: currentMode === 'buy' ? currentUser.id : selectedOffer.user_id,
-        seller_id: currentMode === 'sell' ? currentUser.id : selectedOffer.user_id,
+      if (currentMode === 'sell') {
+        if (amt > userBalance) return alert('رصيدك غير كافٍ!');
+        userBalance -= amt;
+      }
+      escrowBalance += amt;
+      deals.unshift({
+        id: '#ORD-' + Math.floor(1000 + Math.random() * 9000),
+        type: currentMode === 'buy' ? 'شراء SDA' : 'بيع SDA',
+        trader: selectedOffer.trader,
         amount: amt,
-        total_mad,
+        total: amt * Number(selectedOffer.price),
         status: 'pending'
-      }]);
-      if (error) return alert('خطأ: ' + error.message);
+      });
+      saveState();
+      updateBalanceDisplay();
       closeModal('orderModal');
       switchPage('deals');
     }
 
-    async function loadDeals() {
-      const client = getDb();
+    function renderDeals() {
       const t = translations[currentLang];
       const list = document.getElementById('dealsList');
-      const { data } = await client.from('deals').select('*').order('created_at', { ascending: false });
-      if (!data || data.length === 0) {
-        list.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted);">لا توجد صفقات مسجلة</div>';
-        return;
-      }
-      list.innerHTML = data.map(d => `
+      list.innerHTML = deals.map((d, idx) => `
         <div class="card">
           <div class="card-row">
-            <strong>#${d.id.slice(0, 6).toUpperCase()}</strong>
+            <strong>${d.type} (${d.id})</strong>
             <span class="status-badge ${d.status === 'done' ? 'status-done' : 'status-pending'}">${d.status === 'done' ? t.statusDone : t.statusPending}</span>
           </div>
           <div class="details-row" style="margin-bottom:8px;">
+            <span>${d.trader}</span>
             <span>${d.amount} SDA</span>
-            <span style="color:var(--gold); font-weight:700;">${Number(d.total_mad).toFixed(2)} MAD</span>
           </div>
-          ${d.status === 'pending' ? `<button class="btn-gold" style="width:100%;" onclick="requirePin(() => completeDeal('${d.id}', ${d.amount}))">${t.confirmReceive}</button>` : ''}
-        </div>
-
-    const SUPABASE_URL = 'https://' + 'qqtvsefucsvpzhxfurwj.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
-    let db = null;
-
-    function getDb() {
-      if (!db && window.supabase) {
-        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      }
-      return db;
-    }
-
-    let currentUser = null;
-    let userProfile = { username: '', balance: 0, escrow_balance: 0 };
-    let authMode = 'login';
-    let currentLang = 'ar';
-    let currentMode = 'buy';
-    let selectedOffer = null;
-    let walletActionType = 'deposit';
-    let pendingCallback = null;
-    let isSettingPin = false;
-    let savedPinHash = localStorage.getItem('sda_pin_hash') || '';
-
-    const translations = {
-      ar: { dir: 'rtl', code: 'AR', buyNow: 'شراء SDA الآن', sellNow: 'بيع SDA الآن', available: 'المتوفر', statusDone: 'مكتملة', statusPending: '🔒 في الضمان', confirmReceive: 'تحرير العملات' },
-      en: { dir: 'ltr', code: 'EN', buyNow: 'Buy SDA Now', sellNow: 'Sell SDA Now', available: 'Available', statusDone: 'Completed', statusPending: '🔒 In Escrow', confirmReceive: 'Release Funds' },
-      fr: { dir: 'ltr', code: 'FR', buyNow: 'Acheter SDA', sellNow: 'Vendre SDA', available: 'Disponible', statusDone: 'Terminé', statusPending: '🔒 En Escrow', confirmReceive: 'Libérer fonds' },
-      es: { dir: 'ltr', code: 'ES', buyNow: 'Comprar SDA', sellNow: 'Vender SDA', available: 'Disponible', statusDone: 'Completado', statusPending: '🔒 En Escrow', confirmReceive: 'Liberar fondos' },
-      ru: { dir: 'ltr', code: 'RU', buyNow: 'Купить SDA', sellNow: 'Продать SDA', available: 'Доступно', statusDone: 'Завершено', statusPending: '🔒 В Escrow', confirmReceive: 'Отпустить' },
-      zh: { dir: 'ltr', code: 'ZH', buyNow: '立即购买', sellNow: '立即出售', available: '可用', statusDone: '已完成', statusPending: '🔒 托管中', confirmReceive: '确认放行' }
-    };
-
-    function setAuthMode(mode) {
-      authMode = mode;
-      document.getElementById('authLoginTab').classList.toggle('active', mode === 'login');
-      document.getElementById('authSignupTab').classList.toggle('active', mode === 'signup');
-      document.getElementById('authSubmitBtn').innerText = mode === 'login' ? 'دخول آمن إلى المنصة' : 'إنشاء حساب سحابي جديد';
-      document.getElementById('authMsg').innerText = '';
-    }
-
-    async function handleAuth() {
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value.trim();
-      const msg = document.getElementById('authMsg');
-      if (!email || password.length < 6) return msg.innerText = 'أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.';
-
-      try {
-        const client = getDb();
-        if (!client) {
-          return msg.innerText = '⚠️ تعذر تحميل مكتبة الحماية من الإنترنت. أعد تحديث الصفحة.';
-        }
-        msg.innerText = 'جاري الاتصال بالخادم المشفر...';
-        if (authMode === 'signup') {
-          const { data, error } = await client.auth.signUp({ email, password });
-          if (error) return msg.innerText = 'خطأ من الخادم: ' + error.message;
-          if (data.session) initApp(data.user);
-          else msg.innerText = '✅ تم إنشاء الحساب! افحص بريدك للتفعيل أو أوقف Confirm Email في Supabase.';
-        } else {
-          const { data, error } = await client.auth.signInWithPassword({ email, password });
-          if (error) return msg.innerText = 'خطأ في الدخول: ' + error.message;
-          initApp(data.user);
-        }
-      } catch (err) {
-        msg.innerText = '⚠️ خطأ تقني: ' + err.message;
-      }
-    }
-
-    async function logoutUser() {
-      await db.auth.signOut();
-      location.reload();
-    }
-
-    async function initApp(user) {
-      currentUser = user;
-      document.getElementById('authScreen').classList.add('hidden');
-      document.getElementById('profileId').innerText = user.id.slice(0, 18) + '...';
-      await loadProfile();
-      await loadOffers();
-      await loadDeals();
-    }
-
-    async function loadProfile() {
-      const { data } = await db.from('profiles').select('*').eq('id', currentUser.id).single();
-      if (data) {
-        userProfile = data;
-        document.getElementById('profileUser').innerText = data.username || currentUser.email;
-        updateBalanceDisplay();
-      }
-    }
-
-    function updateBalanceDisplay() {
-      const bal = Number(userProfile.balance || 0);
-      const esc = Number(userProfile.escrow_balance || 0);
-      const mad = (bal * 12.50).toLocaleString('en-US', { minimumFractionDigits: 2 });
-      const sda = bal.toLocaleString('en-US', { minimumFractionDigits: 2 });
-      document.getElementById('homeBalanceSDA').innerText = sda + ' SDA';
-      document.getElementById('homeBalanceMAD').innerText = '≈ ' + mad + ' MAD';
-      document.getElementById('walletBalance').innerText = sda + ' SDA';
-      document.getElementById('walletMad').innerText = mad + ' MAD';
-      document.getElementById('homeEscrowLock').innerText = `🔒 Escrow: ${esc.toFixed(2)} SDA`;
-      document.getElementById('walletEscrowLock').innerText = `🔒 Escrow: ${esc.toFixed(2)} SDA`;
-    }
-
-    async function loadOffers() {
-      const t = translations[currentLang];
-      const list = document.getElementById('offersList');
-      list.innerHTML = '<p style="text-align:center; color:var(--text-muted);">جاري تحميل العروض السحابية...</p>';
-      const { data } = await db.from('offers').select('*').eq('type', currentMode).order('created_at', { ascending: false });
-      const btnText = currentMode === 'buy' ? t.buyNow : t.sellNow;
-      if (!data || data.length === 0) {
-        list.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted);">لا توجد عروض حالياً. اضغط (+ نشر إعلان) لإضافة أول عرض!</div>';
-        return;
-      }
-      list.innerHTML = data.map(item => `
-        <div class="card">
-          <div class="card-row">
-            <div class="trader-info">${item.trader_name}</div>
-            <div class="kyc-badge">✓ KYC | 🛡️ Escrow</div>
+          <div class="card-row" style="margin-bottom:0;">
+            <span style="color:var(--gold); font-weight:700;">${Number(d.total).toFixed(2)} MAD</span>
+            ${d.status === 'pending' ? `<button class="btn-gold" style="padding:5px 12px; font-size:0.8rem;" onclick="requirePin(() => completeDeal(${idx}))">${t.confirmReceive}</button>` : ''}
           </div>
-          <div class="card-row"><div class="price">MAD ${Number(item.price).toFixed(2)}</div></div>
-          <div class="details-row">
-            <span>${t.available}: ${item.available} SDA</span>
-            <span style="font-weight:600; color:#b0c0d4;">${item.bank_name}</span>
-          </div>
-          <button class="btn-outline" onclick='openOrder(${JSON.stringify(item)})'>${btnText}</button>
         </div>
       `).join('');
     }
 
-    async function addOffer() {
+    function completeDeal(idx) {
+      const d = deals[idx];
+      d.status = 'done';
+      escrowBalance = Math.max(0, escrowBalance - d.amount);
+      if (d.type === 'شراء SDA') userBalance += d.amount;
+      saveState();
+      updateBalanceDisplay();
+      renderDeals();
+    }
+
+    function addOffer() {
+      const trader = document.getElementById('newTrader').value || (currentUser ? currentUser.email.split('@')[0] : 'تاجر موثق');
       const price = parseFloat(document.getElementById('newPrice').value);
-      const available = parseFloat(document.getElementById('newAvailable').value);
-      const bank_name = document.getElementById('newBank').value;
+      const available = document.getElementById('newAvailable').value;
+      const bank = document.getElementById('newBank').value;
       if (!price || !available) return alert('أدخل السعر والكمية');
-
-      const { error } = await db.from('offers').insert([{
-        user_id: currentUser.id,
-        trader_name: userProfile.username || currentUser.email.split('@')[0],
-        type: currentMode,
-        price,
-        available,
-        bank_name
-      }]);
-      if (error) return alert('خطأ في النشر: ' + error.message);
+      offers[currentMode].unshift({ trader, price, available, bank });
+      saveState();
+      renderOffers();
       closeModal('adModal');
-      loadOffers();
-    }
-
-    function openOrder(offer) {
-      selectedOffer = offer;
-      document.getElementById('modalTitle').innerText = offer.trader_name;
-      document.getElementById('modalTrader').innerText = `MAD ${Number(offer.price).toFixed(2)}`;
-      document.getElementById('amountInput').value = '';
-      document.getElementById('totalPrice').innerText = '0.00 MAD';
-      openModal('orderModal');
-    }
-
-    function calcTotal() {
-      const amt = parseFloat(document.getElementById('amountInput').value) || 0;
-      document.getElementById('totalPrice').innerText = `${(amt * Number(selectedOffer.price)).toFixed(2)} MAD`;
-    }
-
-    async function confirmOrder() {
-      const amt = parseFloat(document.getElementById('amountInput').value);
-      if (!amt || amt <= 0) return;
-      const total_mad = amt * Number(selectedOffer.price);
-
-      const { error } = await db.from('deals').insert([{
-        buyer_id: currentMode === 'buy' ? currentUser.id : selectedOffer.user_id,
-        seller_id: currentMode === 'sell' ? currentUser.id : selectedOffer.user_id,
-        amount: amt,
-        total_mad,
-        status: 'pending'
-      }]);
-      if (error) return alert('خطأ: ' + error.message);
-      closeModal('orderModal');
-      switchPage('deals');
-    }
-
-    async function loadDeals() {
-      const t = translations[currentLang];
-      const list = document.getElementById('dealsList');
-      const { data } = await db.from('deals').select('*').order('created_at', { ascending: false });
-      if (!data || data.length === 0) {
-        list.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted);">لا توجد صفقات مسجلة</div>';
-        return;
-      }
-      list.innerHTML = data.map(d => `
-        <div class="card">
-          <div class="card-row">
-            <strong>#${d.id.slice(0, 6).toUpperCase()}</strong>
-            <span class="status-badge ${d.status === 'done' ? 'status-done' : 'status-pending'}">${d.status === 'done' ? t.statusDone : t.statusPending}</span>
-          </div>
-          <div class="details-row" style="margin-bottom:8px;">
-            <span>${d.amount} SDA</span>
-            <span style="color:var(--gold); font-weight:700;">${Number(d.total_mad).toFixed(2)} MAD</span>
-          </div>
-          ${d.status === 'pending' ? `<button class="btn-gold" style="width:100%;" onclick="requirePin(() => completeDeal('${d.id}', ${d.amount}))">${t.confirmReceive}</button>` : ''}
-        </div>
-      `).join('');
-    }
-
-    async function completeDeal(dealId, amount) {
-      await db.from('deals').update({ status: 'done' }).eq('id', dealId);
-      const newBal = Number(userProfile.balance) + Number(amount);
-      await db.from('profiles').update({ balance: newBal }).eq('id', currentUser.id);
-      await loadProfile();
-      await loadDeals();
     }
 
     function openWalletAction(type) {
@@ -758,16 +523,15 @@
       document.getElementById('walletAmountInput').value = '';
       openModal('walletModal');
     }
-    async function processWalletAction() {
+
+    function processWalletAction() {
       const amt = parseFloat(document.getElementById('walletAmountInput').value);
       if (!amt || amt <= 0) return;
-      let newBal = Number(userProfile.balance);
-      if (walletActionType === 'deposit') newBal += amt;
-      else if (amt <= newBal) newBal -= amt;
+      if (walletActionType === 'deposit') userBalance += amt;
+      else if (amt <= userBalance) userBalance -= amt;
       else return alert('الرصيد غير كافٍ');
-
-      await db.from('profiles').update({ balance: newBal }).eq('id', currentUser.id);
-      await loadProfile();
+      saveState();
+      updateBalanceDisplay();
       closeModal('walletModal');
     }
 
@@ -816,8 +580,8 @@
       document.documentElement.dir = t.dir;
       document.getElementById('currentLangBtn').innerText = '▾ ' + t.code;
       document.getElementById('langMenu').classList.remove('show');
-      loadOffers();
-      loadDeals();
+      renderOffers();
+      renderDeals();
     }
 
     function switchPage(pageId) {
@@ -825,23 +589,21 @@
       document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
       document.getElementById('page-' + pageId).classList.add('active');
       document.getElementById('nav-' + pageId).classList.add('active');
-      if (pageId === 'deals') loadDeals();
+      if (pageId === 'deals') renderDeals();
     }
 
     function switchMode(mode) {
       currentMode = mode;
       document.getElementById('buyTab').classList.toggle('active', mode === 'buy');
       document.getElementById('sellTab').classList.toggle('active', mode === 'sell');
-      loadOffers();
+      renderOffers();
     }
 
     function openModal(id) { document.getElementById(id).classList.add('show'); }
     function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 
-    db.auth.getSession().then(({ data: { session } }) => {
-      if (session) initApp(session.user);
-    });
+    renderOffers();
+    updateBalanceDisplay();
   </script>
 </body>
 </html>
-
