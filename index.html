@@ -10,7 +10,6 @@
       --bg: #070b14;
       --header: #0b111e;
       --card: #101827;
-      --card-inner: #0a101d;
       --border: #1e293b;
       --gold: #eab952;
       --gold-hover: #d9a73e;
@@ -25,7 +24,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
 
-    /* Header */
     .header {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 14px; background: var(--header); border-bottom: 1px solid var(--border);
@@ -60,12 +58,10 @@
       font-size: 0.7rem; font-weight: 800; padding: 4px 8px; border-radius: 7px;
     }
 
-    /* Main Container */
     .wrap { max-width: 500px; margin: 0 auto; padding: 14px; }
     .sec { display: none; }
     .sec.active { display: block; }
 
-    /* Info Banner */
     .info-banner {
       background: var(--banner-bg); border: 1px solid var(--banner-border);
       border-radius: 12px; padding: 12px 14px; margin-bottom: 16px;
@@ -73,14 +69,12 @@
       font-size: 0.84rem; color: #cbd5e1; line-height: 1.5;
     }
 
-    /* Section Header */
     .sec-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .sec-hdr h2 { font-size: 1.1rem; font-weight: 800; color: var(--text); }
 
-    /* Buttons */
     .btn-gold {
       background: var(--gold); color: #070b14; border: none; padding: 9px 14px;
-      border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.88rem; transition: .15s;
+      border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.88rem;
     }
     .btn-gold:hover { background: var(--gold-hover); }
     .btn-outline-gold {
@@ -92,7 +86,6 @@
       padding: 10px 14px; border-radius: 10px; font-weight: 700; cursor: pointer;
     }
 
-    /* Buy / Sell Tabs */
     .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
     .mode-tab {
       padding: 12px; border-radius: 11px; border: 1px solid var(--border);
@@ -100,7 +93,6 @@
     }
     .mode-tab.active { background: var(--gold); color: #070b14; border-color: var(--gold); }
 
-    /* Offer Cards */
     .offer-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
       padding: 15px; margin-bottom: 14px;
@@ -116,14 +108,12 @@
     .offer-mid { display: flex; justify-content: space-between; align-items: flex-start; font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; gap: 10px; }
     .wallets-txt { color: #cbd5e1; font-weight: 600; text-align: end; max-width: 60%; line-height: 1.4; }
 
-    /* Standard Cards & Stats */
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; margin-bottom: 12px; }
     .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
     .stat-val { font-size: 1.25rem; font-weight: 900; color: var(--gold); margin-top: 4px; }
     .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 
-    /* Bottom Navigation (5 items) */
     .nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: var(--header);
       border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
@@ -136,7 +126,6 @@
     .nav-i span.ico { font-size: 1.15rem; }
     .nav-i.active { color: var(--gold); }
 
-    /* Modals */
     .modal {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,.82);
       z-index: 100; align-items: center; justify-content: center; padding: 16px;
@@ -162,7 +151,6 @@
 </head>
 <body>
 
-  <!-- الشريط العلوي -->
   <header class="header">
     <div class="header-controls">
       <div class="lang-wrap">
@@ -187,7 +175,6 @@
 
   <div class="wrap">
 
-    <!-- 1. الصفحة الرئيسية -->
     <section id="p-home" class="sec">
       <div class="info-banner">
         <span data-i18n="banner">تصفح العروض بحرية. جميع الصفقات محمية بنظام الضمان الذكي Escrow وقاعدة بيانات سحابية.</span>
@@ -212,4 +199,11 @@
       </div>
     </section>
 
-    <!-- 2. سوق P2P المباشر (الافتراضي) -->
+    <section id="p-market" class="sec active">
+      <div class="info-banner">
+        <span data-i18n="banner">تصفح العروض بحرية. جميع الصفقات محمية بنظام الضمان الذكي Escrow وقاعدة بيانات سحابية.</span>
+        <span style="font-size:1.3rem;">🛡️</span>
+      </div>
+
+      <div class="sec-hdr">
+        <button class="btn-gold" onclick="openM('adM')" data-i18n="postAd">+ نشر إعلان</button>
