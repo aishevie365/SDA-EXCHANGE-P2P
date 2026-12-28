@@ -285,3 +285,100 @@
     function openOrder(idx) {
       selectedOffer = activeOffersList[idx];
       document.getElementById('modalTitle').innerText = selectedOffer.trader;
+            document.getElementById('modalTrader').innerText = 'USDT ' + Number(selectedOffer.price).toFixed(2);
+      document.getElementById('amountInput').value = '';
+      calcTotal(); openModal('orderModal');
+    }
+
+    function calcTotal() {
+      const amt = parseFloat(document.getElementById('amountInput').value) || 0;
+      const price = selectedOffer ? Number(selectedOffer.price) : 0;
+      const base = amt * price, fee = base * 0.02;
+      document.getElementById('basePrice').innerText = 'USDT ' + base.toFixed(2);
+      document.getElementById('feePrice').innerText = 'USDT ' + fee.toFixed(2);
+      document.getElementById('totalPrice').innerText = 'USDT ' + (base + fee).toFixed(2);
+    }
+
+    function confirmOrder() {
+      const amt = parseFloat(document.getElementById('amountInput').value);
+      if (!amt || amt <= 0 || amt > selectedOffer.available) return alert('⚠️ كمية غير صالحة');
+      if (currentMode === 'sell' && amt > userBalance) return alert('⚠️ رصيدك غير كافٍ');
+      if (currentMode === 'sell') userBalance -= amt;
+      const base = amt * Number(selectedOffer.price), fee = base * 0.02;
+      escrowBalance += amt; platformFees += fee;
+      deals.unshift({ id: '#ORD-' + Math.floor(1000 + Math.random() * 9000), type: currentMode === 'buy' ? 'شراء SDA' : 'بيع SDA', trader: selectedOffer.trader, amount: amt, total: base + fee, status: 'pending' });
+      saveState(); updateBalanceDisplay(); closeModal('orderModal'); switchPage('deals');
+    }
+
+    function renderDeals() {
+      const t = translations[currentLang], list = document.getElementById('dealsList');
+      if (!deals.length) { list.innerHTML = '<div class="card" style="text-align:center;color:var(--text-muted);">لا توجد صفقات حالياً</div>'; return; }
+      list.innerHTML = deals.map((d, idx) => `<div class="card"><div class="card-row"><strong>${d.type} (${d.id})</strong><span class="status-badge ${d.status === 'done' ? 'status-done' : 'status-pending'}">${d.status === 'done' ? t.statusDone : t.statusPending}</span></div><div class="details-row" style="margin-bottom:8px;"><span>${d.trader}</span><span>${d.amount} SDA</span></div><div class="card-row" style="margin-bottom:0;"><span style="color:var(--gold);font-weight:700;">USDT ${Number(d.total).toFixed(2)}</span>${d.status === 'pending' ? `<button class="btn-gold" style="padding:5px 12px;font-size:.8rem;" onclick="requirePin(() => completeDeal(${idx}))">${t.confirmReceive}</button>` : ''}</div></div>`).join('');
+    }
+
+    function completeDeal(idx) {
+      const d = deals[idx]; d.status = 'done';
+      escrowBalance = Math.max(0, escrowBalance - d.amount);
+      if (d.type === 'شراء SDA') userBalance += d.amount;
+      saveState(); updateBalanceDisplay(); renderDeals();
+    }
+
+    async function addOffer() {
+      const trader = document.getElementById('newTrader').value.trim() || (currentUser ? currentUser.email.split('@')[0] : 'Aishevie');
+      const price = parseFloat(document.getElementById('newPrice').value);
+      const available = parseFloat(document.getElementById('newAvailable').value);
+      const selectedWallets = Array.from(document.querySelectorAll('#multiWalletGroup input:checked')).map(cb => cb.value);
+      if (!price || !available || !selectedWallets.length) return alert('⚠️ يرجى إدخال السعر والكمية واختيار محفظة');
+      localOffers[currentMode].unshift({ trader, price, available, bank: selectedWallets.join(' • ') });
+      saveState();
+      const client = getDb();
+      if (client && currentUser) await client.from('offers').insert([{ user_id: currentUser.id, trader_name: trader, type: currentMode, price, available, bank_name: selectedWallets.join(' • ') }]);
+      closeModal('adModal'); renderOffers();
+    }
+
+    async function submitAuth(authMode) {
+      const email = document.getElementById('authEmail').value.trim(), password = document.getElementById('authPassword').value, msg = document.getElementById('authMsg');
+      if (!email || password.length < 6) { msg.innerText = '⚠️ أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف+'; return; }
+      const client = getDb();
+      if (!client) { msg.innerText = '⚠️ أضف رابط مشروع Supabase في الكود أولاً'; return; }
+      const { data, error } = authMode === 'signup' ? await client.auth.signUp({ email, password }) : await client.auth.signInWithPassword({ email, password });
+      if (error) msg.innerText = '❌ ' + error.message;
+      else if (data.user) { currentUser = data.user; document.getElementById('headerLoginBtn').innerText = currentUser.email.split('@')[0]; document.getElementById('profileUser').innerText = currentUser.email; closeModal('authModal'); }
+    }
+
+    function openWalletAction(type) { walletActionType = type; document.getElementById('walletModalTitle').innerText = type === 'deposit' ? '+ إيداع SDA' : '↑ سحب SDA'; document.getElementById('walletAmountInput').value = ''; openModal('walletModal'); }
+    function processWalletAction() {
+      const amt = parseFloat(document.getElementById('walletAmountInput').value);
+      if (!amt || amt <= 0) return;
+      if (walletActionType === 'deposit') userBalance += amt;
+      else if (amt <= userBalance) userBalance -= amt;
+      else return alert('الرصيد غير كافٍ');
+      saveState(); updateBalanceDisplay(); closeModal('walletModal');
+    }
+    function saveRealWallets() { localStorage.setItem('w_sidra', document.getElementById('wSidra').value); localStorage.setItem('w_usdt', document.getElementById('wUsdt').value); alert('✅ تم حفظ المحافظ'); }
+    function loadRealWallets() { document.getElementById('wSidra').value = localStorage.getItem('w_sidra') || ''; document.getElementById('wUsdt').value = localStorage.getItem('w_usdt') || ''; }
+
+    async function hashPin(pin) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin + '_SDA_SALT_2026')); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); }
+    function requirePin(cb) { pendingCallback = cb; isSettingPin = !savedPinHash; document.getElementById('pinInput').value = ''; document.getElementById('pinModalTitle').innerText = isSettingPin ? '🔐 إنشاء رمز PIN جديد' : '🔐 أدخل رمز PIN'; openModal('pinModal'); }
+    function setupPinModal() { savedPinHash = ''; requirePin(() => alert('✅ تم تحديث رمز PIN!')); }
+    async function submitPin() {
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!/^\d{4}$/.test(pin)) return alert('أدخل 4 أرقام');
+      const hashed = await hashPin(pin);
+      if (isSettingPin) { savedPinHash = hashed; localStorage.setItem('sda_pin_hash', hashed); closeModal('pinModal'); if (pendingCallback) pendingCallback(); }
+      else if (hashed === savedPinHash) { closeModal('pinModal'); if (pendingCallback) pendingCallback(); }
+      else alert('❌ رمز PIN غير صحيح');
+    }
+
+    function toggleLangMenu() { document.getElementById('langMenu').classList.toggle('show'); }
+    function setLanguage(lang) { currentLang = lang; const t = translations[lang]; document.documentElement.lang = lang; document.documentElement.dir = t.dir; document.getElementById('currentLangBtn').innerText = '▾ ' + t.code; document.getElementById('langMenu').classList.remove('show'); renderOffers(); renderDeals(); }
+    function switchPage(pageId) { document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); document.getElementById('page-' + pageId).classList.add('active'); document.getElementById('nav-' + pageId).classList.add('active'); if (pageId === 'deals') renderDeals(); }
+    function switchMode(mode) { currentMode = mode; document.getElementById('buyTab').classList.toggle('active', mode === 'buy'); document.getElementById('sellTab').classList.toggle('active', mode === 'sell'); renderOffers(); }
+    function openModal(id) { document.getElementById(id).classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    renderOffers(); updateBalanceDisplay(); loadRealWallets();
+  </script>
+</body>
+</html>
+
