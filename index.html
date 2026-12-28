@@ -238,7 +238,8 @@
       <div class="card">
         <div class="profile-item"><span style="color: var(--text-muted);">المستخدم</span><strong id="profileUser">زائر (Guest)</strong></div>
         <div class="profile-item"><span style="color: var(--text-muted);">الحماية</span><strong style="color: var(--green-kyc);">SHA-256 + Escrow</strong></div>
-      </div>        <div class="profile-item"><span style="color: var(--text-muted);">أرباح رسوم المنصة (2%)</span><strong id="adminFeesDisplay" style="color: var(--gold);">0.00 USDT</strong></div>
+              <div class="profile-item"><span style="color: var(--text-muted);">أرباح رسوم المنصة (2%)</span><strong id="adminFeesDisplay" style="color: var(--gold);">0.00 USDT</strong></div>
+      </div>
       <button class="btn-outline" style="margin-bottom:10px;" onclick="setupPinModal()">🔐 تعيين / تغيير رمز الحماية PIN</button>
       <button class="btn-gold" style="width:100%;" onclick="openModal('authModal')">تسجيل الدخول / ربط حساب سحابي</button>
     </section>
@@ -270,7 +271,7 @@
   </div>
 
   <div id="orderModal" class="modal">
-    <div class="modal-box">
+
       <h3 id="modalTitle">SDA</h3>
       <p id="modalTrader" style="margin-bottom: 8px; font-size: 0.9rem; color: #8a9bb0;"></p>
       <div class="anti-scam-box">⚠️ تنبيه أمني: سيتم حجز العملات في الضمان الذكي Escrow لحماية الطرفين.</div>
@@ -474,7 +475,7 @@
       document.getElementById('walletBalance').innerText = sda + ' SDA';
       document.getElementById('walletUSDT').innerText = usdt + ' USDT';
       document.getElementById('homeEscrowLock').innerText = '🔒 Escrow: ' + escrowBalance.toFixed(2) + ' SDA';
-      document.getElementById('walletEscrowLock').innerText = '🔒 Escrow: ' + escrowBalance.toFixed(2) + ' SDA';
+      document.getElementById('walletEscrowLock').innerText = '🔒 Escrow: ' + escrowBalance.toFixed(2) + ' SDA';      if (document.getElementById('adminFeesDisplay')) document.getElementById('adminFeesDisplay').innerText = platformEarnedFees.toFixed(2) + ' USDT';
     }
 
         let activeOffersList = [];
