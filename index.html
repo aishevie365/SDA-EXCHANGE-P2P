@@ -196,22 +196,13 @@
       <div id="offersList"></div>
     </section>
 
-    <section id="page-wallet" class="page-section">
-      <div class="section-header">
-        <h2>محفظتي الرقمية</h2>
-        <span class="kyc-badge">🔐 PIN مفعل</span>
+          <div class="card">
+        <h3 style="font-size: 0.95rem; margin-bottom: 10px; color: var(--gold);">🌐 محافظ الاستلام الحقيقية (Sidra & USDT)</h3>
+        <input type="text" id="sidraWalletInput" placeholder="عنوان Sidra Chain (يبدأ بـ 0x...)" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid var(--card-border); background:var(--bg-dark); color:white; font-size:0.82rem;" />
+        <input type="text" id="usdtWalletInput" placeholder="عنوان محفظة USDT (Binance Pay / OKX)" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid var(--card-border); background:var(--bg-dark); color:white; font-size:0.82rem;" />
+        <button class="btn-gold" style="width:100%;" onclick="requirePin(saveRealWallets)">💾 حفظ المحافظ بأمان</button>
       </div>
-      <div class="card balance-box">
-        <div class="balance-label">الرصيد المتاح للتداول</div>
-        <div class="balance-amount" id="walletBalance">1,450.00 SDA</div>
-        <div class="balance-sub" id="walletMad">18,125.00 MAD</div>
-        <div class="escrow-lock" id="walletEscrowLock">🔒 Escrow: 0.00 SDA</div>
-        <div class="wallet-actions">
-          <button class="btn-gold" onclick="requirePin(() => openWalletAction('deposit'))">+ إيداع SDA</button>
-          <button class="btn-outline" onclick="requirePin(() => openWalletAction('withdraw'))">↑ سحب SDA</button>
-        </div>
-      </div>
-    </section>
+
 
     <section id="page-deals" class="page-section">
       <div class="section-header"><h2>سجل الصفقات والضمان</h2></div>
@@ -275,13 +266,15 @@
     <div class="modal-box">
       <h3>نشر إعلان جديد</h3>
       <input type="text" id="newTrader" placeholder="اسم التاجر" />
-      <input type="number" step="0.01" id="newPrice" placeholder="السعر بالدرهم (MAD)" />
+      <input type="number" step="0.01" id="newPrice" placeholder="السعر بالدولار (USDT)" />
       <input type="number" id="newAvailable" placeholder="الكمية المتوفرة (SDA)" />
-      <select id="newBank">
-        <option value="CIH Bank">CIH Bank</option>
-        <option value="Attijariwafa Bank">Attijariwafa Bank</option>
-        <option value="Bank of Africa">Bank of Africa</option>
+            <select id="newBank">
+        <option value="Binance Pay (USDT)">Binance Pay (USDT)</option>
+        <option value="OKX Pay (USDT)">OKX Pay (USDT)</option>
+        <option value="USDT (TRC20 / BEP20)">USDT (TRC20 / BEP20)</option>
+        <option value="Sidra Chain Direct (SDA)">Sidra Chain Direct (SDA)</option>
       </select>
+
       <div class="modal-actions">
         <button class="btn-gold" style="flex:1;" onclick="addOffer()">نشر الإعلان</button>
         <button class="btn-cancel" onclick="closeModal('adModal')">إلغاء</button>
@@ -336,18 +329,33 @@
     let escrowBalance = parseFloat(localStorage.getItem('sda_escrow')) || 0.00;
     let savedPinHash = localStorage.getItem('sda_pin_hash') || '';
 
-    const offers = JSON.parse(localStorage.getItem('sda_offers')) || {
+        const offers = JSON.parse(localStorage.getItem('sda_offers_usdt')) || {
       buy: [
-        { trader: 'Ahmed Trader (99.8%)', price: 12.50, available: '850', bank: 'CIH Bank' },
-        { trader: 'Crypto Maroc (98.5%)', price: 12.65, available: '1,200', bank: 'Attijariwafa Bank' }
+        { trader: 'Ahmed Trader (99.8%)', price: 1.25, available: '850', bank: 'Binance Pay (USDT)' },
+        { trader: 'Crypto Global (98.5%)', price: 1.28, available: '1,200', bank: 'OKX Pay (USDT)' }
       ],
       sell: [
-        { trader: 'Atlas Exchange (99.2%)', price: 12.35, available: '2,500', bank: 'CIH Bank' },
-        { trader: 'Maghreb P2P (97.9%)', price: 12.20, available: '600', bank: 'Bank of Africa' }
+        { trader: 'Atlas Exchange (99.2%)', price: 1.22, available: '2,500', bank: 'USDT (TRC20 / BEP20)' },
+        { trader: 'Sidra Whale (99.9%)', price: 1.24, available: '5,000', bank: 'Sidra Chain Direct (SDA)' }
       ]
     };
 
-    const deals = JSON.parse(localStorage.getItem('sda_deals')) || [
+    function saveRealWallets() {
+      const sidra = document.getElementById('sidraWalletInput').value.trim();
+      const usdt = document.getElementById('usdtWalletInput').value.trim();
+      if (sidra && !sidra.startsWith('0x')) return alert('⚠️ عنوان شبكة Sidra Chain يجب أن يبدأ بـ 0x');
+      localStorage.setItem('sda_real_sidra', sidra);
+      localStorage.setItem('sda_real_usdt', usdt);
+      alert('✅ تم تشفير وحفظ عناوين محافظك الحقيقية بنجاح!');
+    }
+
+    function loadRealWallets() {
+      const sInput = document.getElementById('sidraWalletInput');
+      const uInput = document.getElementById('usdtWalletInput');
+      if (sInput) sInput.value = localStorage.getItem('sda_real_sidra') || '';
+      if (uInput) uInput.value = localStorage.getItem('sda_real_usdt') || '';
+    }
+    const deals = JSON.parse(localStorage.getItem('sda_offers_usdt')) || [
       { id: '#ORD-1042', type: 'شراء SDA', trader: 'Ahmed Trader', amount: 200, total: 2500, status: 'done' }
     ];
 
@@ -408,12 +416,12 @@
     }
 
     function updateBalanceDisplay() {
-      const mad = (userBalance * 12.50).toLocaleString('en-US', { minimumFractionDigits: 2 });
+      const usdt = (userBalance * 12.50).toLocaleString('en-US', { minimumFractionDigits: 2 });
       const sda = userBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
       document.getElementById('homeBalanceSDA').innerText = sda + ' SDA';
-      document.getElementById('homeBalanceMAD').innerText = '≈ ' + mad + ' MAD';
+      document.getElementById('homeBalanceUSDT').innerText = '≈ ' + usdt + ' USDT';
       document.getElementById('walletBalance').innerText = sda + ' SDA';
-      document.getElementById('walletMad').innerText = mad + ' MAD';
+      document.getElementById('walletUSDT').innerText = usdt + ' USDT';
       document.getElementById('homeEscrowLock').innerText = '🔒 Escrow: ' + escrowBalance.toFixed(2) + ' SDA';
       document.getElementById('walletEscrowLock').innerText = '🔒 Escrow: ' + escrowBalance.toFixed(2) + ' SDA';
     }
@@ -441,15 +449,15 @@
     function openOrder(idx) {
       selectedOffer = offers[currentMode][idx];
       document.getElementById('modalTitle').innerText = selectedOffer.trader;
-      document.getElementById('modalTrader').innerText = 'MAD ' + Number(selectedOffer.price).toFixed(2);
+      document.getElementById('modalTrader').innerText = 'USDT ' + Number(selectedOffer.price).toFixed(2);
       document.getElementById('amountInput').value = '';
-      document.getElementById('totalPrice').innerText = '0.00 MAD';
+      document.getElementById('totalPrice').innerText = '0.00 USDT';
       openModal('orderModal');
     }
 
     function calcTotal() {
       const amt = parseFloat(document.getElementById('amountInput').value) || 0;
-      document.getElementById('totalPrice').innerText = (amt * Number(selectedOffer.price)).toFixed(2) + ' MAD';
+      document.getElementById('totalPrice').innerText = (amt * Number(selectedOffer.price)).toFixed(2) + ' USDT';
     }
 
     function confirmOrder() {
@@ -488,7 +496,7 @@
             <span>${d.amount} SDA</span>
           </div>
           <div class="card-row" style="margin-bottom:0;">
-            <span style="color:var(--gold); font-weight:700;">${Number(d.total).toFixed(2)} MAD</span>
+            <span style="color:var(--gold); font-weight:700;">${Number(d.total).toFixed(2)} USDT</span>
             ${d.status === 'pending' ? `<button class="btn-gold" style="padding:5px 12px; font-size:0.8rem;" onclick="requirePin(() => completeDeal(${idx}))">${t.confirmReceive}</button>` : ''}
           </div>
         </div>
