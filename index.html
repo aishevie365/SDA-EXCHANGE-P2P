@@ -536,7 +536,7 @@
       document.getElementById('amountInput').value = '';
       if (document.getElementById('basePrice')) document.getElementById('basePrice').innerText = '0.00 USDT';
       if (document.getElementById('feePrice')) document.getElementById('feePrice').innerText = '0.00 USDT';
-      document.getElementById('totalPrice').innerText = '0.00 USDT';
+      document.getElementById('totalPrice').innerHTML = '0.00 USDT';
       openModal('orderModal');
     }
 
