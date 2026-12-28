@@ -3,9 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SDA EXCHANGE - Cloud P2P Marketplace</title>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <script src="https://jsdelivr.net"></script>
+          <script>
+    const s = document.createElement('script');
+    s.src = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    document.head.appendChild(s);
+
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+        l.href = 'https://' + 'https://googleapis.com';
+    document.head.appendChild(l);
+  </script>
+
   <style>
     :root {
       --bg-dark: #0b1623; --card-bg: #132235; --card-border: #1e324a;
@@ -187,9 +195,140 @@
     </div>
   </header>
 
-  <div class="container">
+  <div    <div class="security-banner">
+      <span>🛡️</span>
+      <span>بياناتك وأرصدتك محمية ومزامنة عبر خادم سحابي مشفر ونظام ضمان Escrow.</span>
+    </div>
+
+    <section id="page-home" class="page-section">
+      <div class="card balance-box">
+        <div class="balance-label">رصيد محفظتك السحابية</div>
+        <div class="balance-amount" id="homeBalanceSDA">0.00 SDA</div>
+        <div class="balance-sub" id="homeBalanceMAD">≈ 0.00 MAD</div>
+        <div class="escrow-lock" id="homeEscrowLock">🔒 Escrow: 0.00 SDA</div>
+        <div class="wallet-actions">
+          <button class="btn-gold" onclick="switchPage('market')">ابدأ التداول P2P</button>
+          <button class="btn-outline" onclick="switchPage('wallet')">إدارة المحفظة</button>
+        </div>
+      </div>
+      <div class="section-header"><h2>حالة الخادم والسوق</h2></div>
+      <div class="card">
+        <div class="card-row"><span>سعر SDA / MAD</span><span style="color: var(--gold); font-weight: 800;">12.50 MAD</span></div>
+        <div class="card-row" style="margin-bottom: 0;"><span>قاعدة البيانات</span><span style="color: var(--green-kyc); font-weight: 700;">Supabase RLS Active ✓</span></div>
+      </div>
+    </section>
+
+    <section id="page-market" class="page-section active">
+      <div class="section-header">
+        <h2>سوق التداول P2P المباشر</h2>
+        <button class="btn-gold" onclick="openModal('adModal')">+ نشر إعلان</button>
+      </div>
+      <div class="tabs">
+        <button id="buyTab" class="tab-btn active" onclick="switchMode('buy')">شراء SDA</button>
+        <button id="sellTab" class="tab-btn" onclick="switchMode('sell')">بيع SDA</button>
+      </div>
+      <div id="offersList"></div>
+    </section>
+
+    <section id="page-wallet" class="page-section">
+      <div class="section-header">
+        <h2>محفظتي السحابية</h2>
+        <span class="kyc-badge">🔐 PIN مفعل</span>
+      </div>
+      <div class="card balance-box">
+        <div class="balance-label">الرصيد المتاح للتداول</div>
+        <div class="balance-amount" id="walletBalance">0.00 SDA</div>
+        <div class="balance-sub" id="walletMad">0.00 MAD</div>
+        <div class="escrow-lock" id="walletEscrowLock">🔒 Escrow: 0.00 SDA</div>
+        <div class="wallet-actions">
+          <button class="btn-gold" onclick="requirePin(() => openWalletAction('deposit'))">+ إيداع SDA</button>
+          <button class="btn-outline" onclick="requirePin(() => openWalletAction('withdraw'))">↑ سحب SDA</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-deals" class="page-section">
+      <div class="section-header"><h2>سجل الصفقات السحابي</h2></div>
+      <div id="dealsList"></div>
+    </section>
+
+    <section id="page-profile" class="page-section">
+      <div class="section-header">
+        <h2>مركز الأمان والحساب</h2>
+        <span class="kyc-badge">☁️ متصل</span>
+      </div>
+      <div class="card">
+        <div class="profile-item"><span style="color: var(--text-muted);">الحساب</span><strong id="profileUser">...</strong></div>
+        <div class="profile-item"><span style="color: var(--text-muted);">ID</span><strong id="profileId" style="font-size:0.8rem;">...</strong></div>
+      </div>
+      <button class="btn-outline" style="margin-bottom:10px;" onclick="setupPinModal()">🔐 تعيين / تغيير رمز الحماية PIN</button>
+      <button class="btn-outline" style="border-color:var(--red-alert); color:var(--red-alert);" onclick="logoutUser()">تسجيل الخروج</button>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <div id="nav-home" class="nav-item" onclick="switchPage('home')"><span class="nav-icon">⌂</span><span>الرئيسية</span></div>
+    <div id="nav-market" class="nav-item active" onclick="switchPage('market')"><span class="nav-icon">⇄</span><span>السوق</span></div>
+    <div id="nav-wallet" class="nav-item" onclick="switchPage('wallet')"><span class="nav-icon">▣</span><span>المحفظة</span></div>
+    <div id="nav-deals" class="nav-item" onclick="switchPage('deals')"><span class="nav-icon">◷</span><span>الصفقات</span></div>
+    <div id="nav-profile" class="nav-item" onclick="switchPage('profile')"><span class="nav-icon">🛡️</span><span>الأمان</span></div>
+  </nav>
+
+  <div id="orderModal" class="modal">
+    <div class="modal-box">
+      <h3 id="modalTitle">SDA</h3>
+      <p id="modalTrader" style="margin-bottom: 8px; font-size: 0.9rem; color: #8a9bb0;"></p>
+      <div class="anti-scam-box">⚠️ تنبيه أمني: سيتم تسجيل الصفقة في قاعدة البيانات السحابية وحجز الضمان فوراً.</div>
+      <input type="number" id="amountInput" placeholder="SDA" oninput="calcTotal()" />
+      <p id="totalPrice" style="margin-bottom: 14px; font-weight: 700; color: var(--gold);">0.00 MAD</p>
+      <div class="modal-actions">
+        <button class="btn-gold" style="flex:1;" onclick="confirmOrder()">تأكيد الصفقة</button>
+        <button class="btn-cancel" onclick="closeModal('orderModal')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="adModal" class="modal">
+    <div class="modal-box">
+      <h3>نشر إعلان سحابي جديد</h3>
+      <input type="number" step="0.01" id="newPrice" placeholder="السعر بالدرهم (MAD)" />
+      <input type="number" id="newAvailable" placeholder="الكمية المتوفرة (SDA)" />
+      <select id="newBank">
+        <option value="CIH Bank">CIH Bank</option>
+        <option value="Attijariwafa Bank">Attijariwafa Bank</option>
+        <option value="Bank of Africa">Bank of Africa</option>
+      </select>
+      <div class="modal-actions">
+        <button class="btn-gold" style="flex:1;" onclick="requirePin(addOffer)">نشر للجميع</button>
+        <button class="btn-cancel" onclick="closeModal('adModal')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="walletModal" class="modal">
+    <div class="modal-box">
+      <h3 id="walletModalTitle">SDA</h3>
+      <input type="number" id="walletAmountInput" placeholder="SDA" />
+      <div class="modal-actions">
+        <button class="btn-gold" style="flex:1;" onclick="processWalletAction()">تأكيد</button>
+        <button class="btn-cancel" onclick="closeModal('walletModal')">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pinModal" class="modal">
+    <div class="modal-box">
+      <h3 id="pinModalTitle">🔐 رمز الحماية PIN</h3>
+      <p id="pinModalDesc" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;"></p>
+      <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••" style="text-align:center; font-size:1.4rem; letter-spacing:8px;" />
+      <div class="modal-actions">
+        <button class="btn-gold" style="flex:1;" onclick="submitPin()">تأكيد</button>
+        <button class="btn-cancel" onclick="closeModal('pinModal')">إلغاء</button>
+      </div>
+    </div>
+  </div> class="container">
   <script>
-    const SUPABASE_URL = 'https://supabase.co';
+        const SUPABASE_URL = 'https://' + 'qqtvsefucsvpzhxfurwj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
