@@ -328,7 +328,226 @@
       </div>
     </div>
   </div> class="container">
-  <script>  <script>
+  <script>  
+      <script>
+    const SUPABASE_URL = 'https://' + 'qqtvsefucsvpzhxfurwj.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
+    let db = null;
+
+    function getDb() {
+      if (!db && window.supabase) {
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+      return db;
+    }
+
+    let currentUser = null;
+    let userProfile = { username: '', balance: 0, escrow_balance: 0 };
+    let authMode = 'login';
+    let currentLang = 'ar';
+    let currentMode = 'buy';
+    let selectedOffer = null;
+    let walletActionType = 'deposit';
+    let pendingCallback = null;
+    let isSettingPin = false;
+    let savedPinHash = localStorage.getItem('sda_pin_hash') || '';
+
+    const translations = {
+      ar: { dir: 'rtl', code: 'AR', buyNow: 'شراء SDA الآن', sellNow: 'بيع SDA الآن', available: 'المتوفر', statusDone: 'مكتملة', statusPending: '🔒 في الضمان', confirmReceive: 'تحرير العملات' },
+      en: { dir: 'ltr', code: 'EN', buyNow: 'Buy SDA Now', sellNow: 'Sell SDA Now', available: 'Available', statusDone: 'Completed', statusPending: '🔒 In Escrow', confirmReceive: 'Release Funds' },
+      fr: { dir: 'ltr', code: 'FR', buyNow: 'Acheter SDA', sellNow: 'Vendre SDA', available: 'Disponible', statusDone: 'Terminé', statusPending: '🔒 En Escrow', confirmReceive: 'Libérer fonds' },
+      es: { dir: 'ltr', code: 'ES', buyNow: 'Comprar SDA', sellNow: 'Vender SDA', available: 'Disponible', statusDone: 'Completado', statusPending: '🔒 En Escrow', confirmReceive: 'Liberar fondos' },
+      ru: { dir: 'ltr', code: 'RU', buyNow: 'Купить SDA', sellNow: 'Продать SDA', available: 'Доступно', statusDone: 'Завершено', statusPending: '🔒 В Escrow', confirmReceive: 'Отпустить' },
+      zh: { dir: 'ltr', code: 'ZH', buyNow: '立即购买', sellNow: '立即出售', available: '可用', statusDone: '已完成', statusPending: '🔒 托管中', confirmReceive: '确认放行' }
+    };
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('authLoginTab').classList.toggle('active', mode === 'login');
+      document.getElementById('authSignupTab').classList.toggle('active', mode === 'signup');
+      document.getElementById('authSubmitBtn').innerText = mode === 'login' ? 'دخول آمن إلى المنصة' : 'إنشاء حساب سحابي جديد';
+      document.getElementById('authMsg').innerText = '';
+    }
+
+    async function handleAuth() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value.trim();
+      const msg = document.getElementById('authMsg');
+      if (!email || password.length < 6) {
+        msg.innerText = 'أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.';
+        return;
+      }
+
+      try {
+        const client = getDb();
+        if (!client) {
+          msg.innerText = '⚠️ تعذر تحميل مكتبة الحماية. أعد تحديث الصفحة.';
+          return;
+        }
+        msg.innerText = 'جاري الاتصال بالخادم المشفر...';
+        if (authMode === 'signup') {
+          const { data, error } = await client.auth.signUp({ email, password });
+          if (error) {
+            msg.innerText = 'خطأ من الخادم: ' + error.message;
+            return;
+          }
+          if (data.session) {
+            initApp(data.user);
+          } else {
+            msg.innerText = '✅ تم إنشاء الحساب! افحص بريدك للتفعيل أو أوقف Confirm Email في Supabase.';
+          }
+        } else {
+          const { data, error } = await client.auth.signInWithPassword({ email, password });
+          if (error) {
+            msg.innerText = 'خطأ في الدخول: ' + error.message;
+            return;
+          }
+          initApp(data.user);
+        }
+      } catch (err) {
+        msg.innerText = '⚠️ خطأ تقني: ' + err.message;
+      }
+    }
+
+    async function logoutUser() {
+      const client = getDb();
+      if (client) await client.auth.signOut();
+      location.reload();
+    }
+
+    async function initApp(user) {
+      currentUser = user;
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('profileId').innerText = user.id.slice(0, 18) + '...';
+      await loadProfile();
+      await loadOffers();
+      await loadDeals();
+    }
+
+    async function loadProfile() {
+      const client = getDb();
+      const { data } = await client.from('profiles').select('*').eq('id', currentUser.id).single();
+      if (data) {
+        userProfile = data;
+        document.getElementById('profileUser').innerText = data.username || currentUser.email;
+        updateBalanceDisplay();
+      }
+    }
+
+    function updateBalanceDisplay() {
+      const bal = Number(userProfile.balance || 0);
+      const esc = Number(userProfile.escrow_balance || 0);
+      const mad = (bal * 12.50).toLocaleString('en-US', { minimumFractionDigits: 2 });
+      const sda = bal.toLocaleString('en-US', { minimumFractionDigits: 2 });
+      document.getElementById('homeBalanceSDA').innerText = sda + ' SDA';
+      document.getElementById('homeBalanceMAD').innerText = '≈ ' + mad + ' MAD';
+      document.getElementById('walletBalance').innerText = sda + ' SDA';
+      document.getElementById('walletMad').innerText = mad + ' MAD';
+      document.getElementById('homeEscrowLock').innerText = `🔒 Escrow: ${esc.toFixed(2)} SDA`;
+      document.getElementById('walletEscrowLock').innerText = `🔒 Escrow: ${esc.toFixed(2)} SDA`;
+    }
+
+    async function loadOffers() {
+      const client = getDb();
+      const t = translations[currentLang];
+      const list = document.getElementById('offersList');
+      list.innerHTML = '<p style="text-align:center; color:var(--text-muted);">جاري تحميل العروض السحابية...</p>';
+      const { data } = await client.from('offers').select('*').eq('type', currentMode).order('created_at', { ascending: false });
+      const btnText = currentMode === 'buy' ? t.buyNow : t.sellNow;
+      if (!data || data.length === 0) {
+        list.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted);">لا توجد عروض حالياً. اضغط (+ نشر إعلان) لإضافة أول عرض!</div>';
+        return;
+      }
+      list.innerHTML = data.map(item => `
+        <div class="card">
+          <div class="card-row">
+            <div class="trader-info">${item.trader_name}</div>
+            <div class="kyc-badge">✓ KYC | 🛡️ Escrow</div>
+          </div>
+          <div class="card-row"><div class="price">MAD ${Number(item.price).toFixed(2)}</div></div>
+          <div class="details-row">
+            <span>${t.available}: ${item.available} SDA</span>
+            <span style="font-weight:600; color:#b0c0d4;">${item.bank_name}</span>
+          </div>
+          <button class="btn-outline" onclick='openOrder(${JSON.stringify(item)})'>${btnText}</button>
+        </div>
+      `).join('');
+    }
+
+    async function addOffer() {
+      const client = getDb();
+      const price = parseFloat(document.getElementById('newPrice').value);
+      const available = parseFloat(document.getElementById('newAvailable').value);
+      const bank_name = document.getElementById('newBank').value;
+      if (!price || !available) return alert('أدخل السعر والكمية');
+
+      const { error } = await client.from('offers').insert([{
+        user_id: currentUser.id,
+        trader_name: userProfile.username || currentUser.email.split('@')[0],
+        type: currentMode,
+        price,
+        available,
+        bank_name
+      }]);
+      if (error) return alert('خطأ في النشر: ' + error.message);
+      closeModal('adModal');
+      loadOffers();
+    }
+
+    function openOrder(offer) {
+      selectedOffer = offer;
+      document.getElementById('modalTitle').innerText = offer.trader_name;
+      document.getElementById('modalTrader').innerText = `MAD ${Number(offer.price).toFixed(2)}`;
+      document.getElementById('amountInput').value = '';
+      document.getElementById('totalPrice').innerText = '0.00 MAD';
+      openModal('orderModal');
+    }
+
+    function calcTotal() {
+      const amt = parseFloat(document.getElementById('amountInput').value) || 0;
+      document.getElementById('totalPrice').innerText = `${(amt * Number(selectedOffer.price)).toFixed(2)} MAD`;
+    }
+
+    async function confirmOrder() {
+      const client = getDb();
+      const amt = parseFloat(document.getElementById('amountInput').value);
+      if (!amt || amt <= 0) return;
+      const total_mad = amt * Number(selectedOffer.price);
+
+      const { error } = await client.from('deals').insert([{
+        buyer_id: currentMode === 'buy' ? currentUser.id : selectedOffer.user_id,
+        seller_id: currentMode === 'sell' ? currentUser.id : selectedOffer.user_id,
+        amount: amt,
+        total_mad,
+        status: 'pending'
+      }]);
+      if (error) return alert('خطأ: ' + error.message);
+      closeModal('orderModal');
+      switchPage('deals');
+    }
+
+    async function loadDeals() {
+      const client = getDb();
+      const t = translations[currentLang];
+      const list = document.getElementById('dealsList');
+      const { data } = await client.from('deals').select('*').order('created_at', { ascending: false });
+      if (!data || data.length === 0) {
+        list.innerHTML = '<div class="card" style="text-align:center; color:var(--text-muted);">لا توجد صفقات مسجلة</div>';
+        return;
+      }
+      list.innerHTML = data.map(d => `
+        <div class="card">
+          <div class="card-row">
+            <strong>#${d.id.slice(0, 6).toUpperCase()}</strong>
+            <span class="status-badge ${d.status === 'done' ? 'status-done' : 'status-pending'}">${d.status === 'done' ? t.statusDone : t.statusPending}</span>
+          </div>
+          <div class="details-row" style="margin-bottom:8px;">
+            <span>${d.amount} SDA</span>
+            <span style="color:var(--gold); font-weight:700;">${Number(d.total_mad).toFixed(2)} MAD</span>
+          </div>
+          ${d.status === 'pending' ? `<button class="btn-gold" style="width:100%;" onclick="requirePin(() => completeDeal('${d.id}', ${d.amount}))">${t.confirmReceive}</button>` : ''}
+        </div>
+
     const SUPABASE_URL = 'https://' + 'qqtvsefucsvpzhxfurwj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
     let db = null;
