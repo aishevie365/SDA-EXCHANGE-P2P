@@ -325,8 +325,6 @@
           <label class="wallet-chip"><input type="checkbox" value="USDT BEP20"> <span>USDT BEP20</span></label>
           <label class="wallet-chip"><input type="checkbox" value="USDT ERC20"> <span>USDT ERC20</span></label>
         </div>
-      </div>
-
 
       <div class="modal-actions">
         <button class="btn-gold" style="flex:1;" onclick="addOffer()">نشر الإعلان</button>
@@ -355,11 +353,11 @@
         <button class="btn-cancel" onclick="closeModal('pinModal')">إلغاء</button>
       </div>
     </div>
-  </div>
+    
     <script>
+      window.onerror = function(msg, url, line) { alert('خطأ في السطر ' + line + ': ' + msg); };
     const SUPABASE_URL = 'https://' + 'qqtvsefucsvpzhxfurwj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
-    const PLATFORM_FEE_RATE = 0.02;
     let db = null;
 
     function getDb() {
