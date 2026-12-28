@@ -285,11 +285,32 @@
       <input type="text" id="newTrader" placeholder="اسم التاجر" />
       <input type="number" step="0.01" id="newPrice" placeholder="السعر بالدولار (USDT)" />
       <input type="number" id="newAvailable" placeholder="الكمية المتوفرة (SDA)" />
-            <select id="newBank">
-        <option value="Binance Pay (USDT)">Binance Pay (USDT)</option>
-        <option value="OKX Pay (USDT)">OKX Pay (USDT)</option>
-        <option value="USDT (TRC20 / BEP20)">USDT (TRC20 / BEP20)</option>
-        <option value="Sidra Chain Direct (SDA)">Sidra Chain Direct (SDA)</option>
+                  <select id="newBank">
+        <optgroup label="🏦 منصات التداول المركزية (USDT / Pay)">
+          <option value="Binance Pay (USDT)">Binance Pay (USDT)</option>
+          <option value="OKX Pay (USDT)">OKX Pay (USDT)</option>
+          <option value="Bybit Pay (USDT)">Bybit Pay (USDT)</option>
+          <option value="KuCoin Pay (USDT)">KuCoin Pay (USDT)</option>
+          <option value="Bitget Pay (USDT)">Bitget Pay (USDT)</option>
+          <option value="MEXC Global (USDT)">MEXC Global (USDT)</option>
+          <option value="Gate.io (USDT)">Gate.io (USDT)</option>
+        </optgroup>
+        <optgroup label="🦊 المحافظ اللامركزية وشبكة Sidra">
+          <option value="Sidra Chain Wallet (SDA Direct)">Sidra Chain Wallet (SDA Direct)</option>
+          <option value="MetaMask (USDT / Sidra EVM)">MetaMask (USDT / Sidra EVM)</option>
+          <option value="Trust Wallet (USDT BEP20/TRC20)">Trust Wallet (USDT BEP20/TRC20)</option>
+          <option value="OKX Web3 Wallet">OKX Web3 Wallet</option>
+          <option value="Binance Web3 Wallet">Binance Web3 Wallet</option>
+          <option value="Coinbase Wallet">Coinbase Wallet</option>
+          <option value="SafePal Wallet">SafePal Wallet</option>
+          <option value="Exodus Wallet">Exodus Wallet</option>
+        </optgroup>
+        <optgroup label="🌐 شبكات التحويل المباشر (USDT)">
+          <option value="USDT - TRC20 (Tron)">USDT - TRC20 (Tron)</option>
+          <option value="USDT - BEP20 (BNB Smart Chain)">USDT - BEP20 (BNB Smart Chain)</option>
+          <option value="USDT - ERC20 (Ethereum)">USDT - ERC20 (Ethereum)</option>
+          <option value="USDT - Polygon / Arbitrum">USDT - Polygon / Arbitrum</option>
+        </optgroup>
       </select>
 
       <div class="modal-actions">
