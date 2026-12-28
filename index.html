@@ -282,7 +282,7 @@
             <div style="background:var(--bg-dark); border:1px solid var(--card-border); border-radius:8px; padding:10px; margin-bottom:14px; font-size:0.85rem;">
         <div style="display:flex; justify-content:space-between; color:var(--text-muted); margin-bottom:4px;">
           <span>المبلغ الأساسي:</span>
-          <span> id="BasePrice">0.00 USDT</span>
+          <span> id="basePrice">0.00 USDT</span>
         </div>
         <div style="display:flex; justify-content:space-between; color:#fbbf24; margin-bottom:6px;">
           <span>رسوم المنصة وحماية الضمان (2%):</span>
@@ -358,6 +358,8 @@
       window.onerror = function(msg, url, line) { alert('خطأ في السطر ' + line + ': ' + msg); };
     const SUPABASE_URL = 'https://' + 'qqtvsefucsvpzhxfurwj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
+          const PLATFORM_FEE_RATE = 0.02;
+
     let db = null;
 
     function getDb() {
