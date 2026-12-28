@@ -443,11 +443,38 @@
       document.getElementById('walletEscrowLock').innerText = '🔒 Escrow: ' + escrowBalance.toFixed(2) + ' SDA';
     }
 
-    function renderOffers() {
+        let activeOffersList = [];
+
+    async function renderOffers() {
       const t = translations[currentLang];
       const list = document.getElementById('offersList');
+      list.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:15px;">☁️ جاري تحديث العروض السحابية...</p>';
+
+      let cloudOffers = [];
+      const client = getDb();
+      if (client) {
+        const { data, error } = await client
+          .from('offers')
+          .select('*')
+          .eq('type', currentMode)
+          .order('created_at', { ascending: false });
+
+        if (!error && data) {
+          cloudOffers = data.map(o => ({
+            id: o.id,
+            user_id: o.user_id,
+            trader: o.trader_name + ' ☁️',
+            price: Number(o.price),
+            available: o.available,
+            bank: o.bank_name
+          }));
+        }
+      }
+
+      activeOffersList = [...cloudOffers, ...offers[currentMode]];
       const btnText = currentMode === 'buy' ? t.buyNow : t.sellNow;
-      list.innerHTML = offers[currentMode].map((item, idx) => `
+
+      list.innerHTML = activeOffersList.map((item, idx) => `
         <div class="card">
           <div class="card-row">
             <div class="trader-info">${item.trader}</div>
@@ -464,13 +491,14 @@
     }
 
     function openOrder(idx) {
-      selectedOffer = offers[currentMode][idx];
+      selectedOffer = activeOffersList[idx];
       document.getElementById('modalTitle').innerText = selectedOffer.trader;
       document.getElementById('modalTrader').innerText = 'USDT ' + Number(selectedOffer.price).toFixed(2);
       document.getElementById('amountInput').value = '';
       document.getElementById('totalPrice').innerText = '0.00 USDT';
       openModal('orderModal');
     }
+
 
     function calcTotal() {
       const amt = parseFloat(document.getElementById('amountInput').value) || 0;
@@ -530,17 +558,51 @@
       renderDeals();
     }
 
-    function addOffer() {
-      const trader = document.getElementById('newTrader').value || (currentUser ? currentUser.email.split('@')[0] : 'تاجر موثق');
+        async function addOffer() {
+      const trader = document.getElementById('newTrader').value.trim() || (currentUser ? currentUser.email.split('@')[0] : 'تاجر موثق');
       const price = parseFloat(document.getElementById('newPrice').value);
-      const available = document.getElementById('newAvailable').value;
-      const bank = document.getElementById('newBank').value;
-      if (!price || !available) return alert('أدخل السعر والكمية');
-      offers[currentMode].unshift({ trader, price, available, bank });
-      saveState();
-      renderOffers();
+      const available = parseFloat(document.getElementById('newAvailable').value);
+      const bank_name = document.getElementById('newBank').value;
+
+      if (!price || !available) return alert('المرجو إدخال السعر والكمية المتوفرة');
+
+      if (!currentUser) {
+        closeModal('adModal');
+        openModal('authModal');
+        return alert('⚠️ يرجى تسجيل الدخول بحسابك السحابي أولاً لنشر إعلانك للجميع!');
+      }
+
+      const client = getDb();
+      if (!client) return alert('⚠️ تعذر الاتصال بقاعدة البيانات السحابية');
+
+      await client.from('profiles').upsert([{
+        id: currentUser.id,
+        username: trader
+      }], { onConflict: 'id' });
+
+      const { error } = await client.from('offers').insert([{
+        user_id: currentUser.id,
+        trader_name: trader,
+        type: currentMode,
+        price: price,
+        available: available,
+        bank_name: bank_name
+      }]);
+
+      if (error) return alert('❌ خطأ أثناء النشر السحابي: ' + error.message);
+
+      alert('✅ تم نشر إعلانك بنجاح على الخادم السحابي وسيظهر الآن لجميع الزوار!');
       closeModal('adModal');
+      renderOffers();
     }
+    window.addEventListener('load', async () => {
+      const client = getDb();
+      if (client) {
+        const { data: { session } } = await client.auth.getSession();
+        if (session) onUserLoggedIn(session.user);
+      }
+    });
+
 
     function openWalletAction(type) {
       walletActionType = type;
