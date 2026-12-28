@@ -238,7 +238,7 @@
       <div class="card">
         <div class="profile-item"><span style="color: var(--text-muted);">المستخدم</span><strong id="profileUser">زائر (Guest)</strong></div>
         <div class="profile-item"><span style="color: var(--text-muted);">الحماية</span><strong style="color: var(--green-kyc);">SHA-256 + Escrow</strong></div>
-      </div>
+      </div>        <div class="profile-item"><span style="color: var(--text-muted);">أرباح رسوم المنصة (2%)</span><strong id="adminFeesDisplay" style="color: var(--gold);">0.00 USDT</strong></div>
       <button class="btn-outline" style="margin-bottom:10px;" onclick="setupPinModal()">🔐 تعيين / تغيير رمز الحماية PIN</button>
       <button class="btn-gold" style="width:100%;" onclick="openModal('authModal')">تسجيل الدخول / ربط حساب سحابي</button>
     </section>
@@ -275,7 +275,20 @@
       <p id="modalTrader" style="margin-bottom: 8px; font-size: 0.9rem; color: #8a9bb0;"></p>
       <div class="anti-scam-box">⚠️ تنبيه أمني: سيتم حجز العملات في الضمان الذكي Escrow لحماية الطرفين.</div>
       <input type="number" id="amountInput" placeholder="الكمية (SDA)" oninput="calcTotal()" />
-      <p id="totalPrice" style="margin-bottom: 14px; font-weight: 700; color: var(--gold);">0.00 USDT</p>
+            <div style="background:var(--bg-dark); border:1px solid var(--card-border); border-radius:8px; padding:10px; margin-bottom:14px; font-size:0.85rem;">
+        <div style="display:flex; justify-content:space-between; color:var(--text-muted); margin-bottom:4px;">
+          <span>المبلغ الأساسي:</span>
+          <span id="basePrice">0.00 USDT</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; color:#fbbf24; margin-bottom:6px;">
+          <span>رسوم المنصة وحماية الضمان (2%):</span>
+          <span id="feePrice">0.00 USDT</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-weight:800; color:var(--gold); border-top:1px solid var(--card-border); padding-top:6px;">
+          <span>الإجمالي النهائي:</span>
+          <span id="totalPrice">0.00 USDT</span>
+        </div>
+      </div>
       <div class="modal-actions">
         <button class="btn-gold" style="flex:1;" onclick="confirmOrder()">تأكيد الصفقة</button>
         <button class="btn-cancel" onclick="closeModal('orderModal')">إلغاء</button>
