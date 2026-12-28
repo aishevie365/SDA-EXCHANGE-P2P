@@ -483,3 +483,615 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDA EXCHANGE | P2P</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --header: #0b111e;
+      --card: #111827;
+      --border: #1e293b;
+      --gold: #eab952;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+
+    /* الهيدر العلوي */
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; background: var(--header); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .brand-box { display: flex; flex-direction: column; }
+    .brand-top { display: flex; align-items: center; gap: 6px; font-weight: 900; color: var(--gold); font-size: 1rem; letter-spacing: .3px; }
+    .brand-sub { font-size: .62rem; color: var(--muted); letter-spacing: .8px; margin-top: 1px; }
+    .pill-escrow {
+      background: rgba(16, 185, 129, .12); color: var(--green); border: 1px solid rgba(16, 185, 129, .3);
+      font-size: .65rem; padding: 2px 6px; border-radius: 6px; font-weight: 800;
+    }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; }
+    .status-pill {
+      background: #143628; color: #34d399; border: 1px solid #10b981;
+      padding: 5px 10px; border-radius: 20px; font-size: .75rem; font-weight: 800;
+      display: flex; align-items: center; gap: 5px; cursor: pointer;
+    }
+    .lang-btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 5px 9px; border-radius: 8px; font-size: .75rem; font-weight: 800; cursor: pointer;
+    }
+
+    /* الحاوية الرئيسية */
+    .wrap { max-width: 500px; margin: 0 auto; padding: 14px; }
+    .sec { display: none; } .sec.active { display: block; }
+
+    /* شريط تنبيه الضمان */
+    .notice-box {
+      background: rgba(16, 185, 129, .08); border: 1px solid rgba(16, 185, 129, .25);
+      border-radius: 12px; padding: 11px 13px; margin-bottom: 16px;
+      display: flex; align-items: center; gap: 10px; font-size: .8rem; color: #cbd5e1; line-height: 1.45;
+    }
+
+    /* عنوان السوق والتبويبات */
+    .mkt-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .mkt-hdr h2 { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+    .btn-gold {
+      background: var(--gold); color: #070b14; border: none; padding: 9px 14px;
+      border-radius: 10px; font-weight: 800; cursor: pointer; font-size: .85rem; transition: .2s;
+    }
+    .btn-out {
+      background: transparent; color: var(--gold); border: 1px solid var(--gold);
+      padding: 10px 14px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: .85rem; width: 100%;
+    }
+    .btn-can { background: #1e293b; color: var(--muted); border: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+
+    .tabs { display: flex; gap: 10px; margin-bottom: 16px; }
+    .tab {
+      flex: 1; padding: 11px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--card); color: var(--muted); font-weight: 800; font-size: .9rem; cursor: pointer;
+    }
+    .tab.active { background: var(--gold); color: #070b14; border-color: var(--gold); }
+
+    /* بطاقة التاجر */
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 15px; margin-bottom: 14px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .trader-info { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: .95rem; }
+    .online-tag {
+      background: rgba(16, 185, 129, .15); color: #34d399; font-size: .68rem;
+      padding: 2px 7px; border-radius: 12px; font-weight: 700;
+    }
+    .kyc-tag { color: var(--green); font-size: .75rem; font-weight: 800; display: flex; align-items: center; gap: 4px; }
+    .price-row { display: flex; justify-content: flex-start; margin-bottom: 8px; }
+    .price-val { font-size: 1.25rem; font-weight: 900; color: var(--gold); direction: ltr; }
+    .card-mid {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      font-size: .78rem; color: var(--muted); margin-bottom: 14px; gap: 10px;
+    }
+    .avail-box { white-space: nowrap; text-align: right; }
+    .wallets-box { text-align: left; color: #cbd5e1; font-weight: 600; line-height: 1.4; }
+
+    /* شريط التنقل السفلي الخماسي */
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--header);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 8px 4px; z-index: 60;
+    }
+    .nav-i {
+      display: flex; flex-direction: column; align-items: center; color: var(--muted);
+      font-size: .7rem; cursor: pointer; font-weight: 700; gap: 3px; flex: 1;
+    }
+    .nav-i svg { width: 20px; height: 20px; }
+    .nav-i.active { color: var(--gold); }
+
+    /* النوافذ المنبثقة */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+    .modal.show { display: flex; }
+    .mbox { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; width: 100%; max-width: 400px; }
+    .mbox input { width: 100%; padding: 11px; margin-bottom: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: #fff; }
+    .chip { display: inline-flex; cursor: pointer; margin: 2px; } .chip input { display: none; }
+    .chip span { padding: 5px 9px; border-radius: 8px; font-size: .75rem; font-weight: 700; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+    .chip input:checked + span { border-color: var(--gold); color: var(--gold); }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .badge { font-size: .72rem; padding: 3px 8px; border-radius: 6px; font-weight: 700; }
+    .b-pend { background: rgba(234,185,82,.15); color: var(--gold); }
+    .b-done { background: rgba(16,185,129,.15); color: var(--green); }
+  </style>
+</head>
+<body>
+
+  <!-- الهيدر العلوي -->
+  <header class="header">
+    <div class="brand-box">
+      <div class="brand-top">
+        <span>◆ SDA EXCHANGE</span>
+        <span class="pill-escrow">ESCROW 🛡️</span>
+      </div>
+      <div class="brand-sub">P2P DIGITAL MARKETPLACE</div>
+    </div>
+    <div class="hdr-actions">
+      <div class="status-pill" id="loginBtn" onclick="openM('authM')">
+        <span>🟢</span> <span id="userStatusTxt">En ligne</span>
+      </div>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">AR ▾</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- قسم الرئيسية -->
+    <section id="p-home" class="sec">
+      <div class="card" style="text-align:center; padding:24px 16px;">
+        <h2 style="color:var(--gold); margin-bottom:8px;">منصة SDA EXCHANGE P2P</h2>
+        <p style="color:var(--muted); font-size:.85rem; line-height:1.6; margin-bottom:16px;">
+          تداول عملة Sidra (SDA) بأمان تام مع نظام الضمان الذكي (Escrow) وحماية كاملة للمشتري والبائع.
+        </p>
+        <button class="btn-gold" style="width:100%;" onclick="go('market')">ابدأ التداول الآن ⇄</button>
+      </div>
+      <div class="card">
+        <div class="row"><span style="color:var(--muted);">حالة الشبكة:</span><strong style="color:var(--green);">متصل (Sidra Chain) 🟢</strong></div>
+        <div class="row"><span style="color:var(--muted);">رسوم المنصة:</span><strong style="color:var(--gold);">2% فقط</strong></div>
+        <div class="row" style="margin:0;"><span style="color:var(--muted);">نظام الحماية:</span><strong>KYC + Escrow 🛡️</strong></div>
+      </div>
+    </section>
+
+    <!-- قسم السوق (الافتراضي) -->
+    <section id="p-market" class="sec active">
+      <div class="notice-box">
+        <span style="font-size:1.2rem;">🛡️</span>
+        <span>تصفح العروض بحرية. جميع الصفقات محمية بنظام الضمان الذكي Escrow وقاعدة بيانات سحابية.</span>
+      </div>
+
+      <div class="mkt-hdr">
+        <h2>سوق التداول P2P المباشر</h2>
+        <button class="btn-gold" onclick="openM('adM')">+ نشر إعلان</button>
+      </div>
+
+      <div class="tabs">
+        <button id="bTab" class="tab active" onclick="setMode('buy')">شراء SDA</button>
+        <button id="sTab" class="tab" onclick="setMode('sell')">بيع SDA</button>
+      </div>
+
+      <div id="list"></div>
+    </section>
+
+    <!-- قسم المحفظة -->
+    <section id="p-wallet" class="sec">
+      <div class="card" style="text-align:center;">
+        <div style="color:var(--muted);font-size:.85rem;">الرصيد المتاح</div>
+        <div id="bal" style="font-size:1.8rem;font-weight:900;color:var(--gold);margin:6px 0;">1,450.00 SDA</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-gold" style="flex:1;" onclick="modBal(100)">+ إيداع 100</button>
+          <button class="btn-out" style="flex:1;" onclick="modBal(-100)">↑ سحب 100</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:.95rem;color:var(--gold);margin-bottom:10px;">🌐 محافظ الاستلام الحقيقية</h3>
+        <input id="wSidra" placeholder="عنوان Sidra Chain (0x...)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:#fff;" />
+        <input id="wUsdt" placeholder="عنوان USDT (Binance / OKX)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:#fff;" />
+        <button class="btn-gold" style="width:100%;" onclick="saveW()">💾 حفظ المحافظ</button>
+      </div>
+    </section>
+
+    <!-- قسم الصفقات -->
+    <section id="p-deals" class="sec">
+      <div class="mkt-hdr"><h2>صفقاتي (رسوم 2%)</h2></div>
+      <div id="dList"></div>
+    </section>
+
+    <!-- قسم الأمان -->
+    <section id="p-sec" class="sec">
+      <div class="card">
+        <div class="row"><span style="color:var(--muted);">الحساب:</span><strong id="uEmail">زائر</strong></div>
+        <div class="row"><span style="color:var(--muted);">التوثيق:</span><strong style="color:var(--green);">KYC مفعل ✓</strong></div>
+        <div class="row" style="margin:0;"><span style="color:var(--muted);">أرباح رسوم المنصة (2%):</span><strong id="fees" style="color:var(--gold);">0.00 USDT</strong></div>
+      </div>
+      <button class="btn-out" style="margin-bottom:10px;" onclick="setupPin()">🔐 إعداد / تغيير رمز PIN</button>
+      <button class="btn-gold" style="width:100%;" onclick="openM('authM')">ربط الحساب السحابي</button>
+    </section>
+  </div>
+
+  <!-- شريط التنقل السفلي الخماسي -->
+  <nav class="nav">
+    <div id="n-home" class="nav-i" onclick="go('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>الرئيسية</span>
+    </div>
+    <div id="n-market" class="nav-i active" onclick="go('market')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      <span>السوق</span>
+    </div>
+    <div id="n-wallet" class="nav-i" onclick="go('wallet')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M16 12h.01"/></svg>
+      <span>المحفظة</span>
+    </div>
+    <div id="n-deals" class="nav-i" onclick="go('deals')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>الصفقات</span>
+    </div>
+    <div id="n-sec" class="nav-i" onclick="go('sec')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>الأمان</span>
+    </div>
+  </nav>
+
+  <!-- نافذة تسجيل الدخول -->
+  <div id="authM" class="modal"><div class="mbox">
+    <h3 style="margin-bottom:10px;">☁️ الحساب السحابي</h3>
+    <input id="aMail" type="email" placeholder="البريد الإلكتروني" />
+    <input id="aPass" type="password" placeholder="كلمة المرور (6 أحرف+)" />
+    <div style="display:flex;gap:8px;">
+      <button class="btn-gold" style="flex:1;" onclick="auth('in')">دخول</button>
+      <button class="btn-out" style="flex:1;" onclick="auth('up')">تسجيل</button>
+      <button class="btn-can" onclick="closeM('authM')">✕</button>
+    </div>
+    <p id="aMsg" style="color:var(--gold);font-size:.8rem;margin-top:8px;"></p>
+  </div></div>
+
+  <!-- نافذة تنفيذ الصفقة -->
+  <div id="ordM" class="modal"><div class="mbox">
+    <h3 id="oTitle" style="margin-bottom:4px;">SDA</h3>
+    <p id="oPrice" style="color:var(--muted);font-size:.9rem;margin-bottom:10px;">USDT 0.00</p>
+    <input id="oAmt" type="number" placeholder="الكمية (SDA)" oninput="calc()" />
+    <div style="background:var(--bg);padding:10px;border-radius:8px;margin-bottom:12px;font-size:.85rem;">
+      <div class="row"><span>المبلغ الأساسي:</span><span id="pBase">0.00 USDT</span></div>
+      <div class="row" style="color:#fbbf24;"><span>رسوم المنصة (2%):</span><span id="pFee">0.00 USDT</span></div>
+      <div class="row" style="color:var(--gold);font-weight:800;margin:0;"><span>الإجمالي النهائي:</span><span id="pTot">0.00 USDT</span></div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-gold" style="flex:1;" onclick="confirmO()">تأكيد الصفقة</button>
+      <button class="btn-can" onclick="closeM('ordM')">إلغاء</button>
+    </div>
+  </div></div>
+
+  <!-- نافذة نشر إعلان -->
+  <div id="adM" class="modal"><div class="mbox">
+    <h3 style="margin-bottom:10px;">نشر إعلان جديد</h3>
+    <input id="adName" placeholder="اسم التاجر" />
+    <input id="adP" type="number" step="0.01" placeholder="السعر (USDT)" />
+    <input id="adQ" type="number" placeholder="الكمية المتوفرة (SDA)" />
+    <div id="wGrp" style="margin-bottom:12px;">
+      <label class="chip"><input type="checkbox" value="Binance Pay" checked><span>Binance Pay</span></label>
+      <label class="chip"><input type="checkbox" value="OKX Pay" checked><span>OKX Pay</span></label>
+      <label class="chip"><input type="checkbox" value="Bybit Pay" checked><span>Bybit Pay</span></label>
+      <label class="chip"><input type="checkbox" value="Bitget Pay" checked><span>Bitget Pay</span></label>
+      <label class="chip"><input type="checkbox" value="Sidra Wallet"><span>Sidra Wallet</span></label>
+      <label class="chip"><input type="checkbox" value="USDT TRC20"><span>USDT TRC20</span></label>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-gold" style="flex:1;" onclick="postAd()">نشر</button>
+      <button class="btn-can" onclick="closeM('adM')">إلغاء</button>
+    </div>
+  </div></div>
+
+  <!-- نافذة رمز الحماية PIN -->
+  <div id="pinM" class="modal"><div class="mbox">
+    <h3 id="pinTitle" style="margin-bottom:6px;">🔐 رمز الحماية PIN</h3>
+    <p id="pinDesc" style="color:var(--muted);font-size:.85rem;margin-bottom:10px;">أدخل الرمز المكون من 4 أرقام.</p>
+    <input id="pinIn" type="password" maxlength="4" inputmode="numeric" placeholder="••••" style="text-align:center;font-size:1.4rem;letter-spacing:8px;" />
+    <div style="display:flex;gap:8px;">
+      <button class="btn-gold" style="flex:1;" onclick="submitPin()">تأكيد</button>
+      <button class="btn-can" onclick="closeM('pinM')">إلغاء</button>
+    </div>
+  </div></div>
+
+  <script>
+    const SB_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+    const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
+    const sb = (window.supabase && !SB_URL.includes('YOUR_PROJECT_ID'))
+      ? window.supabase.createClient(SB_URL, SB_KEY)
+      : null;
+
+    let mode = 'buy';
+    let curUser = null;
+    let selOffer = null;
+    let bal = parseFloat(localStorage.getItem('sda_bal')) || 1450;
+    let earnedFees = parseFloat(localStorage.getItem('sda_fees')) || 0;
+    let deals = JSON.parse(localStorage.getItem('sda_deals')) || [];
+    let savedPinHash = localStorage.getItem('sda_pin_hash') || '';
+    let pendingPinCb = null;
+    let isSettingPin = false;
+    let langs = ['AR', 'FR', 'EN'];
+    let langIdx = 0;
+
+    let localOffers = [
+      { id: 1, type: 'buy', trader_name: 'Aishevie', price: 0.04, available: 1000, bank_name: 'Binance Pay • OKX Pay • Bybit Pay • Bitget Pay' },
+      { id: 2, type: 'buy', trader_name: 'Aishevie', price: 0.03, available: 100, bank_name: 'Binance Pay • OKX Pay • Bybit Pay • Bitget Pay' },
+      { id: 3, type: 'sell', trader_name: 'Aishevie', price: 0.04, available: 500, bank_name: 'Binance Pay • OKX Pay • Sidra Wallet' }
+    ];
+
+    function openM(id) { document.getElementById(id).classList.add('show'); }
+    function closeM(id) { document.getElementById(id).classList.remove('show'); }
+
+    function toggleLang() {
+      langIdx = (langIdx + 1) % langs.length;
+      document.getElementById('langBtn').innerText = langs[langIdx] + ' ▾';
+    }
+
+    function go(page) {
+      document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-i').forEach(n => n.classList.remove('active'));
+      document.getElementById('p-' + page).classList.add('active');
+      document.getElementById('n-' + page).classList.add('active');
+      if (page === 'deals') renderDeals();
+    }
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById('bTab').classList.toggle('active', m === 'buy');
+      document.getElementById('sTab').classList.toggle('active', m === 'sell');
+      renderOffers();
+    }
+
+    async function renderOffers() {
+      const listEl = document.getElementById('list');
+      let offersToDisplay = [];
+
+      if (sb) {
+        const { data, error } = await sb.from('offers').select('*').eq('type', mode).order('created_at', { ascending: false });
+        if (!error && data && data.length > 0) offersToDisplay = data;
+      }
+      if (offersToDisplay.length === 0) {
+        offersToDisplay = localOffers.filter(o => o.type === mode);
+      }
+
+      listEl.innerHTML = offersToDisplay.map((o, i) => `
+        <div class="card">
+          <div class="card-top">
+            <div class="trader-info">
+              <span>${o.trader_name}</span>
+              <span class="online-tag">🟢 En ligne</span>
+            </div>
+            <div class="kyc-tag">KYC | 🛡️ Escrow ✓</div>
+          </div>
+          <div class="price-row">
+            <div class="price-val">USDT ${Number(o.price).toFixed(2)}</div>
+          </div>
+          <div class="card-mid">
+            <div class="avail-box">المتوفر: ${o.available}<br>SDA</div>
+            <div class="wallets-box">${o.bank_name}</div>
+          </div>
+          <button class="${i === 0 ? 'btn-gold' : 'btn-out'}" style="width:100%;" onclick='startOrder(${JSON.stringify(o)})'>
+            ${mode === 'buy' ? 'شراء SDA الآن' : 'بيع SDA الآن'}
+          </button>
+        </div>`).join('');
+    }
+
+    function startOrder(offer) {
+      selOffer = offer;
+      document.getElementById('oTitle').innerText = (mode === 'buy' ? 'شراء من ' : 'بيع إلى ') + offer.trader_name;
+      document.getElementById('oPrice').innerText = 'السعر: USDT ' + Number(offer.price).toFixed(2);
+      document.getElementById('oAmt').value = '';
+      calc();
+      openM('ordM');
+    }
+
+    function calc() {
+      if (!selOffer) return;
+      const amt = parseFloat(document.getElementById('oAmt').value) || 0;
+      const base = amt * selOffer.price;
+      const fee = base * 0.02;
+      const tot = mode === 'buy' ? (base + fee) : (base - fee);
+
+      document.getElementById('pBase').innerText = base.toFixed(2) + ' USDT';
+      document.getElementById('pFee').innerText = fee.toFixed(2) + ' USDT';
+      document.getElementById('pTot').innerText = Math.max(0, tot).toFixed(2) + ' USDT';
+    }
+
+    function confirmO() {
+      const amt = parseFloat(document.getElementById('oAmt').value);
+      if (!amt || amt <= 0) return alert('الرجاء إدخال كمية صحيحة');
+      if (amt > selOffer.available) return alert('الكمية المطلوبة أكبر من المتوفر');
+      if (mode === 'sell' && amt > bal) return alert('رصيدك من SDA غير كافٍ للبيع');
+
+      requirePin(() => {
+        const base = amt * selOffer.price;
+        const fee = base * 0.02;
+        const tot = mode === 'buy' ? (base + fee) : (base - fee);
+
+        if (mode === 'sell') bal -= amt;
+        earnedFees += fee;
+
+        deals.unshift({
+          id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+          type: mode === 'buy' ? 'شراء SDA' : 'بيع SDA',
+          trader: selOffer.trader_name,
+          amount: amt,
+          total: tot,
+          status: 'pending'
+        });
+
+        saveAll();
+        updateUI();
+        closeM('ordM');
+        go('deals');
+      });
+    }
+
+    function renderDeals() {
+      const dEl = document.getElementById('dList');
+      if (deals.length === 0) {
+        dEl.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">لا توجد صفقات مسجلة بعد.</div>';
+        return;
+      }
+      dEl.innerHTML = deals.map((d, idx) => `
+        <div class="card">
+          <div class="row">
+            <strong>${d.type} (${d.id})</strong>
+            <span class="badge ${d.status === 'done' ? 'b-done' : 'b-pend'}">
+              ${d.status === 'done' ? 'مكتملة ✓' : 'قيد الضمان ⏳'}
+            </span>
+          </div>
+          <div class="card-mid" style="margin-bottom:8px;">
+            <span>التاجر: ${d.trader}</span>
+            <span>الكمية: ${d.amount} SDA</span>
+          </div>
+          <div class="row" style="margin-bottom:0;">
+            <span style="color:var(--gold);font-weight:800;">${Number(d.total).toFixed(2)} USDT</span>
+            ${d.status === 'pending' ? `<button class="btn-gold" style="padding:5px 12px;font-size:.8rem;" onclick="completeDeal(${idx})">تأكيد الاستلام</button>` : ''}
+          </div>
+        </div>`).join('');
+    }
+
+    function completeDeal(idx) {
+      requirePin(() => {
+        const d = deals[idx];
+        d.status = 'done';
+        if (d.type === 'شراء SDA') bal += d.amount;
+        saveAll();
+        updateUI();
+        renderDeals();
+      });
+    }
+
+    async function postAd() {
+      const trader = document.getElementById('adName').value.trim() || (curUser ? curUser.email.split('@')[0] : 'Aishevie');
+      const price = parseFloat(document.getElementById('adP').value);
+      const available = parseFloat(document.getElementById('adQ').value);
+      const wallets = Array.from(document.querySelectorAll('#wGrp input:checked')).map(cb => cb.value);
+
+      if (!price || !available) return alert('المرجو إدخال السعر والكمية المتوفرة');
+      if (wallets.length === 0) return alert('يرجى اختيار وسيلة دفع واحدة على الأقل');
+
+      if (sb && curUser) {
+        await sb.from('profiles').upsert([{ id: curUser.id, username: trader }], { onConflict: 'id' });
+        const { error } = await sb.from('offers').insert([{
+          user_id: curUser.id,
+          trader_name: trader,
+          type: mode,
+          price: price,
+          available: available,
+          bank_name: wallets.join(' • ')
+        }]);
+        if (error) return alert('❌ خطأ أثناء النشر: ' + error.message);
+      } else {
+        localOffers.unshift({
+          id: Date.now(),
+          type: mode,
+          trader_name: trader,
+          price: price,
+          available: available,
+          bank_name: wallets.join(' • ')
+        });
+      }
+
+      alert('✅ تم نشر إعلانك بنجاح!');
+      closeM('adM');
+      renderOffers();
+    }
+
+    function modBal(amt) {
+      if (bal + amt < 0) return alert('الرصيد غير كافٍ');
+      bal += amt;
+      saveAll();
+      updateUI();
+    }
+
+    function saveW() {
+      localStorage.setItem('w_sidra', document.getElementById('wSidra').value.trim());
+      localStorage.setItem('w_usdt', document.getElementById('wUsdt').value.trim());
+      alert('✅ تم حفظ عناوين المحافظ بنجاح');
+    }
+
+    async function auth(action) {
+      const email = document.getElementById('aMail').value.trim();
+      const password = document.getElementById('aPass').value.trim();
+      const msgEl = document.getElementById('aMsg');
+
+      if (!email || password.length < 6) {
+        msgEl.innerText = 'يرجى إدخال بريد صحيح وكلمة مرور من 6 أحرف على الأقل.';
+        return;
+      }
+      if (!sb) {
+        msgEl.innerText = '⚠️ يرجى وضع رابط مشروع Supabase الصحيح في الكود أولاً.';
+        return;
+      }
+
+      msgEl.innerText = 'جاري المعالجة...';
+      const res = action === 'up'
+        ? await sb.auth.signUp({ email, password })
+        : await sb.auth.signInWithPassword({ email, password });
+
+      if (res.error) {
+        msgEl.innerText = '❌ ' + res.error.message;
+      } else if (res.data.user) {
+        curUser = res.data.user;
+        updateUI();
+        closeM('authM');
+        alert('✅ تم تسجيل الدخول بنجاح!');
+      }
+    }
+
+    async function hashPin(pin) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin + '_SDA_SALT_2026'));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function setupPin() {
+      savedPinHash = '';
+      requirePin(() => alert('✅ تم تحديث رمز الحماية PIN بنجاح!'));
+    }
+
+    function requirePin(cb) {
+      pendingPinCb = cb;
+      isSettingPin = !savedPinHash;
+      document.getElementById('pinIn').value = '';
+      document.getElementById('pinTitle').innerText = isSettingPin ? '🔐 إنشاء رمز PIN جديد' : '🔐 أدخل رمز PIN';
+      document.getElementById('pinDesc').innerText = isSettingPin ? 'أنشئ رمزاً من 4 أرقام لحماية صفقاتك.' : 'أدخل رمز الحماية المكون من 4 أرقام.';
+      openM('pinM');
+    }
+
+    async function submitPin() {
+      const pin = document.getElementById('pinIn').value.trim();
+      if (!/^\d{4}$/.test(pin)) return alert('يرجى إدخال 4 أرقام');
+      const hashed = await hashPin(pin);
+
+      if (isSettingPin) {
+        savedPinHash = hashed;
+        localStorage.setItem('sda_pin_hash', hashed);
+        closeM('pinM');
+        if (pendingPinCb) pendingPinCb();
+      } else if (hashed === savedPinHash) {
+        closeM('pinM');
+        if (pendingPinCb) pendingPinCb();
+      } else {
+        alert('❌ رمز PIN غير صحيح');
+      }
+    }
+
+    function saveAll() {
+      localStorage.setItem('sda_bal', bal);
+      localStorage.setItem('sda_fees', earnedFees);
+      localStorage.setItem('sda_deals', JSON.stringify(deals));
+    }
+
+    function updateUI() {
+      document.getElementById('bal').innerText = bal.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' SDA';
+      document.getElementById('fees').innerText = earnedFees.toFixed(2) + ' USDT';
+      if (curUser) {
+        document.getElementById('uEmail').innerText = curUser.email;
+        document.getElementById('userStatusTxt').innerText = curUser.email.split('@')[0];
+      }
+    }
+
+    window.addEventListener('load', async () => {
+      document.getElementById('wSidra').value = localStorage.getItem('w_sidra') || '';
+      document.getElementById('wUsdt').value = localStorage.getItem('w_usdt') || '';
+      if (sb) {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session) curUser = session.user;
+      }
+      updateUI();
+      renderOffers();
+    });
+  </script>
+</body>
+</html>
