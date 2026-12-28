@@ -750,7 +750,10 @@
 
     renderOffers();
     updateBalanceDisplay();
-    loadRealWallets();
+    loadRealWallets();    document.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));
+    document.getElementById('buyTab').addEventListener('click', () => switchMode('buy'));
+    document.getElementById('sellTab').addEventListener('click', () => switchMode('sell'));
+
   </script>
 </body>
 </html>
