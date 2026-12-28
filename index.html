@@ -138,7 +138,9 @@
     .anti-scam-box {
       background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3);
       color: #fca5a5; font-size: 0.78rem; padding: 8px 10px; border-radius: 8px; margin-bottom: 12px;
-    }
+    }.modal:not(.show) { display: none !important; pointer-events: none !important; }
+    button, .tab-btn, .nav-item { position: relative; z-index: 10; pointer-events: auto !important; }
+
   </style>
 </head>
 <body>
@@ -147,7 +149,7 @@
     <div class="brand">
       <h1>SDA EXCHANGE ♦ <span class="shield-tag">🛡️ ESCROW</span></h1>
       <p>P2P DIGITAL MARKETPLACE</p>
-    </div>
+    </div>    
     <div class="top-actions">
       <button class="btn-gold" id="headerLoginBtn" style="padding:6px 12px; font-size:0.8rem;" onclick="openModal('authModal')">دخول</button>
       <div class="lang-wrapper">
