@@ -1,508 +1,215 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SDA EXCHANGE | P2P</title>
-<style>
-:root{--bg:#070b14;--card:#111827;--bd:#1f2937;--gd:#eab952;--tx:#f3f4f6;--mt:#9ca3af;--gr:#10b981}
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
-body{background:var(--bg);color:var(--tx);padding-bottom:80px}
-.hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#0d1320;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:50}
-.br{font-weight:800;color:var(--gd);font-size:1.05rem}
-.pl{background:rgba(16,185,129,.15);color:var(--gr);font-size:.7rem;padding:2px 7px;border-radius:6px}
-.bsm{background:var(--card);color:var(--tx);border:1px solid var(--bd);padding:6px 12px;border-radius:8px;font-size:.8rem;font-weight:700}
-.bgd{background:var(--gd);color:#070b14;border:none;padding:11px;border-radius:10px;font-weight:800;font-size:.9rem;width:100%}
-.wr{max-width:500px;margin:0 auto;padding:14px}
-.sc{display:none}.sc.act{display:block}
-.cd{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:15px;margin-bottom:12px}
-.nv{position:fixed;bottom:0;left:0;right:0;background:#0d1320;border-top:1px solid var(--bd);display:flex;justify-content:space-around;padding:9px 0}
-.ni{color:var(--mt);font-size:.75rem;font-weight:700;text-align:center}
-.ni.act{color:var(--gd)}
-</style>
-</head>
-<body>
-<header class="hd">
-  <div class="br">◆ SDA EXCHANGE <span class="pl">ESCROW</span></div>
-  <button class="bsm" id="lBtn">دخول</button>
-</header>
-
-<div class="wr">
-  <section id="p-market" class="sc act">
-    <div class="cd"><h3 style="color:var(--gd)">سوق P2P المباشر</h3></div>
-    <div id="list"></div>
-  </section>
-  <section id="p-wallet" class="sc">
-    <div class="cd"><h3 style="color:var(--gd)">المحفظة</h3></div>
-  </section>
-  <section id="p-deals" class="sc">
-    <div class="cd"><h3 style="color:var(--gd)">صفقاتي</h3></div>
-  </section>
-  <section id="p-sec" class="sc">
-    <div class="cd"><h3 style="color:var(--gd)">الأمان والحساب</h3></div>
-  </section>
-</div>
-
-<nav class="nv">
-  <div id="n-market" class="ni act" onclick="go('market')">⇄<br>السوق</div>
-  <div id="n-wallet" class="ni" onclick="go('wallet')">▣<br>المحفظة</div>
-  <div id="n-deals" class="ni" onclick="go('deals')">◷<br>الصفقات</div>
-  <div id="n-sec" class="ni" onclick="go('sec')">🛡️<br>الأمان</div>
-</nav>
-
-<script>
-function go(p) {
-  document.querySelectorAll('.sc').forEach(function(s) { s.classList.remove('act'); });
-  document.querySelectorAll('.ni').forEach(function(n) { n.classList.remove('act'); });
-  document.getElementById('p-' + p).classList.add('act');
-  document.getElementById('n-' + p).classList.add('act');
-}
-</script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SDA EXCHANGE | P2P</title>
-<style>
-:root{--bg:#070b14;--card:#111827;--bd:#1f2937;--gd:#eab952;--tx:#f3f4f6;--mt:#9ca3af;--gr:#10b981}
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
-body{background:var(--bg);color:var(--tx);padding-bottom:80px}
-.hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#0d1320;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:50}
-.br{font-weight:800;color:var(--gd);font-size:1.05rem}
-.pl{background:rgba(16,185,129,.15);color:var(--gr);font-size:.7rem;padding:2px 7px;border-radius:6px}
-.bsm{background:var(--card);color:var(--tx);border:1px solid var(--bd);padding:6px 12px;border-radius:8px;font-size:.8rem;font-weight:700}
-.bgd{background:var(--gd);color:#070b14;border:none;padding:11px;border-radius:10px;font-weight:800;font-size:.9rem;width:100%}
-.bcn{background:#1f2937;color:var(--mt);border:none;padding:11px 16px;border-radius:10px;font-weight:700}
-.wr{max-width:500px;margin:0 auto;padding:14px}
-.sc{display:none}.sc.act{display:block}
-.cd{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:15px;margin-bottom:12px}
-.hr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.tb{display:flex;gap:8px;margin-bottom:14px;background:#0d1320;padding:5px;border-radius:12px;border:1px solid var(--bd)}
-.t{flex:1;padding:10px;border:none;border-radius:9px;background:transparent;color:var(--mt);font-weight:800}
-.t.act{background:var(--gd);color:#070b14}
-.rw{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.pr{font-size:1.2rem;font-weight:900;color:var(--gd)}
-.dt{display:flex;justify-content:space-between;font-size:.82rem;color:var(--mt);margin-bottom:12px}
-.nv{position:fixed;bottom:0;left:0;right:0;background:#0d1320;border-top:1px solid var(--bd);display:flex;justify-content:space-around;padding:9px 0}
-.ni{color:var(--mt);font-size:.75rem;font-weight:700;text-align:center}
-.ni.act{color:var(--gd)}
-.md{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;align-items:center;justify-content:center;padding:16px}
-.md.sh{display:flex}
-.mb{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;width:100%;max-width:400px}
-.mb input{width:100%;padding:11px;margin-bottom:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:#fff}
-</style>
-</head>
-<body>
-<header class="hd">
-  <div class="br">◆ SDA EXCHANGE <span class="pl">ESCROW</span></div>
-  <button class="bsm" id="lBtn">دخول</button>
-</header>
-
-<div class="wr">
-  <section id="p-market" class="sc act">
-    <div class="hr">
-      <h3 style="color:var(--gd)">سوق P2P المباشر</h3>
-      <button class="bgd" style="width:auto;padding:7px 12px;font-size:.8rem" onclick="om('adM')">+ نشر إعلان</button>
-    </div>
-    <div class="tb">
-      <button id="bTab" class="t act" onclick="sm('buy')">شراء SDA</button>
-      <button id="sTab" class="t" onclick="sm('sell')">بيع SDA</button>
-    </div>
-    <div id="list"></div>
-  </section>
-
-  <section id="p-wallet" class="sc"><div class="cd"><h3 style="color:var(--gd)">المحفظة</h3></div></section>
-  <section id="p-deals" class="sc"><div class="cd"><h3 style="color:var(--gd)">صفقاتي</h3></div></section>
-  <section id="p-sec" class="sc"><div class="cd"><h3 style="color:var(--gd)">الأمان والحساب</h3></div></section>
-</div>
-
-<nav class="nv">
-  <div id="n-market" class="ni act" onclick="go('market')">⇄<br>السوق</div>
-  <div id="n-wallet" class="ni" onclick="go('wallet')">▣<br>المحفظة</div>
-  <div id="n-deals" class="ni" onclick="go('deals')">◷<br>الصفقات</div>
-  <div id="n-sec" class="ni" onclick="go('sec')">🛡️<br>الأمان</div>
-</nav>
-
-<div id="adM" class="md"><div class="mb">
-  <h3 style="margin-bottom:12px;color:var(--gd)">نشر إعلان جديد</h3>
-  <input id="adN" placeholder="اسم التاجر">
-  <input id="adP" type="number" step="0.01" placeholder="السعر (USDT)">
-  <input id="adQ" type="number" placeholder="الكمية المتوفرة (SDA)">
-  <input id="adB" placeholder="وسيلة الدفع (مثلاً: Binance Pay)">
-  <div style="display:flex;gap:8px">
-    <button class="bgd" onclick="pa()">نشر</button>
-    <button class="bcn" onclick="cm('adM')">إلغاء</button>
-  </div>
-</div></div>
-
-<script>
-var md = 'buy';
-var ofr = JSON.parse(localStorage.getItem('sda_o') || 'null') || {
-  buy: [
-    { n: 'Ahmed Trader', p: 1.25, a: 850, b: 'Binance Pay' },
-    { n: 'Sara Crypto', p: 1.27, a: 1200, b: 'OKX Pay • USDT TRC20' }
-  ],
-  sell: [
-    { n: 'Youssef P2P', p: 1.22, a: 600, b: 'Sidra Wallet' }
-  ]
-};
-
-function go(p) {
-  document.querySelectorAll('.sc').forEach(function(s) { s.classList.remove('act'); });
-  document.querySelectorAll('.ni').forEach(function(n) { n.classList.remove('act'); });
-  document.getElementById('p-' + p).classList.add('act');
-  document.getElementById('n-' + p).classList.add('act');
-}
-function om(id) { document.getElementById(id).classList.add('sh'); }
-function cm(id) { document.getElementById(id).classList.remove('sh'); }
-
-function sm(m) {
-  md = m;
-  document.getElementById('bTab').classList.toggle('act', m === 'buy');
-  document.getElementById('sTab').classList.toggle('act', m === 'sell');
-  ro();
-}
-
-function ro() {
-  var l = document.getElementById('list');
-  l.innerHTML = '';
-  ofr[md].forEach(function(o) {
-    var c = document.createElement('div'); c.className = 'cd';
-    var r1 = document.createElement('div'); r1.className = 'rw';
-    var nm = document.createElement('strong'); nm.textContent = o.n;
-    var pr = document.createElement('span'); pr.className = 'pr'; pr.textContent = Number(o.p).toFixed(2) + ' USDT';
-    r1.appendChild(nm); r1.appendChild(pr);
-
-    var r2 = document.createElement('div'); r2.className = 'dt';
-    var av = document.createElement('span'); av.textContent = 'المتوفر: ' + o.a + ' SDA';
-    var bk = document.createElement('span'); bk.textContent = o.b;
-    r2.appendChild(av); r2.appendChild(bk);
-
-    var bt = document.createElement('button'); bt.className = 'bgd';
-    bt.textContent = (md === 'buy') ? 'شراء SDA' : 'بيع SDA';
-
-    c.appendChild(r1); c.appendChild(r2); c.appendChild(bt);
-    l.appendChild(c);
-  });
-}
-
-function pa() {
-  var n = document.getElementById('adN').value.trim() || 'تاجر موثق';
-  var p = parseFloat(document.getElementById('adP').value);
-  var a = parseFloat(document.getElementById('adQ').value);
-  var b = document.getElementById('adB').value.trim() || 'Binance Pay';
-  if (!p || !a) return alert('أدخل السعر والكمية');
-  ofr[md].unshift({ n: n, p: p, a: a, b: b });
-  localStorage.setItem('sda_o', JSON.stringify(ofr));
-  cm('adM');
-  ro();
-}
-
-ro();
-</script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SDA EXCHANGE | P2P</title>
-<style>
-:root{--bg:#070b14;--card:#111827;--bd:#1f2937;--gd:#eab952;--tx:#f3f4f6;--mt:#9ca3af;--gr:#10b981}
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
-body{background:var(--bg);color:var(--tx);padding-bottom:80px}
-.hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#0d1320;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:50}
-.br{font-weight:800;color:var(--gd);font-size:1.05rem}
-.pl{background:rgba(16,185,129,.15);color:var(--gr);font-size:.7rem;padding:2px 7px;border-radius:6px}
-.bsm{background:var(--card);color:var(--tx);border:1px solid var(--bd);padding:6px 12px;border-radius:8px;font-size:.8rem;font-weight:700}
-.bgd{background:var(--gd);color:#070b14;border:none;padding:11px;border-radius:10px;font-weight:800;font-size:.9rem;width:100%}
-.bot{background:transparent;color:var(--gd);border:1px solid var(--gd);padding:10px;border-radius:10px;font-weight:700;width:100%;font-size:.85rem}
-.bcn{background:#1f2937;color:var(--mt);border:none;padding:11px 16px;border-radius:10px;font-weight:700}
-.wr{max-width:500px;margin:0 auto;padding:14px}
-.sc{display:none}.sc.act{display:block}
-.cd{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:15px;margin-bottom:12px}
-.hr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.tb{display:flex;gap:8px;margin-bottom:14px;background:#0d1320;padding:5px;border-radius:12px;border:1px solid var(--bd)}
-.t{flex:1;padding:10px;border:none;border-radius:9px;background:transparent;color:var(--mt);font-weight:800}
-.t.act{background:var(--gd);color:#070b14}
-.rw{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.pr{font-size:1.2rem;font-weight:900;color:var(--gd)}
-.dt{display:flex;justify-content:space-between;font-size:.82rem;color:var(--mt);margin-bottom:12px}
-.nv{position:fixed;bottom:0;left:0;right:0;background:#0d1320;border-top:1px solid var(--bd);display:flex;justify-content:space-around;padding:9px 0}
-.ni{color:var(--mt);font-size:.75rem;font-weight:700;text-align:center}
-.ni.act{color:var(--gd)}
-.md{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;align-items:center;justify-content:center;padding:16px}
-.md.sh{display:flex}
-.mb{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;width:100%;max-width:400px}
-.mb input,.cd input{width:100%;padding:11px;margin-bottom:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:#fff}
-.bdg{font-size:.72rem;padding:3px 8px;border-radius:6px;font-weight:700}
-.bd-g{background:rgba(16,185,129,.15);color:var(--gr)}
-.bd-y{background:rgba(234,185,82,.15);color:var(--gd)}
-</style>
-</head>
-<body>
-<header class="hd">
-  <div class="br">◆ SDA EXCHANGE <span class="pl">ESCROW</span></div>
-  <button class="bsm" id="lBtn" onclick="om('authM')">دخول</button>
-</header>
-
-<div class="wr">
-  <section id="p-market" class="sc act">
-    <div class="hr">
-      <h3 style="color:var(--gd)">سوق P2P المباشر</h3>
-      <button class="bgd" style="width:auto;padding:7px 12px;font-size:.8rem" onclick="om('adM')">+ نشر إعلان</button>
-    </div>
-    <div class="tb">
-      <button id="bTab" class="t act" onclick="sm('buy')">شراء SDA</button>
-      <button id="sTab" class="t" onclick="sm('sell')">بيع SDA</button>
-    </div>
-    <div id="list"></div>
-  </section>
-
-  <section id="p-wallet" class="sc">
-    <div class="cd" style="text-align:center">
-      <div style="color:var(--mt);font-size:.85rem">الرصيد المتاح</div>
-      <div id="bal" style="font-size:1.9rem;font-weight:900;color:var(--gd);margin:8px 0">1450.00 SDA</div>
-      <div style="display:flex;gap:8px">
-        <button class="bgd" onclick="mb(100)">+ إيداع 100</button>
-        <button class="bot" onclick="mb(-100)">↑ سحب 100</button>
-      </div>
-    </div>
-    <div class="cd">
-      <h3 style="font-size:.95rem;color:var(--gd);margin-bottom:10px">محافظ الاستلام</h3>
-      <input id="wS" placeholder="عنوان Sidra Chain (0x...)">
-      <input id="wU" placeholder="عنوان USDT (Binance / OKX)">
-      <button class="bgd" onclick="sw()">حفظ المحافظ</button>
-    </div>
-  </section>
-
-  <section id="p-deals" class="sc">
-    <div class="hr"><h3 style="color:var(--gd)">صفقاتي (رسوم 2%)</h3></div>
-    <div id="dList"></div>
-  </section>
-
-  <section id="p-sec" class="sc">
-    <div class="cd">
-      <div class="rw"><span style="color:var(--mt)">الحساب:</span><strong id="uEm">زائر</strong></div>
-      <div class="rw" style="margin:0"><span style="color:var(--mt)">أرباح المنصة (2%):</span><strong id="fee" style="color:var(--gd)">0.00 USDT</strong></div>
-    </div>
-    <button class="bgd" onclick="om('authM')">ربط الحساب</button>
-  </section>
-</div>
-
-<nav class="nv">
-  <div id="n-market" class="ni act" onclick="go('market')">⇄<br>السوق</div>
-  <div id="n-wallet" class="ni" onclick="go('wallet')">▣<br>المحفظة</div>
-  <div id="n-deals" class="ni" onclick="go('deals')">◷<br>الصفقات</div>
-  <div id="n-sec" class="ni" onclick="go('sec')">🛡️<br>الأمان</div>
-</nav>
-
-<div id="authM" class="md"><div class="mb">
-  <h3 style="margin-bottom:12px;color:var(--gd)">تسجيل الدخول</h3>
-  <input id="aM" type="email" placeholder="البريد الإلكتروني">
-  <input id="aP" type="password" placeholder="كلمة المرور">
-  <div style="display:flex;gap:8px"><button class="bgd" onclick="lg()">دخول</button><button class="bcn" onclick="cm('authM')">✕</button></div>
-</div></div>
-
-<div id="ordM" class="md"><div class="mb">
-  <h3 id="oT" style="margin-bottom:4px;color:var(--gd)">SDA</h3>
-  <p id="oP" style="color:var(--mt);font-size:.9rem;margin-bottom:10px">0.00 USDT</p>
-  <input id="oA" type="number" placeholder="أدخل الكمية (SDA)" oninput="cl()">
-  <div style="background:var(--bg);padding:10px;border-radius:8px;margin-bottom:12px;font-size:.85rem">
-    <div class="rw"><span>المبلغ الأساسي:</span><span id="pB">0.00 USDT</span></div>
-    <div class="rw" style="color:#fbbf24"><span>رسوم المنصة (2%):</span><span id="pF">0.00 USDT</span></div>
-    <div class="rw" style="color:var(--gd);font-weight:800;margin:0"><span>الإجمالي النهائي:</span><span id="pT">0.00 USDT</span></div>
-  </div>
-  <div style="display:flex;gap:8px"><button class="bgd" onclick="cf()">تأكيد الصفقة</button><button class="bcn" onclick="cm('ordM')">إلغاء</button></div>
-</div></div>
-
-<div id="adM" class="md"><div class="mb">
-  <h3 style="margin-bottom:12px;color:var(--gd)">نشر إعلان جديد</h3>
-  <input id="adN" placeholder="اسم التاجر">
-  <input id="adP" type="number" step="0.01" placeholder="السعر (USDT)">
-  <input id="adQ" type="number" placeholder="الكمية المتوفرة (SDA)">
-  <input id="adB" placeholder="وسيلة الدفع (مثلاً: Binance Pay)">
-  <div style="display:flex;gap:8px"><button class="bgd" onclick="pa()">نشر</button><button class="bcn" onclick="cm('adM')">إلغاء</button></div>
-</div></div>
-
-<script>
-var md = 'buy', sel = null;
-var bl = parseFloat(localStorage.getItem('sda_b')) || 1450;
-var fe = parseFloat(localStorage.getItem('sda_f')) || 0;
-var dl = JSON.parse(localStorage.getItem('sda_d') || '[]');
-var ofr = JSON.parse(localStorage.getItem('sda_o') || 'null') || {
-  buy: [
-    { n: 'Ahmed Trader', p: 1.25, a: 850, b: 'Binance Pay' },
-    { n: 'Sara Crypto', p: 1.27, a: 1200, b: 'OKX Pay • USDT TRC20' }
-  ],
-  sell: [
-    { n: 'Youssef P2P', p: 1.22, a: 600, b: 'Sidra Wallet' }
-  ]
-};
-
-function sv() {
-  localStorage.setItem('sda_b', bl);
-  localStorage.setItem('sda_f', fe);
-  localStorage.setItem('sda_d', JSON.stringify(dl));
-  localStorage.setItem('sda_o', JSON.stringify(ofr));
-}
-function ub() {
-  document.getElementById('bal').textContent = bl.toFixed(2) + ' SDA';
-  document.getElementById('fee').textContent = fe.toFixed(2) + ' USDT';
-}
-function mb(v) {
-  if (bl + v < 0) return alert('الرصيد غير كافٍ');
-  bl += v; sv(); ub();
-}
-function sw() {
-  localStorage.setItem('ws', document.getElementById('wS').value.trim());
-  localStorage.setItem('wu', document.getElementById('wU').value.trim());
-  alert('تم حفظ عناوين المحافظ بنجاح');
-}
-function go(p) {
-  document.querySelectorAll('.sc').forEach(function(s) { s.classList.remove('act'); });
-  document.querySelectorAll('.ni').forEach(function(n) { n.classList.remove('act'); });
-  document.getElementById('p-' + p).classList.add('act');
-  document.getElementById('n-' + p).classList.add('act');
-  if (p === 'deals') rd();
-}
-function om(id) { document.getElementById(id).classList.add('sh'); }
-function cm(id) { document.getElementById(id).classList.remove('sh'); }
-function sm(m) {
-  md = m;
-  document.getElementById('bTab').classList.toggle('act', m === 'buy');
-  document.getElementById('sTab').classList.toggle('act', m === 'sell');
-  ro();
-}
-
-function ro() {
-  var l = document.getElementById('list');
-  l.innerHTML = '';
-  ofr[md].forEach(function(o, idx) {
-    var c = document.createElement('div'); c.className = 'cd';
-    var r1 = document.createElement('div'); r1.className = 'rw';
-    var nm = document.createElement('strong'); nm.textContent = o.n;
-    var pr = document.createElement('span'); pr.className = 'pr'; pr.textContent = Number(o.p).toFixed(2) + ' USDT';
-    r1.appendChild(nm); r1.appendChild(pr);
-
-    var r2 = document.createElement('div'); r2.className = 'dt';
-    var av = document.createElement('span'); av.textContent = 'المتوفر: ' + o.a + ' SDA';
-    var bk = document.createElement('span'); bk.textContent = o.b;
-    r2.appendChild(av); r2.appendChild(bk);
-
-    var bt = document.createElement('button'); bt.className = 'bgd';
-    bt.textContent = (md === 'buy') ? 'شراء SDA' : 'بيع SDA';
-    bt.onclick = function() { oo(idx); };
-
-    c.appendChild(r1); c.appendChild(r2); c.appendChild(bt);
-    l.appendChild(c);
-  });
-}
-
-function oo(i) {
-  sel = ofr[md][i];
-  document.getElementById('oT').textContent = (md === 'buy' ? 'شراء من ' : 'بيع إلى ') + sel.n;
-  document.getElementById('oP').textContent = 'السعر: ' + Number(sel.p).toFixed(2) + ' USDT';
-  document.getElementById('oA').value = '';
-  cl(); om('ordM');
-}
-
-function cl() {
-  var a = parseFloat(document.getElementById('oA').value) || 0;
-  var b = sel ? a * sel.p : 0;
-  var f = b * 0.02;
-  document.getElementById('pB').textContent = b.toFixed(2) + ' USDT';
-  document.getElementById('pF').textContent = f.toFixed(2) + ' USDT';
-  document.getElementById('pT').textContent = (b + f).toFixed(2) + ' USDT';
-}
-
-function cf() {
-  var a = parseFloat(document.getElementById('oA').value);
-  if (!a || a <= 0 || a > sel.a) return alert('الكمية غير صالحة أو تتجاوز المتوفر');
-  if (md === 'sell' && a > bl) return alert('رصيدك غير كافٍ');
-  if (md === 'sell') bl -= a;
-  sel.a -= a;
-  var b = a * sel.p, f = b * 0.02;
-  fe += f;
-  dl.unshift({
-    id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
-    tp: md === 'buy' ? 'شراء SDA' : 'بيع SDA',
-    tr: sel.n, am: a, tt: b + f, st: 'p'
-  });
-  sv(); ub(); ro(); cm('ordM'); go('deals');
-}
-
-function rd() {
-  var c = document.getElementById('dList');
-  c.innerHTML = '';
-  if (!dl.length) {
-    var m = document.createElement('div'); m.className = 'cd';
-    m.style.textAlign = 'center'; m.style.color = 'var(--mt)';
-    m.textContent = 'لا توجد صفقات حالياً';
-    c.appendChild(m); return;
-  }
-  dl.forEach(function(d, idx) {
-    var cd = document.createElement('div'); cd.className = 'cd';
-    var r1 = document.createElement('div'); r1.className = 'rw';
-    var ti = document.createElement('strong'); ti.textContent = d.tp + ' (' + d.id + ')';
-    var bg = document.createElement('span');
-    bg.className = 'bdg ' + (d.st === 'd' ? 'bd-g' : 'bd-y');
-    bg.textContent = d.st === 'd' ? 'مكتملة' : 'قيد التنفيذ';
-    r1.appendChild(ti); r1.appendChild(bg);
-
-    var r2 = document.createElement('div'); r2.className = 'dt';
-    var tr = document.createElement('span'); tr.textContent = d.tr;
-    var am = document.createElement('span'); am.textContent = d.am + ' SDA';
-    r2.appendChild(tr); r2.appendChild(am);
-
-    var r3 = document.createElement('div'); r3.className = 'rw'; r3.style.margin = '0';
-    var pr = document.createElement('strong'); pr.style.color = 'var(--gd)';
-    pr.textContent = Number(d.tt).toFixed(2) + ' USDT';
-    r3.appendChild(pr);
-
-    if (d.st === 'p') {
-      var bt = document.createElement('button'); bt.className = 'bgd';
-      bt.style.width = 'auto'; bt.style.padding = '6px 12px'; bt.style.fontSize = '.8rem';
-      bt.textContent = 'تأكيد الاستلام';
-      bt.onclick = function() { dd(idx); };
-      r3.appendChild(bt);
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDA EXCHANGE | P2P DIGITAL MARKETPLACE</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --header: #0b111e;
+      --card: #101827;
+      --card-inner: #0a101d;
+      --border: #1e293b;
+      --gold: #eab952;
+      --gold-hover: #d9a73e;
+      --text: #f3f4f6;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --banner-bg: #0d2326;
+      --banner-border: #153e42;
     }
-    cd.appendChild(r1); cd.appendChild(r2); cd.appendChild(r3);
-    c.appendChild(cd);
-  });
-}
 
-function dd(i) {
-  dl[i].st = 'd';
-  if (dl[i].tp === 'شراء SDA') bl += dl[i].am;
-  sv(); ub(); rd();
-}
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
 
-function pa() {
-  var n = document.getElementById('adN').value.trim() || 'تاجر موثق';
-  var p = parseFloat(document.getElementById('adP').value);
-  var a = parseFloat(document.getElementById('adQ').value);
-  var b = document.getElementById('adB').value.trim() || 'Binance Pay';
-  if (!p || !a) return alert('أدخل السعر والكمية');
-  ofr[md].unshift({ n: n, p: p, a: a, b: b });
-  sv(); cm('adM'); ro();
-}
+    /* Header */
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; background: var(--header); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .brand-area { text-align: end; }
+    .brand-title { font-weight: 900; color: var(--gold); font-size: 1.05rem; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+    .brand-sub { font-size: 0.65rem; color: var(--muted); letter-spacing: 1px; margin-top: 2px; }
+    .header-controls { display: flex; align-items: center; gap: 8px; }
 
-function lg() {
-  var m = document.getElementById('aM').value.trim();
-  if (!m) return alert('أدخل البريد الإلكتروني');
-  document.getElementById('uEm').textContent = m;
-  document.getElementById('lBtn').textContent = 'حسابي';
-  cm('authM');
-}
+    .lang-wrap { position: relative; }
+    .btn-lang {
+      background: #131c2e; color: var(--text); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .lang-menu {
+      display: none; position: absolute; top: 38px; inset-inline-start: 0;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; min-width: 110px; z-index: 80; box-shadow: 0 10px 25px rgba(0,0,0,.6);
+    }
+    .lang-menu.show { display: block; }
+    .lang-menu div { padding: 9px 12px; font-size: 0.82rem; cursor: pointer; border-bottom: 1px solid var(--border); }
+    .lang-menu div:hover { background: #1e293b; color: var(--gold); }
 
-document.getElementById('wS').value = localStorage.getItem('ws') || '';
-document.getElementById('wU').value = localStorage.getItem('wu') || '';
-ub(); ro();
-</script>
-</body>
-</html>
+    .status-pill {
+      background: var(--gold); color: #070b14; font-size: 0.78rem; font-weight: 800;
+      padding: 6px 12px; border-radius: 9px; display: flex; align-items: center; gap: 5px; cursor: pointer;
+    }
+    .dot-online { width: 8px; height: 8px; background: #16a34a; border-radius: 50%; display: inline-block; }
+    .escrow-tag {
+      background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,.3);
+      font-size: 0.7rem; font-weight: 800; padding: 4px 8px; border-radius: 7px;
+    }
+
+    /* Main Container */
+    .wrap { max-width: 500px; margin: 0 auto; padding: 14px; }
+    .sec { display: none; }
+    .sec.active { display: block; }
+
+    /* Info Banner */
+    .info-banner {
+      background: var(--banner-bg); border: 1px solid var(--banner-border);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 0.84rem; color: #cbd5e1; line-height: 1.5;
+    }
+
+    /* Section Header */
+    .sec-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .sec-hdr h2 { font-size: 1.1rem; font-weight: 800; color: var(--text); }
+
+    /* Buttons */
+    .btn-gold {
+      background: var(--gold); color: #070b14; border: none; padding: 9px 14px;
+      border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.88rem; transition: .15s;
+    }
+    .btn-gold:hover { background: var(--gold-hover); }
+    .btn-outline-gold {
+      background: transparent; color: var(--gold); border: 1px solid var(--gold);
+      padding: 10px 14px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.9rem; width: 100%;
+    }
+    .btn-dark {
+      background: #131c2e; color: var(--text); border: 1px solid var(--border);
+      padding: 10px 14px; border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Buy / Sell Tabs */
+    .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .mode-tab {
+      padding: 12px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-weight: 800; font-size: 0.92rem; cursor: pointer;
+    }
+    .mode-tab.active { background: var(--gold); color: #070b14; border-color: var(--gold); }
+
+    /* Offer Cards */
+    .offer-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 15px; margin-bottom: 14px;
+    }
+    .offer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .trader-info { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1rem; }
+    .online-pill {
+      background: rgba(16, 185, 129, 0.15); color: var(--green); font-size: 0.72rem;
+      padding: 2px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .kyc-badge { font-size: 0.78rem; color: var(--green); font-weight: 700; display: flex; align-items: center; gap: 4px; }
+    .offer-price { font-size: 1.35rem; font-weight: 900; color: var(--gold); text-align: end; margin-bottom: 8px; }
+    .offer-mid { display: flex; justify-content: space-between; align-items: flex-start; font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; gap: 10px; }
+    .wallets-txt { color: #cbd5e1; font-weight: 600; text-align: end; max-width: 60%; line-height: 1.4; }
+
+    /* Standard Cards & Stats */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; margin-bottom: 12px; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .stat-val { font-size: 1.25rem; font-weight: 900; color: var(--gold); margin-top: 4px; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+
+    /* Bottom Navigation (5 items) */
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--header);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 8px 0 10px; z-index: 60;
+    }
+    .nav-i {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: var(--muted); font-size: 0.72rem; cursor: pointer; font-weight: 700;
+    }
+    .nav-i span.ico { font-size: 1.15rem; }
+    .nav-i.active { color: var(--gold); }
+
+    /* Modals */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.82);
+      z-index: 100; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal.show { display: flex; }
+    .mbox {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; width: 100%; max-width: 410px;
+    }
+    .mbox h3 { color: var(--gold); margin-bottom: 10px; font-size: 1.05rem; }
+    .mbox input, .mbox select {
+      width: 100%; padding: 11px; margin-bottom: 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: #fff; font-size: 0.9rem;
+    }
+    .chip { display: inline-flex; cursor: pointer; margin: 3px; }
+    .chip input { display: none; }
+    .chip span {
+      padding: 6px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+    }
+    .chip input:checked + span { border-color: var(--gold); color: var(--gold); background: rgba(234,185,82,.08); }
+  </style>
+</head>
+<body>
+
+  <!-- الشريط العلوي -->
+  <header class="header">
+    <div class="header-controls">
+      <div class="lang-wrap">
+        <button class="btn-lang" id="langBtn" onclick="toggleLang()">▾ AR</button>
+        <div class="lang-menu" id="langMenu">
+          <div onclick="setLang('ar')">العربية (AR)</div>
+          <div onclick="setLang('fr')">Français (FR)</div>
+          <div onclick="setLang('en')">English (EN)</div>
+        </div>
+      </div>
+      <div class="status-pill" id="userStatusBtn" onclick="openM('authM')">
+        <span id="statusTxt">En ligne</span> <span class="dot-online"></span>
+      </div>
+      <span class="escrow-tag">ESCROW 🛡️</span>
+    </div>
+
+    <div class="brand-area">
+      <div class="brand-title"><span>◆</span> SDA EXCHANGE</div>
+      <div class="brand-sub">P2P DIGITAL MARKETPLACE</div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+    <!-- 1. الصفحة الرئيسية -->
+    <section id="p-home" class="sec">
+      <div class="info-banner">
+        <span data-i18n="banner">تصفح العروض بحرية. جميع الصفقات محمية بنظام الضمان الذكي Escrow وقاعدة بيانات سحابية.</span>
+        <span style="font-size:1.3rem;">🛡️</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div style="font-size:.8rem;color:var(--muted);">سعر SDA المرجعي</div>
+          <div class="stat-val">0.04 USDT</div>
+        </div>
+        <div class="stat-box">
+          <div style="font-size:.8rem;color:var(--muted);">رصيدك المتاح</div>
+          <div class="stat-val" id="homeBal">1,450.00</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--gold);margin-bottom:8px;font-size:.98rem;">⚡ تداول فوري بدون وسطاء</h3>
+        <p style="font-size:.84rem;color:var(--muted);line-height:1.6;margin-bottom:12px;">
+          قم بشراء أو بيع عملة Sidra (SDA) مباشرة مع تجار موثقين عبر Binance Pay و OKX Pay و Bybit Pay بحماية كاملة للأموال.
+        </p>
+        <button class="btn-gold" style="width:100%;" onclick="go('market')">الانتقال إلى سوق P2P ⇄</button>
+      </div>
+    </section>
+
+    <!-- 2. سوق P2P المباشر (الافتراضي) -->
