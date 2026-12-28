@@ -269,18 +269,21 @@
       document.getElementById('feesBox').innerText = platformFees.toFixed(2) + ' USDT';
     }
 
-    async function renderOffers() {
+        async function renderOffers() {
       const t = translations[currentLang], list = document.getElementById('offersList');
-      let cloudOffers = [];
+      const btnText = currentMode === 'buy' ? t.buyBtn : t.sellBtn;
+      const draw = (items) => {
+        activeOffersList = items;
+        list.innerHTML = items.map((item, idx) => `<div class="card"><div class="card-row"><div class="kyc-badge">KYC | 🛡️ Escrow ✓</div><div class="trader-info"><span class="on-badge"><span class="dot"></span> En ligne</span><span>${item.trader}</span></div></div><div class="price">USDT ${Number(item.price).toFixed(2)}</div><div class="details-row"><span style="font-weight:600;color:#cbd5e1;max-width:60%;">${item.bank}</span><span style="text-align:end;">المتوفر: <strong style="color:#fff;">${item.available}</strong><br>SDA</span></div><button class="${idx % 2 === 0 ? 'btn-gold' : 'btn-outline'}" style="width:100%;" onclick="openOrder(${idx})">${btnText}</button></div>`).join('');
+      };
+      draw(localOffers[currentMode] || []);
       const client = getDb();
       if (client) {
         const { data } = await client.from('offers').select('*').eq('type', currentMode);
-        if (data && data.length) cloudOffers = data.map(o => ({ trader: o.trader_name, price: o.price, available: o.available, bank: o.bank_name }));
+        if (data && data.length) draw(data.map(o => ({ trader: o.trader_name, price: o.price, available: o.available, bank: o.bank_name })));
       }
-      activeOffersList = cloudOffers.length ? cloudOffers : (localOffers[currentMode] || []);
-      const btnText = currentMode === 'buy' ? t.buyBtn : t.sellBtn;
-      list.innerHTML = activeOffersList.map((item, idx) => `<div class="card"><div class="card-row"><div class="kyc-badge">KYC | 🛡️ Escrow ✓</div><div class="trader-info"><span class="on-badge"><span class="dot"></span> En ligne</span><span>${item.trader}</span></div></div><div class="price">USDT ${Number(item.price).toFixed(2)}</div><div class="details-row"><span style="font-weight:600;color:#cbd5e1;max-width:60%;">${item.bank}</span><span style="text-align:end;">المتوفر: <strong style="color:#fff;">${item.available}</strong><br>SDA</span></div><button class="${idx % 2 === 0 ? 'btn-gold' : 'btn-outline'}" style="width:100%;" onclick="openOrder(${idx})">${btnText}</button></div>`).join('');
     }
+
 
     function openOrder(idx) {
       selectedOffer = activeOffersList[idx];
