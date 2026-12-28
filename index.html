@@ -179,7 +179,7 @@
       </div>
       <div class="section-header"><h2>حالة السوق والأمان</h2></div>
       <div class="card">
-        <div class="card-row"><span>سعر SDA / MAD</span><span style="color: var(--gold); font-weight: 800;">12.50 MAD</span></div>
+        <div class="card-row"><span>سعر SDA / USDT</span><span style="color: var(--gold); font-weight: 800;">12.50 USDT</span></div>
         <div class="card-row" style="margin-bottom: 0;"><span>حالة الخادم</span><span style="color: var(--green-kyc); font-weight: 700;">Cloud & Escrow Active ✓</span></div>
       </div>
     </section>
@@ -196,12 +196,29 @@
       <div id="offersList"></div>
     </section>
 
-          <div class="card">
+              <section id="page-wallet" class="page-section">
+      <div class="section-header">
+        <h2>محفظتي الرقمية</h2>
+        <span class="kyc-badge">🔐 PIN مفعل</span>
+      </div>
+      <div class="card balance-box">
+        <div class="balance-label">الرصيد المتاح للتداول</div>
+        <div class="balance-amount" id="walletBalance">1,450.00 SDA</div>
+        <div class="balance-sub" id="walletMad">≈ 1,812.50 USDT</div>
+        <div class="escrow-lock" id="walletEscrowLock">🔒 Escrow: 0.00 SDA</div>
+        <div class="wallet-actions">
+          <button class="btn-gold" onclick="requirePin(() => openWalletAction('deposit'))">+ إيداع SDA</button>
+          <button class="btn-outline" onclick="requirePin(() => openWalletAction('withdraw'))">↑ سحب SDA</button>
+        </div>
+      </div>
+
+      <div class="card">
         <h3 style="font-size: 0.95rem; margin-bottom: 10px; color: var(--gold);">🌐 محافظ الاستلام الحقيقية (Sidra & USDT)</h3>
         <input type="text" id="sidraWalletInput" placeholder="عنوان Sidra Chain (يبدأ بـ 0x...)" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid var(--card-border); background:var(--bg-dark); color:white; font-size:0.82rem;" />
         <input type="text" id="usdtWalletInput" placeholder="عنوان محفظة USDT (Binance Pay / OKX)" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid var(--card-border); background:var(--bg-dark); color:white; font-size:0.82rem;" />
         <button class="btn-gold" style="width:100%;" onclick="requirePin(saveRealWallets)">💾 حفظ المحافظ بأمان</button>
       </div>
+    </section>
 
 
     <section id="page-deals" class="page-section">
