@@ -3,207 +3,144 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SDA EXCHANGE | P2P DIGITAL MARKETPLACE</title>
+  <title>SDA EXCHANGE | P2P</title>
   <script src="https://jsdelivr.net"></script>
   <style>
-    :root {
-      --bg: #070b14;
-      --header: #0b111e;
-      --card: #101827;
-      --border: #1e293b;
-      --gold: #eab952;
-      --gold-hover: #d9a73e;
-      --text: #f3f4f6;
-      --muted: #94a3b8;
-      --green: #10b981;
-      --green-bg: rgba(16, 185, 129, 0.14);
-      --banner-bg: #0d2326;
-      --banner-border: #153e42;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
-
-    .header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 14px; background: var(--header); border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 50;
-    }
-    .brand-area { text-align: end; }
-    .brand-title { font-weight: 900; color: var(--gold); font-size: 1.05rem; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
-    .brand-sub { font-size: 0.65rem; color: var(--muted); letter-spacing: 1px; margin-top: 2px; }
-    .header-controls { display: flex; align-items: center; gap: 8px; }
-
-    .lang-wrap { position: relative; }
-    .btn-lang {
-      background: #131c2e; color: var(--text); border: 1px solid var(--border);
-      padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
-    }
-    .lang-menu {
-      display: none; position: absolute; top: 38px; inset-inline-start: 0;
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      overflow: hidden; min-width: 110px; z-index: 80; box-shadow: 0 10px 25px rgba(0,0,0,.6);
-    }
-    .lang-menu.show { display: block; }
-    .lang-menu div { padding: 9px 12px; font-size: 0.82rem; cursor: pointer; border-bottom: 1px solid var(--border); }
-    .lang-menu div:hover { background: #1e293b; color: var(--gold); }
-
-    .status-pill {
-      background: var(--gold); color: #070b14; font-size: 0.78rem; font-weight: 800;
-      padding: 6px 12px; border-radius: 9px; display: flex; align-items: center; gap: 5px; cursor: pointer;
-    }
-    .dot-online { width: 8px; height: 8px; background: #16a34a; border-radius: 50%; display: inline-block; }
-    .escrow-tag {
-      background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,.3);
-      font-size: 0.7rem; font-weight: 800; padding: 4px 8px; border-radius: 7px;
-    }
-
-    .wrap { max-width: 500px; margin: 0 auto; padding: 14px; }
-    .sec { display: none; }
-    .sec.active { display: block; }
-
-    .info-banner {
-      background: var(--banner-bg); border: 1px solid var(--banner-border);
-      border-radius: 12px; padding: 12px 14px; margin-bottom: 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      font-size: 0.84rem; color: #cbd5e1; line-height: 1.5;
-    }
-
-    .sec-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .sec-hdr h2 { font-size: 1.1rem; font-weight: 800; color: var(--text); }
-
-    .btn-gold {
-      background: var(--gold); color: #070b14; border: none; padding: 9px 14px;
-      border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.88rem;
-    }
-    .btn-gold:hover { background: var(--gold-hover); }
-    .btn-outline-gold {
-      background: transparent; color: var(--gold); border: 1px solid var(--gold);
-      padding: 10px 14px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.9rem; width: 100%;
-    }
-    .btn-dark {
-      background: #131c2e; color: var(--text); border: 1px solid var(--border);
-      padding: 10px 14px; border-radius: 10px; font-weight: 700; cursor: pointer;
-    }
-
-    .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-    .mode-tab {
-      padding: 12px; border-radius: 11px; border: 1px solid var(--border);
-      background: var(--card); color: var(--muted); font-weight: 800; font-size: 0.92rem; cursor: pointer;
-    }
-    .mode-tab.active { background: var(--gold); color: #070b14; border-color: var(--gold); }
-
-    .offer-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 15px; margin-bottom: 14px;
-    }
-    .offer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .trader-info { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1rem; }
-    .online-pill {
-      background: rgba(16, 185, 129, 0.15); color: var(--green); font-size: 0.72rem;
-      padding: 2px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px;
-    }
-    .kyc-badge { font-size: 0.78rem; color: var(--green); font-weight: 700; display: flex; align-items: center; gap: 4px; }
-    .offer-price { font-size: 1.35rem; font-weight: 900; color: var(--gold); text-align: end; margin-bottom: 8px; }
-    .offer-mid { display: flex; justify-content: space-between; align-items: flex-start; font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; gap: 10px; }
-    .wallets-txt { color: #cbd5e1; font-weight: 600; text-align: end; max-width: 60%; line-height: 1.4; }
-
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; margin-bottom: 12px; }
-    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
-    .stat-val { font-size: 1.25rem; font-weight: 900; color: var(--gold); margin-top: 4px; }
-    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-
-    .nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: var(--header);
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 8px 0 10px; z-index: 60;
-    }
-    .nav-i {
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      color: var(--muted); font-size: 0.72rem; cursor: pointer; font-weight: 700;
-    }
-    .nav-i span.ico { font-size: 1.15rem; }
-    .nav-i.active { color: var(--gold); }
-
-    .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.82);
-      z-index: 100; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal.show { display: flex; }
-    .mbox {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; width: 100%; max-width: 410px;
-    }
-    .mbox h3 { color: var(--gold); margin-bottom: 10px; font-size: 1.05rem; }
-    .mbox input, .mbox select {
-      width: 100%; padding: 11px; margin-bottom: 10px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--bg); color: #fff; font-size: 0.9rem;
-    }
-    .chip { display: inline-flex; cursor: pointer; margin: 3px; }
-    .chip input { display: none; }
-    .chip span {
-      padding: 6px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
-      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
-    }
-    .chip input:checked + span { border-color: var(--gold); color: var(--gold); background: rgba(234,185,82,.08); }
+    :root { --bg:#070b14; --hdr:#0b111e; --card:#101827; --brd:#1e293b; --gold:#eab952; --txt:#f3f4f6; --mut:#94a3b8; --grn:#10b981; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,sans-serif; }
+    body { background:var(--bg); color:var(--txt); padding-bottom:80px; }
+    .header { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:var(--hdr); border-bottom:1px solid var(--brd); position:sticky; top:0; z-index:50; }
+    .brand { text-align:end; }
+    .brand-t { font-weight:900; color:var(--gold); font-size:1.05rem; }
+    .brand-s { font-size:.62rem; color:var(--mut); letter-spacing:1px; }
+    .ctrls { display:flex; align-items:center; gap:7px; }
+    .btn-lang { background:#131c2e; color:var(--txt); border:1px solid var(--brd); padding:6px 9px; border-radius:8px; font-size:.78rem; font-weight:700; cursor:pointer; }
+    .pill-on { background:var(--gold); color:#070b14; font-size:.76rem; font-weight:800; padding:6px 11px; border-radius:9px; display:flex; align-items:center; gap:5px; cursor:pointer; }
+    .dot { width:8px; height:8px; background:#16a34a; border-radius:50%; display:inline-block; }
+    .tag-esc { background:rgba(16,185,129,.14); color:var(--grn); border:1px solid rgba(16,185,129,.3); font-size:.68rem; font-weight:800; padding:4px 7px; border-radius:7px; }
+    .wrap { max-width:500px; margin:0 auto; padding:14px; }
+    .sec { display:none; } .sec.active { display:block; }
+    .banner { background:#0d2326; border:1px solid #153e42; border-radius:12px; padding:12px; margin-bottom:15px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:.83rem; color:#cbd5e1; line-height:1.5; }
+    .shdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    .shdr h2 { font-size:1.08rem; font-weight:800; }
+    .btn-g { background:var(--gold); color:#070b14; border:none; padding:9px 14px; border-radius:10px; font-weight:800; cursor:pointer; font-size:.88rem; }
+    .btn-o { background:transparent; color:var(--gold); border:1px solid var(--gold); padding:9px 14px; border-radius:10px; font-weight:800; cursor:pointer; font-size:.88rem; width:100%; }
+    .btn-d { background:#131c2e; color:var(--txt); border:1px solid var(--brd); padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer; }
+    .tabs { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+    .tab { padding:12px; border-radius:11px; border:1px solid var(--brd); background:var(--card); color:var(--mut); font-weight:800; font-size:.92rem; cursor:pointer; }
+    .tab.active { background:var(--gold); color:#070b14; border-color:var(--gold); }
+    .ocard { background:var(--card); border:1px solid var(--brd); border-radius:16px; padding:15px; margin-bottom:13px; }
+    .otop { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+    .kyc { font-size:.78rem; color:var(--grn); font-weight:700; }
+    .trd { display:flex; align-items:center; gap:7px; font-weight:800; font-size:1rem; }
+    .on-b { background:rgba(16,185,129,.15); color:var(--grn); font-size:.7rem; padding:2px 8px; border-radius:12px; display:inline-flex; align-items:center; gap:4px; }
+    .price { font-size:1.35rem; font-weight:900; color:var(--gold); text-align:end; margin-bottom:8px; }
+    .omid { display:flex; justify-content:space-between; font-size:.82rem; color:var(--mut); margin-bottom:13px; gap:10px; }
+    .wtxt { color:#cbd5e1; font-weight:600; text-align:end; max-width:60%; line-height:1.4; }
+    .card { background:var(--card); border:1px solid var(--brd); border-radius:14px; padding:14px; margin-bottom:12px; }
+    .row { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .nav { position:fixed; bottom:0; left:0; right:0; background:var(--hdr); border-top:1px solid var(--brd); display:grid; grid-template-columns:repeat(5,1fr); padding:8px 0 10px; z-index:60; }
+    .ni { display:flex; flex-direction:column; align-items:center; gap:2px; color:var(--mut); font-size:.72rem; cursor:pointer; font-weight:700; }
+    .ni.active { color:var(--gold); }
+    .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:100; align-items:center; justify-content:center; padding:16px; }
+    .modal.show { display:flex; }
+    .mbox { background:var(--card); border:1px solid var(--brd); border-radius:16px; padding:18px; width:100%; max-width:400px; }
+    .mbox h3 { color:var(--gold); margin-bottom:10px; }
+    .mbox input, .mbox select { width:100%; padding:11px; margin-bottom:10px; border-radius:10px; border:1px solid var(--brd); background:var(--bg); color:#fff; }
+    .chip { display:inline-flex; cursor:pointer; margin:2px; } .chip input { display:none; }
+    .chip span { padding:5px 9px; border-radius:8px; font-size:.75rem; font-weight:700; background:var(--bg); border:1px solid var(--brd); color:var(--mut); }
+    .chip input:checked + span { border-color:var(--gold); color:var(--gold); }
   </style>
 </head>
 <body>
 
   <header class="header">
-    <div class="header-controls">
-      <div class="lang-wrap">
-        <button class="btn-lang" id="langBtn" onclick="toggleLang()">▾ AR</button>
-        <div class="lang-menu" id="langMenu">
-          <div onclick="setLang('ar')">العربية (AR)</div>
-          <div onclick="setLang('fr')">Français (FR)</div>
-          <div onclick="setLang('en')">English (EN)</div>
-        </div>
-      </div>
-      <div class="status-pill" id="userStatusBtn" onclick="openM('authM')">
-        <span id="statusTxt">En ligne</span> <span class="dot-online"></span>
-      </div>
-      <span class="escrow-tag">ESCROW 🛡️</span>
+    <div class="ctrls">
+      <button class="btn-lang" id="langBtn" onclick="cycleLang()">AR ▾</button>
+      <div class="pill-on" onclick="openM('authM')"><span id="stTxt">En ligne</span> <span class="dot"></span></div>
+      <span class="tag-esc">ESCROW 🛡️</span>
     </div>
-
-    <div class="brand-area">
-      <div class="brand-title"><span>◆</span> SDA EXCHANGE</div>
-      <div class="brand-sub">P2P DIGITAL MARKETPLACE</div>
+    <div class="brand">
+      <div class="brand-t">◆ SDA EXCHANGE</div>
+      <div class="brand-s">P2P DIGITAL MARKETPLACE</div>
     </div>
   </header>
 
   <div class="wrap">
-
+    <!-- الرئيسية -->
     <section id="p-home" class="sec">
-      <div class="info-banner">
-        <span data-i18n="banner">تصفح العروض بحرية. جميع الصفقات محمية بنظام الضمان الذكي Escrow وقاعدة بيانات سحابية.</span>
-        <span style="font-size:1.3rem;">🛡️</span>
-      </div>
-      <div class="stat-grid">
-        <div class="stat-box">
-          <div style="font-size:.8rem;color:var(--muted);">سعر SDA المرجعي</div>
-          <div class="stat-val">0.04 USDT</div>
-        </div>
-        <div class="stat-box">
-          <div style="font-size:.8rem;color:var(--muted);">رصيدك المتاح</div>
-          <div class="stat-val" id="homeBal">1,450.00</div>
-        </div>
-      </div>
-      <div class="card">
-        <h3 style="color:var(--gold);margin-bottom:8px;font-size:.98rem;">⚡ تداول فوري بدون وسطاء</h3>
-        <p style="font-size:.84rem;color:var(--muted);line-height:1.6;margin-bottom:12px;">
-          قم بشراء أو بيع عملة Sidra (SDA) مباشرة مع تجار موثقين عبر Binance Pay و OKX Pay و Bybit Pay بحماية كاملة للأموال.
-        </p>
-        <button class="btn-gold" style="width:100%;" onclick="go('market')">الانتقال إلى سوق P2P ⇄</button>
+      <div class="banner"><span>تصفح العروض بحرية. جميع الصفقات محمية بنظام الضمان الذكي Escrow وقاعدة بيانات سحابية.</span><span>🛡️</span></div>
+      <div class="card" style="text-align:center;">
+        <div style="color:var(--mut);font-size:.85rem;">رصيدك المتاح</div>
+        <div id="hBal" style="font-size:1.8rem;font-weight:900;color:var(--gold);margin:6px 0;">1,450.00 SDA</div>
+        <button class="btn-g" style="width:100%;" onclick="go('market')">ابدأ التداول الآن ⇄</button>
       </div>
     </section>
 
+    <!-- السوق -->
     <section id="p-market" class="sec active">
-      <div class="info-banner">
-        <span data-i18n="banner">تصفح العروض بحرية. جميع الصفقات محمية بنظام الضمان الذكي Escrow وقاعدة بيانات سحابية.</span>
-        <span style="font-size:1.3rem;">🛡️</span>
+      <div class="banner"><span id="bTxt">تصفح العروض بحرية. جميع الصفقات محمية بنظام الضمان الذكي Escrow وقاعدة بيانات سحابية.</span><span>🛡️</span></div>
+      <div class="shdr">
+        <button class="btn-g" id="adBtn" onclick="openM('adM')">+ نشر إعلان</button>
+        <h2 id="mTitle">سوق التداول P2P المباشر</h2>
       </div>
+      <div class="tabs">
+        <button id="sTab" class="tab" onclick="setMode('sell')">بيع SDA</button>
+        <button id="bTab" class="tab active" onclick="setMode('buy')">شراء SDA</button>
+      </div>
+      <div id="list"></div>
+    </section>
 
-      <div class="sec-hdr">
-        <button class="btn-gold" onclick="openM('adM')" data-i18n="postAd">+ نشر إعلان</button>
+    <!-- المحفظة -->
+    <section id="p-wallet" class="sec">
+      <div class="card" style="text-align:center;">
+        <div style="color:var(--mut);font-size:.85rem;">الرصيد المتاح</div>
+        <div id="wBal" style="font-size:1.8rem;font-weight:900;color:var(--gold);margin:6px 0;">1,450.00 SDA</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-g" style="flex:1;" onclick="modBal(100)">+ إيداع 100</button>
+          <button class="btn-o" style="flex:1;" onclick="modBal(-100)">↑ سحب 100</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--gold);font-size:.95rem;margin-bottom:10px;">🌐 عناوين محافظ الاستلام</h3>
+        <input id="wSidra" placeholder="عنوان Sidra Chain (0x...)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--brd);background:var(--bg);color:#fff;" />
+        <input id="wUsdt" placeholder="عنوان USDT (Binance / OKX)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--brd);background:var(--bg);color:#fff;" />
+        <button class="btn-g" style="width:100%;" onclick="saveW()">💾 حفظ المحافظ</button>
+      </div>
+    </section>
+
+    <!-- الصفقات -->
+    <section id="p-deals" class="sec">
+      <div class="shdr"><h2>صفقاتي (رسوم 2%)</h2></div>
+      <div id="dList"></div>
+    </section>
+
+    <!-- الأمان -->
+    <section id="p-sec" class="sec">
+      <div class="card">
+        <div class="row"><span style="color:var(--mut);">الحساب:</span><strong id="uMail">زائر</strong></div>
+        <div class="row"><span style="color:var(--mut);">أرباح رسوم المنصة (2%):</span><strong id="fees" style="color:var(--gold);">0.00 USDT</strong></div>
+      </div>
+      <button class="btn-g" style="width:100%;margin-bottom:8px;" onclick="openM('authM')">☁️ ربط الحساب السحابي</button>
+      <button class="btn-o" onclick="setPin()">🔐 إعداد رمز PIN (4 أرقام)</button>
+    </section>
+  </div>
+
+  <nav class="nav">
+    <div id="n-sec" class="ni" onclick="go('sec')"><span>🛡️</span>الأمان</div>
+    <div id="n-deals" class="ni" onclick="go('deals')"><span>◷</span>الصفقات</div>
+    <div id="n-wallet" class="ni" onclick="go('wallet')"><span>▣</span>المحفظة</div>
+    <div id="n-market" class="ni active" onclick="go('market')"><span>⇄</span>السوق</div>
+    <div id="n-home" class="ni" onclick="go('home')"><span>⌂</span>الرئيسية</div>
+  </nav>
+
+  <!-- نافذة الدخول -->
+  <div id="authM" class="modal"><div class="mbox">
+    <h3>☁️ الحساب السحابي</h3>
+    <input id="aMail" type="email" placeholder="البريد الإلكتروني" />
+    <input id="aPass" type="password" placeholder="كلمة المرور" />
+    <div style="display:flex;gap:8px;">
+      <button class="btn-g" style="flex:1;" onclick="auth('in')">دخول</button>
+      <button class="btn-o" style="flex:1;" onclick="auth('up')">تسجيل</button>
+      <button class="btn-d" onclick="closeM('authM')">✕</button>
+    </div>
