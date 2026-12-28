@@ -328,10 +328,17 @@
       </div>
     </div>
   </div> class="container">
-  <script>
-        const SUPABASE_URL = 'https://' + 'qqtvsefucsvpzhxfurwj.supabase.co';
+  <script>  <script>
+    const SUPABASE_URL = 'https://' + 'qqtvsefucsvpzhxfurwj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let db = null;
+
+    function getDb() {
+      if (!db && window.supabase) {
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+      return db;
+    }
 
     let currentUser = null;
     let userProfile = { username: '', balance: 0, escrow_balance: 0 };
@@ -367,17 +374,24 @@
       const msg = document.getElementById('authMsg');
       if (!email || password.length < 6) return msg.innerText = 'أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.';
 
-      msg.innerText = 'جاري الاتصال بالخادم المشفر...';
-      if (authMode === 'signup') {
-        const { data, error } = await db.auth.signUp({ email, password });
-        if (error) return msg.innerText = 'خطأ: ' + error.message;
-        msg.innerText = 'تم إنشاء الحساب! جاري الدخول...';
-        if (data.session) initApp(data.user);
-        else msg.innerText = 'تم التسجيل! تأكد من إيقاف Confirm Email في Supabase أو فعّل بريدك.';
-      } else {
-        const { data, error } = await db.auth.signInWithPassword({ email, password });
-        if (error) return msg.innerText = 'خطأ في الدخول: ' + error.message;
-        initApp(data.user);
+      try {
+        const client = getDb();
+        if (!client) {
+          return msg.innerText = '⚠️ تعذر تحميل مكتبة الحماية من الإنترنت. أعد تحديث الصفحة.';
+        }
+        msg.innerText = 'جاري الاتصال بالخادم المشفر...';
+        if (authMode === 'signup') {
+          const { data, error } = await client.auth.signUp({ email, password });
+          if (error) return msg.innerText = 'خطأ من الخادم: ' + error.message;
+          if (data.session) initApp(data.user);
+          else msg.innerText = '✅ تم إنشاء الحساب! افحص بريدك للتفعيل أو أوقف Confirm Email في Supabase.';
+        } else {
+          const { data, error } = await client.auth.signInWithPassword({ email, password });
+          if (error) return msg.innerText = 'خطأ في الدخول: ' + error.message;
+          initApp(data.user);
+        }
+      } catch (err) {
+        msg.innerText = '⚠️ خطأ تقني: ' + err.message;
       }
     }
 
