@@ -447,9 +447,10 @@
     function onUserLoggedIn(user) {
       currentUser = user;
       closeModal('authModal');
-      document.getElementById('headerLoginBtn').innerText = '☁️ متصل';
+            document.getElementById('headerLoginBtn').innerText = '🟢 En ligne';
       document.getElementById('profileUser').innerText = user.email;
-      document.getElementById('accountStatusBadge').innerText = '☁️ حساب سحابي موثق';
+      document.getElementById('accountStatusBadge').innerText = '🟢 En ligne';
+
     }
 
     function updateBalanceDisplay() {
@@ -483,7 +484,8 @@
           cloudOffers = data.map(o => ({
             id: o.id,
             user_id: o.user_id,
-            trader: o.trader_name + ' ☁️',
+                        trader: `${o.trader_name} <span style="font-size:0.72rem; color:#10b981; background:rgba(16,185,129,0.12); padding:2px 7px; border-radius:6px; margin-inline-start:6px;">🟢 En ligne</span>`,
+
             price: Number(o.price),
             available: o.available,
             bank: o.bank_name
