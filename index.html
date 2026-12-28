@@ -161,7 +161,9 @@
 <body>
 
   <!-- Cloud Login / Register Screen -->
-  <div id="authScreen">
+  <div id="authScreen">  <div id="authScreen" class="hidden">
+      <button onclick="document.getElementById('authScreen').classList.add('hidden')" style="background:none;border:none;color:#8a9bb0;font-size:1.2rem;cursor:pointer;float:left;">✕</button>
+
     <div class="modal-box" style="max-width: 420px;">
       <div style="text-align:center; margin-bottom:18px;">
         <h2 style="color:var(--gold); font-size:1.4rem; font-weight:800;">SDA EXCHANGE ♦</h2>
@@ -178,25 +180,28 @@
     </div>
   </div>
 
-  <header>
+   <header>
     <div class="brand">
       <h1>SDA EXCHANGE ♦ <span class="shield-tag">☁️ CLOUD</span></h1>
       <p>SUPABASE PROTECTED P2P</p>
     </div>
-    <div class="lang-wrapper">
-      <button class="lang-btn" id="currentLangBtn" onclick="toggleLangMenu()">▾ AR</button>
-      <div class="lang-menu" id="langMenu">
-        <div class="lang-option" onclick="setLanguage('ar')"><span>العربية</span><span>AR</span></div>
-        <div class="lang-option" onclick="setLanguage('en')"><span>English</span><span>EN</span></div>
-        <div class="lang-option" onclick="setLanguage('fr')"><span>Français</span><span>FR</span></div>
-        <div class="lang-option" onclick="setLanguage('es')"><span>Español</span><span>ES</span></div>
-        <div class="lang-option" onclick="setLanguage('ru')"><span>Русский</span><span>RU</span></div>
-        <div class="lang-option" onclick="setLanguage('zh')"><span>中文</span><span>ZH</span></div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button class="btn-gold" id="headerLoginBtn" style="padding:6px 12px; font-size:0.8rem;" onclick="openAuthModal()">دخول</button>
+      <div class="lang-wrapper">
+        <button class="lang-btn" id="currentLangBtn" onclick="toggleLangMenu()">▾ AR</button>
+        <div class="lang-menu" id="langMenu">
+          <div class="lang-option" onclick="setLanguage('ar')"><span>العربية</span><span>AR</span></div>
+          <div class="lang-option" onclick="setLanguage('en')"><span>English</span><span>EN</span></div>
+          <div class="lang-option" onclick="setLanguage('fr')"><span>Français</span><span>FR</span></div>
+          <div class="lang-option" onclick="setLanguage('es')"><span>Español</span><span>ES</span></div>
+          <div class="lang-option" onclick="setLanguage('ru')"><span>Русский</span><span>RU</span></div>
+          <div class="lang-option" onclick="setLanguage('zh')"><span>中文</span><span>ZH</span></div>
+        </div>
       </div>
     </div>
   </header>
 
-  <div    <div class="security-banner">
+  <div class="security-banner">
       <span>🛡️</span>
       <span>بياناتك وأرصدتك محمية ومزامنة عبر خادم سحابي مشفر ونظام ضمان Escrow.</span>
     </div>
