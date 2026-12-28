@@ -355,9 +355,10 @@
       </div>
     </div>
   </div>
-  <script>
+    <script>
     const SUPABASE_URL = 'https://' + 'qqtvsefucsvpzhxfurwj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
+    const PLATFORM_FEE_RATE = 0.02;
     let db = null;
 
     function getDb() {
@@ -372,24 +373,47 @@
     let currentLang = 'ar';
     let currentMode = 'buy';
     let selectedOffer = null;
+    let activeOffersList = [];
     let walletActionType = 'deposit';
     let pendingCallback = null;
     let isSettingPin = false;
 
     let userBalance = parseFloat(localStorage.getItem('sda_balance')) || 1450.00;
     let escrowBalance = parseFloat(localStorage.getItem('sda_escrow')) || 0.00;
+    let platformEarnedFees = parseFloat(localStorage.getItem('sda_platform_fees')) || 0.00;
     let savedPinHash = localStorage.getItem('sda_pin_hash') || '';
 
-        const offers = JSON.parse(localStorage.getItem('sda_offers_usdt')) || {
+    const offers = JSON.parse(localStorage.getItem('sda_offers_usdt')) || {
       buy: [
-        { trader: 'Ahmed Trader (99.8%)', price: 1.25, available: '850', bank: 'Binance Pay (USDT)' },
-        { trader: 'Crypto Global (98.5%)', price: 1.28, available: '1,200', bank: 'OKX Pay (USDT)' }
+        { trader: 'Ahmed Trader <span style="font-size:0.72rem; color:#8a9bb0; margin-inline-start:6px;">⚫ Hors ligne</span>', price: 1.25, available: '850', bank: 'Binance Pay (USDT)' },
+        { trader: 'Crypto Global <span style="font-size:0.72rem; color:#8a9bb0; margin-inline-start:6px;">⚫ Hors ligne</span>', price: 1.28, available: '1,200', bank: 'OKX Pay (USDT)' }
       ],
       sell: [
-        { trader: 'Atlas Exchange (99.2%)', price: 1.22, available: '2,500', bank: 'USDT (TRC20 / BEP20)' },
-        { trader: 'Sidra Whale (99.9%)', price: 1.24, available: '5,000', bank: 'Sidra Chain Direct (SDA)' }
+        { trader: 'Atlas Exchange <span style="font-size:0.72rem; color:#8a9bb0; margin-inline-start:6px;">⚫ Hors ligne</span>', price: 1.22, available: '2,500', bank: 'USDT (TRC20 / BEP20)' },
+        { trader: 'Sidra Whale <span style="font-size:0.72rem; color:#8a9bb0; margin-inline-start:6px;">⚫ Hors ligne</span>', price: 1.24, available: '5,000', bank: 'Sidra Chain Direct (SDA)' }
       ]
     };
+
+    const deals = JSON.parse(localStorage.getItem('sda_deals')) || [
+      { id: '#ORD-1042', type: 'شراء SDA', trader: 'Ahmed Trader', amount: 200, fee: 5.00, total: 255.00, status: 'done' }
+    ];
+
+    const translations = {
+      ar: { dir: 'rtl', code: 'AR', buyNow: 'شراء SDA الآن', sellNow: 'بيع SDA الآن', available: 'المتوفر', statusDone: 'مكتملة', statusPending: '🔒 في الضمان', confirmReceive: 'تحرير العملات' },
+      en: { dir: 'ltr', code: 'EN', buyNow: 'Buy SDA Now', sellNow: 'Sell SDA Now', available: 'Available', statusDone: 'Completed', statusPending: '🔒 In Escrow', confirmReceive: 'Release Funds' },
+      fr: { dir: 'ltr', code: 'FR', buyNow: 'Acheter SDA', sellNow: 'Vendre SDA', available: 'Disponible', statusDone: 'Terminé', statusPending: '🔒 En Escrow', confirmReceive: 'Libérer fonds' },
+      es: { dir: 'ltr', code: 'ES', buyNow: 'Comprar SDA', sellNow: 'Vender SDA', available: 'Disponible', statusDone: 'Completado', statusPending: '🔒 En Escrow', confirmReceive: 'Liberar fondos' },
+      ru: { dir: 'ltr', code: 'RU', buyNow: 'Купить SDA', sellNow: 'Продать SDA', available: 'Доступно', statusDone: 'Завершено', statusPending: '🔒 В Escrow', confirmReceive: 'Отпустить' },
+      zh: { dir: 'ltr', code: 'ZH', buyNow: '立即购买', sellNow: '立即出售', available: '可用', statusDone: '已完成', statusPending: '🔒 托管中', confirmReceive: '确认放行' }
+    };
+
+    function saveState() {
+      localStorage.setItem('sda_balance', userBalance);
+      localStorage.setItem('sda_escrow', escrowBalance);
+      localStorage.setItem('sda_platform_fees', platformEarnedFees.toFixed(4));
+      localStorage.setItem('sda_offers_usdt', JSON.stringify(offers));
+      localStorage.setItem('sda_deals', JSON.stringify(deals));
+    }
 
     function saveRealWallets() {
       const sidra = document.getElementById('sidraWalletInput').value.trim();
@@ -405,25 +429,6 @@
       const uInput = document.getElementById('usdtWalletInput');
       if (sInput) sInput.value = localStorage.getItem('sda_real_sidra') || '';
       if (uInput) uInput.value = localStorage.getItem('sda_real_usdt') || '';
-    }
-    const deals = JSON.parse(localStorage.getItem('sda_offers_usdt')) || [
-      { id: '#ORD-1042', type: 'شراء SDA', trader: 'Ahmed Trader', amount: 200, total: 2500, status: 'done' }
-    ];
-
-    const translations = {
-      ar: { dir: 'rtl', code: 'AR', buyNow: 'شراء SDA الآن', sellNow: 'بيع SDA الآن', available: 'المتوفر', statusDone: 'مكتملة', statusPending: '🔒 في الضمان', confirmReceive: 'تحرير العملات' },
-      en: { dir: 'ltr', code: 'EN', buyNow: 'Buy SDA Now', sellNow: 'Sell SDA Now', available: 'Available', statusDone: 'Completed', statusPending: '🔒 In Escrow', confirmReceive: 'Release Funds' },
-      fr: { dir: 'ltr', code: 'FR', buyNow: 'Acheter SDA', sellNow: 'Vendre SDA', available: 'Disponible', statusDone: 'Terminé', statusPending: '🔒 En Escrow', confirmReceive: 'Libérer fonds' },
-      es: { dir: 'ltr', code: 'ES', buyNow: 'Comprar SDA', sellNow: 'Vender SDA', available: 'Disponible', statusDone: 'Completado', statusPending: '🔒 En Escrow', confirmReceive: 'Liberar fondos' },
-      ru: { dir: 'ltr', code: 'RU', buyNow: 'Купить SDA', sellNow: 'Продать SDA', available: 'Доступно', statusDone: 'Завершено', statusPending: '🔒 В Escrow', confirmReceive: 'Отпустить' },
-      zh: { dir: 'ltr', code: 'ZH', buyNow: '立即购买', sellNow: '立即出售', available: '可用', statusDone: '已完成', statusPending: '🔒 托管中', confirmReceive: '确认放行' }
-    };
-
-    function saveState() {
-      localStorage.setItem('sda_balance', userBalance);
-      localStorage.setItem('sda_escrow', escrowBalance);
-      localStorage.setItem('sda_offers', JSON.stringify(offers));
-      localStorage.setItem('sda_deals', JSON.stringify(deals));
     }
 
     function setAuthMode(mode) {
@@ -461,29 +466,28 @@
     function onUserLoggedIn(user) {
       currentUser = user;
       closeModal('authModal');
-            document.getElementById('headerLoginBtn').innerText = '🟢 En ligne';
+      document.getElementById('headerLoginBtn').innerText = '🟢 En ligne';
       document.getElementById('profileUser').innerText = user.email;
       document.getElementById('accountStatusBadge').innerText = '🟢 En ligne';
-
     }
 
     function updateBalanceDisplay() {
-      const usdt = (userBalance * 12.50).toLocaleString('en-US', { minimumFractionDigits: 2 });
+      const usdt = (userBalance * 1.25).toLocaleString('en-US', { minimumFractionDigits: 2 });
       const sda = userBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
       document.getElementById('homeBalanceSDA').innerText = sda + ' SDA';
-      document.getElementById('homeBalanceUSDT').innerText = '≈ ' + usdt + ' USDT';
+      document.getElementById('homeBalanceMAD').innerText = '≈ ' + usdt + ' USDT';
       document.getElementById('walletBalance').innerText = sda + ' SDA';
-      document.getElementById('walletUSDT').innerText = usdt + ' USDT';
+      document.getElementById('walletMad').innerText = usdt + ' USDT';
       document.getElementById('homeEscrowLock').innerText = '🔒 Escrow: ' + escrowBalance.toFixed(2) + ' SDA';
-      document.getElementById('walletEscrowLock').innerText = '🔒 Escrow: ' + escrowBalance.toFixed(2) + ' SDA';      if (document.getElementById('adminFeesDisplay')) document.getElementById('adminFeesDisplay').innerText = platformEarnedFees.toFixed(2) + ' USDT';
+      document.getElementById('walletEscrowLock').innerText = '🔒 Escrow: ' + escrowBalance.toFixed(2) + ' SDA';
+      if (document.getElementById('adminFeesDisplay')) {
+        document.getElementById('adminFeesDisplay').innerText = platformEarnedFees.toFixed(2) + ' USDT';
+      }
     }
-
-        let activeOffersList = [];
-
     async function renderOffers() {
       const t = translations[currentLang];
       const list = document.getElementById('offersList');
-      list.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:15px;">☁️ جاري تحديث العروض السحابية...</p>';
+      list.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:15px;">جاري تحديث العروض...</p>';
 
       let cloudOffers = [];
       const client = getDb();
@@ -498,8 +502,7 @@
           cloudOffers = data.map(o => ({
             id: o.id,
             user_id: o.user_id,
-                        trader: `${o.trader_name} <span style="font-size:0.72rem; color:#10b981; background:rgba(16,185,129,0.12); padding:2px 7px; border-radius:6px; margin-inline-start:6px;">🟢 En ligne</span>`,
-
+            trader: `${o.trader_name} <span style="font-size:0.72rem; color:#10b981; background:rgba(16,185,129,0.12); padding:2px 7px; border-radius:6px; margin-inline-start:6px;">🟢 En ligne</span>`,
             price: Number(o.price),
             available: o.available,
             bank: o.bank_name
@@ -525,9 +528,6 @@
         </div>
       `).join('');
     }
-
-        const PLATFORM_FEE_RATE = 0.02;
-    let platformEarnedFees = parseFloat(localStorage.getItem('sda_platform_fees')) || 0.00;
 
     function openOrder(idx) {
       selectedOffer = activeOffersList[idx];
@@ -567,7 +567,6 @@
 
       escrowBalance += amt;
       platformEarnedFees += fee;
-      localStorage.setItem('sda_platform_fees', platformEarnedFees.toFixed(4));
 
       deals.unshift({
         id: '#ORD-' + Math.floor(1000 + Math.random() * 9000),
@@ -584,7 +583,6 @@
       closeModal('orderModal');
       switchPage('deals');
     }
-
 
     function renderDeals() {
       const t = translations[currentLang];
@@ -617,16 +615,16 @@
       renderDeals();
     }
 
-        async function addOffer() {
+    async function addOffer() {
       const trader = document.getElementById('newTrader').value.trim() || (currentUser ? currentUser.email.split('@')[0] : 'تاجر موثق');
       const price = parseFloat(document.getElementById('newPrice').value);
       const available = parseFloat(document.getElementById('newAvailable').value);
-            const selectedWallets = Array.from(document.querySelectorAll('#multiWalletGroup input:checked')).map(cb => cb.value);
-      if (selectedWallets.length === 0) return alert('⚠️ يرجى اختيار محفظة واحدة على الأقل لتلقي الأموال');
-      const bank_name = selectedWallets.join(' • ');
-
+      const selectedWallets = Array.from(document.querySelectorAll('#multiWalletGroup input:checked')).map(cb => cb.value);
 
       if (!price || !available) return alert('المرجو إدخال السعر والكمية المتوفرة');
+      if (selectedWallets.length === 0) return alert('⚠️ يرجى اختيار محفظة واحدة على الأقل');
+
+      const bank_name = selectedWallets.join(' • ');
 
       if (!currentUser) {
         closeModal('adModal');
@@ -637,10 +635,7 @@
       const client = getDb();
       if (!client) return alert('⚠️ تعذر الاتصال بقاعدة البيانات السحابية');
 
-      await client.from('profiles').upsert([{
-        id: currentUser.id,
-        username: trader
-      }], { onConflict: 'id' });
+      await client.from('profiles').upsert([{ id: currentUser.id, username: trader }], { onConflict: 'id' });
 
       const { error } = await client.from('offers').insert([{
         user_id: currentUser.id,
@@ -651,20 +646,12 @@
         bank_name: bank_name
       }]);
 
-      if (error) return alert('❌ خطأ أثناء النشر السحابي: ' + error.message);
+      if (error) return alert('❌ خطأ أثناء النشر: ' + error.message);
 
-      alert('✅ تم نشر إعلانك بنجاح على الخادم السحابي وسيظهر الآن لجميع الزوار!');
+      alert('✅ تم نشر إعلانك بنجاح وسيظهر الآن لجميع الزوار!');
       closeModal('adModal');
       renderOffers();
     }
-    window.addEventListener('load', async () => {
-      const client = getDb();
-      if (client) {
-        const { data: { session } } = await client.auth.getSession();
-        if (session) onUserLoggedIn(session.user);
-      }
-    });
-
 
     function openWalletAction(type) {
       walletActionType = type;
@@ -751,8 +738,17 @@
     function openModal(id) { document.getElementById(id).classList.add('show'); }
     function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 
+    window.addEventListener('load', async () => {
+      const client = getDb();
+      if (client) {
+        const { data: { session } } = await client.auth.getSession();
+        if (session) onUserLoggedIn(session.user);
+      }
+    });
+
     renderOffers();
     updateBalanceDisplay();
+    loadRealWallets();
   </script>
 </body>
 </html>
