@@ -90,15 +90,15 @@
       </div>
     </section>
 
-    <section id="page-market" class="page-section active">
-      <div class="banner"><span>تصفح العروض بحرية. جميع الصفقات محمية بنظام الضمان الذكي Escrow وقاعدة بيانات سحابية.</span><span>🛡️</span></div>
+        <section id="page-market" class="page-section active">
+      <div class="banner"><span data-i18n="banner">تصفح العروض بحرية. جميع الصفقات محمية بنظام الضمان الذكي Escrow وقاعدة بيانات سحابية.</span><span>🛡️</span></div>
       <div class="shdr">
-        <button class="btn-gold" onclick="openModal('adModal')">+ نشر إعلان</button>
-        <h2>سوق التداول P2P المباشر</h2>
+        <button class="btn-gold" onclick="openModal('adModal')" data-i18n="postAd">+ نشر إعلان</button>
+        <h2 data-i18n="marketTitle">سوق التداول P2P المباشر</h2>
       </div>
       <div class="tabs">
-        <button id="sellTab" class="tab" onclick="switchMode('sell')">بيع SDA</button>
-        <button id="buyTab" class="tab active" onclick="switchMode('buy')">شراء SDA</button>
+        <button id="sellTab" class="tab" onclick="switchMode('sell')" data-i18n="sellTab">بيع SDA</button>
+        <button id="buyTab" class="tab active" onclick="switchMode('buy')" data-i18n="buyTab">شراء SDA</button>
       </div>
       <div id="offersList"></div>
     </section>
@@ -138,12 +138,12 @@
     </section>
   </div>
 
-  <nav class="nav">
-    <div id="nav-sec" class="nav-item" onclick="switchPage('sec')"><span>🛡️</span><span>الأمان</span></div>
-    <div id="nav-deals" class="nav-item" onclick="switchPage('deals')"><span>◷</span><span>الصفقات</span></div>
-    <div id="nav-wallet" class="nav-item" onclick="switchPage('wallet')"><span>▣</span><span>المحفظة</span></div>
-    <div id="nav-market" class="nav-item active" onclick="switchPage('market')"><span>⇄</span><span>السوق</span></div>
-    <div id="nav-home" class="nav-item" onclick="switchPage('home')"><span>⌂</span><span>الرئيسية</span></div>
+    <nav class="nav">
+    <div id="nav-sec" class="nav-item" onclick="switchPage('sec')"><span>🛡️</span><span data-i18n="navSec">الأمان</span></div>
+    <div id="nav-deals" class="nav-item" onclick="switchPage('deals')"><span>◷</span><span data-i18n="navDeals">الصفقات</span></div>
+    <div id="nav-wallet" class="nav-item" onclick="switchPage('wallet')"><span>▣</span><span data-i18n="navWallet">المحفظة</span></div>
+    <div id="nav-market" class="nav-item active" onclick="switchPage('market')"><span>⇄</span><span data-i18n="navMarket">السوق</span></div>
+    <div id="nav-home" class="nav-item" onclick="switchPage('home')"><span>⌂</span><span data-i18n="navHome">الرئيسية</span></div>
   </nav>
 
   <div id="authModal" class="modal"><div class="modal-box">
@@ -254,10 +254,28 @@
     let localOffers = JSON.parse(localStorage.getItem('sda_local_offers')) || fallbackOffers;
     let activeOffersList = [];
 
-    const translations = {
-      ar: { dir:'rtl', code:'AR', buyBtn:'شراء SDA الآن', sellBtn:'بيع SDA الآن', statusDone:'✔ مكتملة', statusPending:'⏳ قيد الضمان', confirmReceive:'تأكيد الاستلام' },
-      fr: { dir:'ltr', code:'FR', buyBtn:'Acheter SDA maintenant', sellBtn:'Vendre SDA maintenant', statusDone:'✔ Terminée', statusPending:'⏳ En Escrow', confirmReceive:'Confirmer réception' },
-      en: { dir:'ltr', code:'EN', buyBtn:'Buy SDA Now', sellBtn:'Sell SDA Now', statusDone:'✔ Completed', statusPending:'⏳ In Escrow', confirmReceive:'Confirm Receipt' }
+        const translations = {
+      ar: {
+        dir:'rtl', code:'AR', buyBtn:'شراء SDA الآن', sellBtn:'بيع SDA الآن',
+        statusDone:'✔ مكتملة', statusPending:'⏳ قيد الضمان', confirmReceive:'تحرير الضمان',
+        banner:'تصفح العروض بحرية. جميع الصفقات محمية بنظام الضمان الذكي Escrow وقاعدة بيانات سحابية.',
+        postAd:'+ نشر إعلان', marketTitle:'سوق التداول P2P المباشر', buyTab:'شراء SDA', sellTab:'بيع SDA',
+        navHome:'الرئيسية', navMarket:'السوق', navWallet:'المحفظة', navDeals:'الصفقات', navSec:'الأمان'
+      },
+      fr: {
+        dir:'ltr', code:'FR', buyBtn:'Acheter SDA', sellBtn:'Vendre SDA',
+        statusDone:'✔ Terminée', statusPending:'⏳ En Escrow', confirmReceive:'Libérer Escrow',
+        banner:'Parcourez les offres librement. Toutes les transactions sont protégées par Escrow et base cloud.',
+        postAd:'+ Publier', marketTitle:'Marché P2P en direct', buyTab:'Acheter SDA', sellTab:'Vendre SDA',
+        navHome:'Accueil', navMarket:'Marché', navWallet:'Portefeuille', navDeals:'Transactions', navSec:'Sécurité'
+      },
+      en: {
+        dir:'ltr', code:'EN', buyBtn:'Buy SDA Now', sellBtn:'Sell SDA Now',
+        statusDone:'✔ Completed', statusPending:'⏳ In Escrow', confirmReceive:'Release Escrow',
+        banner:'Browse offers freely. All trades are protected by smart Escrow and cloud database.',
+        postAd:'+ Post Ad', marketTitle:'Live P2P Marketplace', buyTab:'Buy SDA', sellTab:'Sell SDA',
+        navHome:'Home', navMarket:'Market', navWallet:'Wallet', navDeals:'Deals', navSec:'Security'
+      }
     };
 
     function saveState() {
@@ -373,7 +391,7 @@
     async function hashPin(pin) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin + '_SDA_SALT_2026')); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); }
     function requirePin(cb) { pendingCallback = cb; isSettingPin = !savedPinHash; document.getElementById('pinInput').value = ''; document.getElementById('pinModalTitle').innerText = isSettingPin ? '🔐 إنشاء رمز PIN جديد' : '🔐 أدخل رمز PIN'; openModal('pinModal'); }
     function setupPinModal() { savedPinHash = ''; requirePin(() => alert('✅ تم تحديث رمز PIN!')); }
-    async function submitPin() {
+        async function submitPin() {
       const pin = document.getElementById('pinInput').value.trim();
       if (!/^\d{4}$/.test(pin)) return alert('أدخل 4 أرقام');
       const hashed = await hashPin(pin);
@@ -383,7 +401,7 @@
     }
 
     function toggleLangMenu() { document.getElementById('langMenu').classList.toggle('show'); }
-    function setLanguage(lang) { currentLang = lang; const t = translations[lang]; document.documentElement.lang = lang; document.documentElement.dir = t.dir; document.getElementById('currentLangBtn').innerText = '▾ ' + t.code; document.getElementById('langMenu').classList.remove('show'); renderOffers(); renderDeals(); }
+    function setLanguage(lang) { currentLang = lang; const t = translations[lang]; document.documentElement.lang = lang; document.documentElement.dir = t.dir; document.getElementById('currentLangBtn').innerText = '▾ ' + t.code; document.getElementById('langMenu').classList.remove('show'); document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (t[k]) el.innerText = t[k]; }); renderOffers(); renderDeals(); }
     function switchPage(pageId) { document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); document.getElementById('page-' + pageId).classList.add('active'); document.getElementById('nav-' + pageId).classList.add('active'); if (pageId === 'deals') renderDeals(); }
     function switchMode(mode) { currentMode = mode; document.getElementById('buyTab').classList.toggle('active', mode === 'buy'); document.getElementById('sellTab').classList.toggle('active', mode === 'sell'); renderOffers(); }
     function openModal(id) { document.getElementById(id).classList.add('show'); }
