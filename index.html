@@ -79,14 +79,14 @@
   </header>
 
   <div class="wrap">
-    <section id="page-home" class="page-section">
-      <div class="banner"><span>تصفح العروض بحرية. جميع الصفقات محمية بنظام الضمان الذكي Escrow وقاعدة بيانات سحابية.</span><span>🛡️</span></div>
+        <section id="page-home" class="page-section">
+      <div class="banner"><span data-i18n="banner">تصفح العروض بحرية. جميع الصفقات محمية بنظام الضمان الذكي Escrow وقاعدة بيانات سحابية.</span><span>🛡️</span></div>
       <div class="card" style="text-align:center;">
-        <div style="color:var(--text-muted);font-size:.85rem;">الرصيد المتاح</div>
+        <div style="color:var(--text-muted);font-size:.85rem;" data-i18n="availBal">الرصيد المتاح</div>
         <div id="homeBalanceSDA" style="font-size:1.8rem;font-weight:900;color:var(--gold);margin:6px 0;">1,450.00 SDA</div>
         <div id="homeBalanceUSDT" style="font-size:.9rem;color:var(--text-muted);margin-bottom:6px;">≈ 43.50 USDT</div>
         <div id="homeEscrowLock" style="font-size:.8rem;color:var(--grn);margin-bottom:12px;">🔒 محجوز في الضمان: 0.00 SDA</div>
-        <button class="btn-gold" style="width:100%;" onclick="switchPage('market')">الانتقال إلى سوق P2P ⇄</button>
+        <button class="btn-gold" style="width:100%;" onclick="switchPage('market')" data-i18n="goMarket">الانتقال إلى سوق P2P ⇄</button>
       </div>
     </section>
 
@@ -103,38 +103,38 @@
       <div id="offersList"></div>
     </section>
 
-    <section id="page-wallet" class="page-section">
+        <section id="page-wallet" class="page-section">
       <div class="card" style="text-align:center;">
-        <div style="color:var(--text-muted);font-size:.85rem;">رصيد المحفظة</div>
+        <div style="color:var(--text-muted);font-size:.85rem;" data-i18n="walletBalTitle">رصيد المحفظة</div>
         <div id="walletBalance" style="font-size:1.8rem;font-weight:900;color:var(--gold);margin:6px 0;">1,450.00 SDA</div>
         <div id="walletUSDT" style="font-size:.88rem;color:var(--text-muted);margin-bottom:4px;">≈ 43.50 USDT</div>
         <div id="walletEscrowLock" style="font-size:.8rem;color:var(--grn);margin-bottom:12px;">🔒 محجوز في الضمان: 0.00 SDA</div>
         <div style="display:flex;gap:8px;">
-          <button class="btn-gold" style="flex:1;" onclick="openWalletAction('deposit')">+ إيداع SDA</button>
-          <button class="btn-outline" style="flex:1;" onclick="openWalletAction('withdraw')">↑ سحب SDA</button>
+          <button class="btn-gold" style="flex:1;" onclick="openWalletAction('deposit')" data-i18n="depBtn">+ إيداع SDA</button>
+          <button class="btn-outline" style="flex:1;" onclick="openWalletAction('withdraw')" data-i18n="witBtn">↑ سحب SDA</button>
         </div>
       </div>
       <div class="card">
-        <h3 style="color:var(--gold);font-size:.95rem;margin-bottom:10px;">🌐 عناوين محافظ الاستلام</h3>
-        <input id="wSidra" placeholder="عنوان Sidra Chain (0x...)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--card-border);background:var(--bg-dark);color:#fff;" />
-                <input id="wUsdt" placeholder="عنوان USDT (Binance / OKX)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--card-border);background:var(--bg-dark);color:#fff;" />
-        <button class="btn-gold" style="width:100%;" onclick="saveRealWallets()">💾 حفظ المحافظ</button>
+        <h3 style="color:var(--gold);font-size:.95rem;margin-bottom:10px;" data-i18n="recWallets">🌐 عناوين محافظ الاستلام</h3>
+        <input id="wSidra" placeholder="Sidra Chain (0x...)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--card-border);background:var(--bg-dark);color:#fff;" />
+        <input id="wUsdt" placeholder="USDT (Binance / OKX)" style="width:100%;padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid var(--card-border);background:var(--bg-dark);color:#fff;" />
+        <button class="btn-gold" style="width:100%;" onclick="saveRealWallets()" data-i18n="saveWBtn">💾 حفظ المحافظ</button>
       </div>
     </section>
 
     <section id="page-deals" class="page-section">
-      <div class="shdr"><h2>صفقاتي (رسوم 2%)</h2></div>
+      <div class="shdr"><h2 data-i18n="myDealsTitle">صفقاتي (رسوم 2%)</h2></div>
       <div id="dealsList"></div>
     </section>
 
     <section id="page-sec" class="page-section">
       <div class="card">
-        <div class="card-row"><span style="color:var(--text-muted);">الحساب:</span><strong id="profileUser">زائر</strong></div>
-        <div class="card-row"><span style="color:var(--text-muted);">الحالة:</span><strong id="accountStatusBadge" style="color:var(--grn);">KYC مُفعّل ✓</strong></div>
-        <div class="card-row" style="margin:0;"><span style="color:var(--text-muted);">أرباح رسوم المنصة (2%):</span><strong id="feesBox" style="color:var(--gold);">0.00 USDT</strong></div>
+        <div class="card-row"><span style="color:var(--text-muted);" data-i18n="accLbl">الحساب:</span><strong id="profileUser">زائر</strong></div>
+        <div class="card-row"><span style="color:var(--text-muted);" data-i18n="stLbl">الحالة:</span><strong id="accountStatusBadge" style="color:var(--grn);">KYC ✓</strong></div>
+        <div class="card-row" style="margin:0;"><span style="color:var(--text-muted);" data-i18n="feesLbl">أرباح رسوم المنصة (2%):</span><strong id="feesBox" style="color:var(--gold);">0.00 USDT</strong></div>
       </div>
-      <button class="btn-gold" style="width:100%;margin-bottom:8px;" onclick="openModal('authModal')">☁️ تسجيل الدخول / ربط السحابة</button>
-      <button class="btn-outline" onclick="setupPinModal()">🔐 إعداد رمز الحماية PIN</button>
+      <button class="btn-gold" style="width:100%;margin-bottom:8px;" onclick="openModal('authModal')" data-i18n="cloudBtn">☁️ تسجيل الدخول / ربط السحابة</button>
+      <button class="btn-outline" onclick="setupPinModal()" data-i18n="pinBtn">🔐 إعداد رمز الحماية PIN</button>
     </section>
   </div>
 
@@ -254,27 +254,39 @@
     let localOffers = JSON.parse(localStorage.getItem('sda_local_offers')) || fallbackOffers;
     let activeOffersList = [];
 
-        const translations = {
+            const translations = {
       ar: {
         dir:'rtl', code:'AR', buyBtn:'شراء SDA الآن', sellBtn:'بيع SDA الآن',
         statusDone:'✔ مكتملة', statusPending:'⏳ قيد الضمان', confirmReceive:'تحرير الضمان',
         banner:'تصفح العروض بحرية. جميع الصفقات محمية بنظام الضمان الذكي Escrow وقاعدة بيانات سحابية.',
         postAd:'+ نشر إعلان', marketTitle:'سوق التداول P2P المباشر', buyTab:'شراء SDA', sellTab:'بيع SDA',
-        navHome:'الرئيسية', navMarket:'السوق', navWallet:'المحفظة', navDeals:'الصفقات', navSec:'الأمان'
+        navHome:'الرئيسية', navMarket:'السوق', navWallet:'المحفظة', navDeals:'الصفقات', navSec:'الأمان',
+        availBal:'الرصيد المتاح', goMarket:'الانتقال إلى سوق P2P ⇄', walletBalTitle:'رصيد المحفظة',
+        depBtn:'+ إيداع SDA', witBtn:'↑ سحب SDA', recWallets:'🌐 عناوين محافظ الاستلام', saveWBtn:'💾 حفظ المحافظ',
+        myDealsTitle:'صفقاتي (رسوم 2%)', accLbl:'الحساب:', stLbl:'الحالة:', feesLbl:'أرباح رسوم المنصة (2%):',
+        cloudBtn:'☁️ تسجيل الدخول / ربط السحابة', pinBtn:'🔐 إعداد رمز الحماية PIN'
       },
       fr: {
         dir:'ltr', code:'FR', buyBtn:'Acheter SDA', sellBtn:'Vendre SDA',
         statusDone:'✔ Terminée', statusPending:'⏳ En Escrow', confirmReceive:'Libérer Escrow',
         banner:'Parcourez les offres librement. Toutes les transactions sont protégées par Escrow et base cloud.',
         postAd:'+ Publier', marketTitle:'Marché P2P en direct', buyTab:'Acheter SDA', sellTab:'Vendre SDA',
-        navHome:'Accueil', navMarket:'Marché', navWallet:'Portefeuille', navDeals:'Transactions', navSec:'Sécurité'
+        navHome:'Accueil', navMarket:'Marché', navWallet:'Portefeuille', navDeals:'Transactions', navSec:'Sécurité',
+        availBal:'Solde disponible', goMarket:'Aller au marché P2P ⇄', walletBalTitle:'Solde du portefeuille',
+        depBtn:'+ Dépôt SDA', witBtn:'↑ Retrait SDA', recWallets:'🌐 Adresses de réception', saveWBtn:'💾 Enregistrer',
+        myDealsTitle:'Mes transactions (Frais 2%)', accLbl:'Compte :', stLbl:'Statut :', feesLbl:'Revenus frais (2%) :',
+        cloudBtn:'☁️ Connexion / Cloud', pinBtn:'🔐 Configurer le code PIN'
       },
       en: {
         dir:'ltr', code:'EN', buyBtn:'Buy SDA Now', sellBtn:'Sell SDA Now',
         statusDone:'✔ Completed', statusPending:'⏳ In Escrow', confirmReceive:'Release Escrow',
         banner:'Browse offers freely. All trades are protected by smart Escrow and cloud database.',
         postAd:'+ Post Ad', marketTitle:'Live P2P Marketplace', buyTab:'Buy SDA', sellTab:'Sell SDA',
-        navHome:'Home', navMarket:'Market', navWallet:'Wallet', navDeals:'Deals', navSec:'Security'
+        navHome:'Home', navMarket:'Market', navWallet:'Wallet', navDeals:'Deals', navSec:'Security',
+        availBal:'Available Balance', goMarket:'Go to P2P Market ⇄', walletBalTitle:'Wallet Balance',
+        depBtn:'+ Deposit SDA', witBtn:'↑ Withdraw SDA', recWallets:'🌐 Receiving Wallets', saveWBtn:'💾 Save Wallets',
+        myDealsTitle:'My Deals (2% Fee)', accLbl:'Account:', stLbl:'Status:', feesLbl:'Platform Fees (2%):',
+        cloudBtn:'☁️ Login / Cloud Sync', pinBtn:'🔐 Setup Security PIN'
       }
     };
 
