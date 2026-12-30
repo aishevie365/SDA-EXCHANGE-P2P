@@ -254,7 +254,7 @@ const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
     let sbClient = null;
         let currentLang = 'ar', currentMode = 'buy', currentUser = null, selectedOffer = null, activeDealId = null, walletActionType = 'deposit';
     let userBalance = 0, escrowBalance = 0, platformFees = 0, deals = [], activeOffersList = [];
-    let localOffers = JSON.parse(localStorage.getItem('sda_local_offers')) || fallbackOffers;
+    let savedPinHash = localStorage.getItem('sda_pin_hash') || '', pendingCallback = null, isSettingPin = false, chatTimer = null;
 
                 const translations = {
       ar: {
