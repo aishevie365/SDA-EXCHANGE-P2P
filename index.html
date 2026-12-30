@@ -251,7 +251,12 @@
 <script>const SB_ID = 'qqtvsefucsvpzhxfurwj';
 const SB_URL = 'https://' + SB_ID + '.supabase.co';
 const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
-    let sbClient = null;
+    function getDb() {
+  if (!sbClient && window.supabase) {
+    sbClient = window.supabase.createClient(SB_URL, SB_KEY);
+  }
+  return sbClient;
+}
         let currentLang = 'ar', currentMode = 'buy', currentUser = null, selectedOffer = null, activeDealId = null, walletActionType = 'deposit';
     let userBalance = 0, escrowBalance = 0, platformFees = 0, deals = [], activeOffersList = [];
     let savedPinHash = localStorage.getItem('sda_pin_hash') || '', pendingCallback = null, isSettingPin = false, chatTimer = null;
@@ -557,6 +562,21 @@ const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
       currentMode = mode;
       document.getElementById('buyTab').classList.toggle('active', mode === 'buy');
       document.getElementById('sellTab').classList.toggle('active', mode === 'sell');
+      window.addEventListener('DOMContentLoaded', async () => {
+  setLanguage(currentLang);
+  const client = getDb();
+  if (client) {
+    const { data } = await client.auth.getUser();
+    if (data && data.user) {
+      currentUser = data.user;
+      document.getElementById('headerLoginBtn').innerText = currentUser.email.split('@')[0];
+      document.getElementById('profileUser').innerText = currentUser.email;
+      await syncCloudProfile();
+    }
+  }
+  renderOffers();
+  renderDeals();
+});
       renderOffers();
     }
     function openModal(id) { document.getElementById(id).classList.add('show'); }
