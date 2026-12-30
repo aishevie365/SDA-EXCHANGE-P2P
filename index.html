@@ -176,13 +176,13 @@
     <div id="nav-home" class="nav-item" onclick="switchPage('home')"><span>⌂</span><span data-i18n="navHome">الرئيسية</span></div>
   </nav>
 
-  <div id="authModal" class="modal"><div class="modal-box">
-    <h3>☁️ الحساب السحابي</h3>
-    <input type="email" id="authEmail" placeholder="البريد الإلكتروني" />
-    <input type="password" id="authPassword" placeholder="كلمة المرور (6 أحرف+)" />
+    <div id="authModal" class="modal"><div class="modal-box">
+    <h3 data-i18n="cloudTitle">☁️ الحساب السحابي</h3>
+    <input type="email" id="authEmail" data-i18n-ph="emailPh" placeholder="البريد الإلكتروني" />
+    <input type="password" id="authPassword" data-i18n-ph="passPh" placeholder="كلمة المرور (6 أحرف+)" />
     <div class="modal-actions">
-      <button class="btn-gold" style="flex:1;" onclick="submitAuth('login')">دخول</button>
-      <button class="btn-outline" style="flex:1;" onclick="submitAuth('signup')">تسجيل</button>
+      <button class="btn-gold" style="flex:1;" onclick="submitAuth('login')" data-i18n="loginBtn">دخول</button>
+      <button class="btn-outline" style="flex:1;" onclick="submitAuth('signup')" data-i18n="signupBtn">تسجيل</button>
       <button class="btn-cancel" onclick="closeModal('authModal')">✕</button>
     </div>
     <p id="authMsg" style="margin-top:10px;font-size:.82rem;color:var(--gold);"></p>
