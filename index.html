@@ -14,9 +14,13 @@
       currentUser = session.user;
       document.getElementById('headerLoginBtn').innerText = currentUser.email.split('@')[0];
       document.getElementById('profileUser').innerText = currentUser.email;
+      await syncCloudProfile();
     }
     renderOffers();
+    renderDeals();
   };
+  document.head.appendChild(s);
+</script>
   document.head.appendChild(s);
 </script>
   <style>
@@ -268,20 +272,9 @@ const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
     let sbClient = null;
     function getDb() { if (!sbClient && window.supabase) sbClient = window.supabase.createClient(SB_URL, SB_KEY); return sbClient; }
     let currentLang = 'ar', currentMode = 'buy', currentUser = null, selectedOffer = null, walletActionType = 'deposit';
-    let userBalance = parseFloat(localStorage.getItem('sda_bal')) || 1450;
-    let escrowBalance = parseFloat(localStorage.getItem('sda_escrow')) || 0;
-    let platformFees = parseFloat(localStorage.getItem('sda_fees')) || 0;
-    let deals = JSON.parse(localStorage.getItem('sda_deals')) || [];
-    let savedPinHash = localStorage.getItem('sda_pin_hash') || '';
-    let pendingCallback = null, isSettingPin = false;
-
-    const fallbackOffers = {
-      buy: [
-        { trader: 'Aishevie', price: 0.03, available: 100, bank: 'Binance Pay • OKX Pay • Bybit Pay • Bitget Pay' },
-        { trader: 'Aishevie', price: 0.03, available: 100, bank: 'Binance Pay (USDT)' }
-      ],
-      sell: [{ trader: 'Aishevie', price: 0.03, available: 500, bank: 'Binance Pay • Sidra Chain' }]
-    };
+    let currentLang = 'ar', currentMode = 'buy', currentUser = null, selectedOffer = null, activeDealId = null, walletActionType = 'deposit';
+    let userBalance = 0, escrowBalance = 0, platformFees = 0, deals = [], activeOffersList = [];
+    let savedPinHash = localStorage.getItem('sda_pin_hash') || '', pendingCallback = null, isSettingPin = false, chatTimer = null;
     let localOffers = JSON.parse(localStorage.getItem('sda_local_offers')) || fallbackOffers;
     let activeOffersList = [];
 
@@ -343,20 +336,144 @@ const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
       document.getElementById('feesBox').innerText = platformFees.toFixed(2) + ' USDT';
     }
 
-        async function renderOffers() {
-      const t = translations[currentLang], list = document.getElementById('offersList');
-      const btnText = currentMode === 'buy' ? t.buyBtn : t.sellBtn;
-      const draw = (items) => {
-        activeOffersList = items;
-        list.innerHTML = items.map((item, idx) => `<div class="card"><div class="card-row"><div class="kyc-badge">KYC | 🛡️ Escrow ✓</div><div class="trader-info"><span class="on-badge"><span class="dot"></span> En ligne</span><span>${item.trader}</span></div></div><div class="price">USDT ${Number(item.price).toFixed(2)}</div><div class="details-row"><span style="font-weight:600;color:#cbd5e1;max-width:60%;">${item.bank}</span><span style="text-align:end;">المتوفر: <strong style="color:#fff;">${item.available}</strong><br>SDA</span></div><button class="${idx % 2 === 0 ? 'btn-gold' : 'btn-outline'}" style="width:100%;" onclick="openOrder(${idx})">${btnText}</button></div>`).join('');
-      };
-      draw(localOffers[currentMode] || []);
+            async function syncCloudProfile() {
       const client = getDb();
-      if (client) {
-        const { data } = await client.from('offers').select('*').eq('type', currentMode);
-        if (data && data.length) draw(data.map(o => ({ trader: o.trader_name, price: o.price, available: o.available, bank: o.bank_name })));
+      if (!client || !currentUser) return;
+      const { data } = await client.from('profiles').select('*').eq('id', currentUser.id).single();
+      if (data) {
+        userBalance = Number(data.balance) || 0;
+        if (data.sidra_wallet) document.getElementById('wSidra').value = data.sidra_wallet;
+        if (data.usdt_wallet) document.getElementById('wUsdt').value = data.usdt_wallet;
       }
+      updateBalanceDisplay();
     }
+
+    function updateBalanceDisplay() {
+      const usdt = (userBalance * 0.03).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const sda = userBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
+      document.getElementById('homeBalanceSDA').innerText = sda + ' SDA';
+      document.getElementById('homeBalanceUSDT').innerText = '≈ ' + usdt + ' USDT';
+      document.getElementById('walletBalance').innerText = sda + ' SDA';
+      document.getElementById('walletUSDT').innerText = '≈ ' + usdt + ' USDT';
+      const escTxt = (translations[currentLang].escrowLbl || '🔒 محجوز في الضمان: ') + escrowBalance.toFixed(2) + ' SDA';
+      document.getElementById('homeEscrowLock').innerText = escTxt;
+      document.getElementById('walletEscrowLock').innerText = escTxt;
+      document.getElementById('feesBox').innerText = platformFees.toFixed(2) + ' USDT';
+    }
+
+    async function renderOffers() {
+      const t = translations[currentLang], list = document.getElementById('offersList'), btnText = currentMode === 'buy' ? t.buyBtn : t.sellBtn, client = getDb();
+      if (!client) return;
+      const { data } = await client.from('offers').select('*').eq('type', currentMode).gt('available', 0).order('id', { ascending: false });
+      activeOffersList = (data || []).map(o => ({ id: o.id, user_id: o.user_id, trader: o.trader_name, price: o.price, available: o.available, bank: o.bank_name }));
+      if (!activeOffersList.length) { list.innerHTML = '<div class="card" style="text-align:center;color:var(--text-muted);">لا توجد عروض نشطة حالياً، اضغط + نشر إعلان</div>'; return; }
+      list.innerHTML = activeOffersList.map((item, idx) => `
+        <div class="card">
+          <div class="card-row">
+            <div class="kyc-badge">KYC | 🛡️ Escrow ✓ ${currentUser && item.user_id === currentUser.id ? `<button onclick="deleteOffer(${item.id})" style="background:none;border:none;color:#ef4444;cursor:pointer;margin-inline-start:6px;font-weight:800;">🗑️ حذف</button>` : ''}</div>
+            <div class="trader-info"><span class="on-badge"><span class="dot"></span> En ligne</span><span>${item.trader}</span></div>
+          </div>
+          <div class="price">USDT ${Number(item.price).toFixed(2)}</div>
+          <div class="details-row"><span style="font-weight:600;color:#cbd5e1;max-width:60%;">${item.bank}</span><span style="text-align:end;">المتوفر: <strong style="color:#fff;">${item.available}</strong><br>SDA</span></div>
+          <button class="${idx % 2 === 0 ? 'btn-gold' : 'btn-outline'}" style="width:100%;" onclick="openOrder(${idx})">${btnText}</button>
+        </div>`).join('');
+    }
+
+    async function deleteOffer(id) {
+      const client = getDb();
+      if (client && confirm('هل تريد حذف هذا الإعلان نهائياً؟')) { await client.from('offers').delete().eq('id', id); renderOffers(); }
+    }
+
+    function openOrder(idx) {
+      if (!currentUser) { openModal('authModal'); return alert('⚠️ سجّل الدخول بحسابك السحابي لبدء صفقة حقيقية'); }
+      selectedOffer = activeOffersList[idx];
+      document.getElementById('modalTitle').innerText = selectedOffer.trader;
+      document.getElementById('modalTrader').innerText = 'USDT ' + Number(selectedOffer.price).toFixed(2);
+      document.getElementById('amountInput').value = '';
+      calcTotal(); openModal('orderModal');
+    }
+
+    function calcTotal() {
+      const amt = parseFloat(document.getElementById('amountInput').value) || 0;
+      const base = amt * (selectedOffer ? Number(selectedOffer.price) : 0), fee = base * 0.02;
+      document.getElementById('basePrice').innerText = 'USDT ' + base.toFixed(2);
+      document.getElementById('feePrice').innerText = 'USDT ' + fee.toFixed(2);
+      document.getElementById('totalPrice').innerText = 'USDT ' + (base + fee).toFixed(2);
+    }
+
+    async function confirmOrder() {
+      const amt = parseFloat(document.getElementById('amountInput').value), client = getDb();
+      if (!amt || amt <= 0 || amt > selectedOffer.available) return alert('⚠️ كمية غير صالحة');
+      if (currentMode === 'sell' && amt > userBalance) return alert('⚠️ رصيدك السحابي غير كافٍ');
+      const base = amt * Number(selectedOffer.price), fee = base * 0.02;
+      const { error } = await client.from('deals').insert([{ offer_id: String(selectedOffer.id), buyer_id: currentUser.id, seller_id: selectedOffer.user_id, trader_name: selectedOffer.trader, type: currentMode === 'buy' ? 'شراء SDA' : 'بيع SDA', amount: amt, total_usdt: base + fee, fee_usdt: fee }]);
+      if (error) return alert('❌ خطأ: ' + error.message);
+      await client.from('offers').update({ available: selectedOffer.available - amt }).eq('id', selectedOffer.id);
+      closeModal('orderModal'); switchPage('deals'); renderOffers();
+    }
+
+    async function renderDeals() {
+      const t = translations[currentLang], list = document.getElementById('dealsList'), client = getDb();
+      if (!client || !currentUser) { list.innerHTML = '<div class="card" style="text-align:center;color:var(--text-muted);">سجّل الدخول لعرض صفقاتك الحية</div>'; return; }
+      const { data } = await client.from('deals').select('*').order('created_at', { ascending: false });
+      deals = data || [];
+      escrowBalance = deals.filter(d => d.status === 'pending').reduce((s, d) => s + Number(d.amount), 0);
+      platformFees = deals.reduce((s, d) => s + Number(d.fee_usdt || 0), 0);
+      updateBalanceDisplay();
+      if (!deals.length) { list.innerHTML = '<div class="card" style="text-align:center;color:var(--text-muted);">لا توجد صفقات حالياً</div>'; return; }
+      list.innerHTML = deals.map((d) => `
+        <div class="card">
+          <div class="card-row"><strong>${d.type} (#${d.id.slice(0, 6)})</strong><span class="status-badge ${d.status === 'done' ? 'status-done' : 'status-pending'}">${d.status === 'done' ? t.statusDone : t.statusPending}</span></div>
+          <div class="details-row" style="margin-bottom:8px;"><span>${d.trader_name}</span><span>${d.amount} SDA</span></div>
+          <div class="card-row" style="margin-bottom:0;gap:6px;">
+            <span style="color:var(--gold);font-weight:700;">USDT ${Number(d.total_usdt).toFixed(2)}</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-cancel" style="padding:5px 10px;font-size:.78rem;" onclick="openChat('${d.id}', '${d.trader_name}')">💬 دردشة</button>
+              ${d.status === 'pending' ? `<button class="btn-gold" style="padding:5px 10px;font-size:.78rem;" onclick="requirePin(() => completeDeal('${d.id}'))">${t.confirmReceive}</button>` : ''}
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    async function openChat(dealId, trader) {
+      activeDealId = dealId;
+      document.getElementById('chatTitle').innerText = '💬 دردشة حية مع ' + trader;
+      openModal('chatModal'); loadChatMsgs();
+      if (chatTimer) clearInterval(chatTimer);
+      chatTimer = setInterval(() => { if (document.getElementById('chatModal').classList.contains('show')) loadChatMsgs(); else clearInterval(chatTimer); }, 2500);
+    }
+
+    async function loadChatMsgs() {
+      const client = getDb(), box = document.getElementById('chatMessages');
+      if (!client || !activeDealId) return;
+      const { data } = await client.from('messages').select('*').eq('deal_id', activeDealId).order('created_at', { ascending: true });
+      box.innerHTML = (data && data.length) ? data.map(m => `<div style="margin-bottom:8px;padding:7px 10px;border-radius:8px;background:${currentUser && m.sender_email === currentUser.email ? 'rgba(234,185,82,.15)' : '#1e293b'};"><div style="font-size:.7rem;color:var(--gold);">${m.sender_email.split('@')[0]}</div><div>${m.content}</div></div>`).join('') : '<div style="color:var(--text-muted);text-align:center;">أرسل إثبات الدفع أو رقم المحفظة هنا</div>';
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendChatMsg() {
+      const inp = document.getElementById('chatInput'), txt = inp.value.trim(), client = getDb();
+      if (!txt || !client || !activeDealId || !currentUser) return;
+      inp.value = '';
+      await client.from('messages').insert([{ deal_id: activeDealId, sender_email: currentUser.email, content: txt }]);
+      loadChatMsgs();
+    }
+
+    async function completeDeal(dealId) {
+      const client = getDb();
+      const { error } = await client.rpc('release_escrow_deal', { p_deal_id: dealId });
+      if (error) return alert('❌ ' + error.message);
+      await syncCloudProfile(); renderDeals(); alert('✅ تم تحرير الضمان ونقل SDA إلى المحفظة!');
+    }
+
+    async function addOffer() {
+      const trader = document.getElementById('newTrader').value.trim() || (currentUser ? currentUser.email.split('@')[0] : 'Trader');
+      const price = parseFloat(document.getElementById('newPrice').value), available = parseFloat(document.getElementById('newAvailable').value);
+      const selectedWallets = Array.from(document.querySelectorAll('#multiWalletGroup input:checked')).map(cb => cb.value);
+      if (!price || !available || !selectedWallets.length) return alert('⚠️ أكمل السعر والكمية والمحافظ');
+      const client = getDb();
+      if (!client || !currentUser) { closeModal('adModal'); openModal('authModal'); return alert('⚠️ سجّل الدخول أولاً'); }
+      const { error } = await client.from('offers').insert([{ user_id: currentUser.id, trader_name: trader, type: currentMode, price, available, bank_name: selectedWallets.join(' • ') }]);
 
 
     function openOrder(idx) {
