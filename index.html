@@ -60,6 +60,22 @@
     .status-done { background:rgba(16,185,129,.15); color:var(--grn); }
     .status-pending { background:rgba(251,191,36,.15); color:#fbbf24; }
   </style>
+  <script>
+  const s = document.createElement('script');
+  s.src = 'https://cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
+  s.onload = async () => {
+    const client = getDb();
+    if (!client) return;
+    const { data: { session } } = await client.auth.getSession();
+    if (session && session.user) {
+      currentUser = session.user;
+      document.getElementById('headerLoginBtn').innerText = currentUser.email.split('@')[0];
+      document.getElementById('profileUser').innerText = currentUser.email;
+    }
+    renderOffers();
+  };
+  document.head.appendChild(s);
+</script>
 </head>
 <body>
   <header class="header">
