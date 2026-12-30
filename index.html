@@ -231,6 +231,7 @@
       <button class="btn-cancel" onclick="closeModal('walletModal')">إلغاء</button>
     </div>
   </div></div>
+    <div id="pinModal" class="modal"><div class="modal-box"><h3>🔐 رمز الحماية PIN</h3>
     <p id="pinModalDesc" style="font-size:.85rem;color:var(--text-muted);margin-bottom:10px;">أدخل رمز الحماية المكون من 4 أرقام.</p>
     <input type="password" id="pinInput" maxlength="4" placeholder="****" />
     <div class="modal-actions">
@@ -251,10 +252,8 @@
 const SB_URL = 'https://' + SB_ID + '.supabase.co';
 const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
     let sbClient = null;
-    function getDb() { if (!sbClient && window.supabase) sbClient = window.supabase.createClient(SB_URL, SB_KEY); return sbClient; }
-    let currentLang = 'ar', currentMode = 'buy', currentUser = null, selectedOffer = null, activeDealId = null, walletActionType = 'deposit';
+        let currentLang = 'ar', currentMode = 'buy', currentUser = null, selectedOffer = null, activeDealId = null, walletActionType = 'deposit';
     let userBalance = 0, escrowBalance = 0, platformFees = 0, deals = [], activeOffersList = [];
-    let savedPinHash = localStorage.getItem('sda_pin_hash') || '', pendingCallback = null, isSettingPin = false, chatTimer = null;
     let localOffers = JSON.parse(localStorage.getItem('sda_local_offers')) || fallbackOffers;
 
                 const translations = {
