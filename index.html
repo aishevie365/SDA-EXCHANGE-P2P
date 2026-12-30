@@ -252,12 +252,10 @@ const SB_URL = 'https://' + SB_ID + '.supabase.co';
 const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
     let sbClient = null;
     function getDb() { if (!sbClient && window.supabase) sbClient = window.supabase.createClient(SB_URL, SB_KEY); return sbClient; }
-    let currentLang = 'ar', currentMode = 'buy', currentUser = null, selectedOffer = null, walletActionType = 'deposit';
     let currentLang = 'ar', currentMode = 'buy', currentUser = null, selectedOffer = null, activeDealId = null, walletActionType = 'deposit';
     let userBalance = 0, escrowBalance = 0, platformFees = 0, deals = [], activeOffersList = [];
     let savedPinHash = localStorage.getItem('sda_pin_hash') || '', pendingCallback = null, isSettingPin = false, chatTimer = null;
     let localOffers = JSON.parse(localStorage.getItem('sda_local_offers')) || fallbackOffers;
-    let activeOffersList = [];
 
                 const translations = {
       ar: {
