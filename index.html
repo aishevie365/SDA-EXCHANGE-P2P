@@ -122,6 +122,11 @@
         <input id="wUsdt" placeholder="USDT (Binance / OKX)" style="width:100%;padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid var(--card-border);background:var(--bg-dark);color:#fff;" />
         <button class="btn-gold" style="width:100%;" onclick="saveRealWallets()" data-i18n="saveWBtn">💾 حفظ المحافظ</button>
       </div>
+            <div class="card">
+    <h3 style="color:var(--gold);font-size:.95rem;margin-bottom:10px;">📋 سجل الإيداعات والسحوبات</h3>
+    <div id="txHistoryList" style="font-size:.82rem;color:var(--text-muted);">جارٍ التحميل...</div>
+  </div>
+
     </section>
 
     <section id="page-deals" class="page-section">
@@ -294,43 +299,54 @@ function getDb() {
       localStorage.setItem('sda_local_offers', JSON.stringify(localOffers));
     }
 
-    function updateBalanceDisplay() {
-      const usdt = (userBalance * 0.03).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const sda = userBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
-      document.getElementById('homeBalanceSDA').innerText = sda + ' SDA';
-      document.getElementById('homeBalanceUSDT').innerText = '≈ ' + usdt + ' USDT';
-      document.getElementById('walletBalance').innerText = sda + ' SDA';
-      document.getElementById('walletUSDT').innerText = '≈ ' + usdt + ' USDT';
-            const escTxt = (translations[currentLang].escrowLbl || '🔒 محجوز في الضمان: ') + escrowBalance.toFixed(2) + ' SDA';
-      document.getElementById('homeEscrowLock').innerText = escTxt;
-      document.getElementById('walletEscrowLock').innerText = escTxt;
-      document.getElementById('feesBox').innerText = platformFees.toFixed(2) + ' USDT';
-    }
+    let usdtBalance = 0;
 
-            async function syncCloudProfile() {
-      const client = getDb();
-      if (!client || !currentUser) return;
-      const { data } = await client.from('profiles').select('*').eq('id', currentUser.id).single();
-      if (data) {
-        userBalance = Number(data.balance) || 0;
-        if (data.sidra_wallet) document.getElementById('wSidra').value = data.sidra_wallet;
-        if (data.usdt_wallet) document.getElementById('wUsdt').value = data.usdt_wallet;
-      }
-      updateBalanceDisplay();
-    }
+function updateBalanceDisplay() {
+  const usdt = usdtBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const sda = userBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
+  document.getElementById('homeBalanceSDA').innerText = sda + ' SDA';
+  document.getElementById('homeBalanceUSDT').innerText = 'USDT ' + usdt + ' المتاح';
+  document.getElementById('walletBalance').innerText = sda + ' SDA';
+  document.getElementById('walletUSDT').innerText = 'USDT ' + usdt + ' الرصيد الفعلي';
+  const escTxt = (translations[currentLang].escrowLbl || 'محجوز في الضمان: ') + escrowBalance.toFixed(2) + ' SDA';
+  document.getElementById('homeEscrowLock').innerText = escTxt;
+  document.getElementById('walletEscrowLock').innerText = escTxt;
+  if (document.getElementById('feesSec')) document.getElementById('feesSec').innerText = platformFees.toFixed(2) + ' USDT';
+}
 
-    function updateBalanceDisplay() {
-      const usdt = (userBalance * 0.03).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const sda = userBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
-      document.getElementById('homeBalanceSDA').innerText = sda + ' SDA';
-      document.getElementById('homeBalanceUSDT').innerText = '≈ ' + usdt + ' USDT';
-      document.getElementById('walletBalance').innerText = sda + ' SDA';
-      document.getElementById('walletUSDT').innerText = '≈ ' + usdt + ' USDT';
-      const escTxt = (translations[currentLang].escrowLbl || '🔒 محجوز في الضمان: ') + escrowBalance.toFixed(2) + ' SDA';
-      document.getElementById('homeEscrowLock').innerText = escTxt;
-      document.getElementById('walletEscrowLock').innerText = escTxt;
-      document.getElementById('feesBox').innerText = platformFees.toFixed(2) + ' USDT';
-    }
+async function syncCloudProfile() {
+  const client = getDb();
+  if (!client || !currentUser) return;
+  const { data } = await client.from('profiles').select('*').eq('id', currentUser.id).single();
+  if (data) {
+    userBalance = Number(data.balance) || 0;
+    usdtBalance = Number(data.usdt_balance) || 0;
+    escrowBalance = Number(data.escrow_balance) || 0;
+    if (data.sidra_wallet) document.getElementById('wSidra').value = data.sidra_wallet;
+    if (data.usdt_wallet) document.getElementById('wUsdt').value = data.usdt_wallet;
+  }
+  updateBalanceDisplay();
+  renderTxHistory();
+}
+
+async function renderTxHistory() {
+  const client = getDb();
+  const box = document.getElementById('txHistoryList');
+  if (!client || !currentUser || !box) return;
+  const { data } = await client.from('transactions').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(10);
+  if (!data || !data.length) {
+    box.innerHTML = 'لا توجد معاملات إيداع أو سحب مسجلة بعد.';
+    return;
+  }
+  box.innerHTML = data.map(tx => {
+    const typeLbl = tx.type === 'deposit' ? '⬇️ إيداع' : '⬆️ سحب';
+    const statusLbl = tx.status === 'completed' ? '<span style="color:#10b981;">مكتمل ✅</span>' : '<span style="color:#f59e0b;">قيد المراجعة ⏳</span>';
+    return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);">
+      <span>${typeLbl} <b>${tx.amount} ${tx.currency || 'SDA'}</b></span>
+      <span>${statusLbl}</span>
+    </div>`;
+  }).join('');
+}
 
     async function renderOffers() {
       const t = translations[currentLang], list = document.getElementById('offersList'), btnText = currentMode === 'buy' ? t.buyBtn : t.sellBtn, client = getDb();
