@@ -351,28 +351,50 @@ async function renderTxHistory() {
   }).join('');
 }
 
-    async function renderOffers() {
-      const t = translations[currentLang], list = document.getElementById('offersList'), btnText = currentMode === 'buy' ? t.buyBtn : t.sellBtn, client = getDb();
-      if (!client) return;
-      const { data } = await client.from('offers').select('*').eq('type', currentMode).gt('available', 0).order('id', { ascending: false });
-      activeOffersList = (data || []).map(o => ({ id: o.id, user_id: o.user_id, trader: o.trader_name, price: o.price, available: o.available, bank: o.bank_name }));
-      if (!activeOffersList.length) { list.innerHTML = '<div class="card" style="text-align:center;color:var(--text-muted);">لا توجد عروض نشطة حالياً، اضغط + نشر إعلان</div>'; return; }
-      list.innerHTML = activeOffersList.map((item, idx) => `
-        <div class="card">
-          <div class="card-row">
-            <div class="kyc-badge">KYC | 🛡️ Escrow ✓ ${currentUser && item.user_id === currentUser.id ? `<button onclick="deleteOffer(${item.id})" style="background:none;border:none;color:#ef4444;cursor:pointer;margin-inline-start:6px;font-weight:800;">🗑️ حذف</button>` : ''}</div>
-            <div class="trader-info"><span class="on-badge"><span class="dot"></span> En ligne</span><span>${item.trader}</span></div>
-          </div>
-          <div class="price">USDT ${Number(item.price).toFixed(2)}</div>
-          <div class="details-row"><span style="font-weight:600;color:#cbd5e1;max-width:60%;">${item.bank}</span><span style="text-align:end;">المتوفر: <strong style="color:#fff;">${item.available}</strong><br>SDA</span></div>
-          <button class="${idx % 2 === 0 ? 'btn-gold' : 'btn-outline'}" style="width:100%;" onclick="openOrder(${idx})">${btnText}</button>
-        </div>`).join('');
-    }
+      async function renderOffers() {
+  const t = translations[currentLang], list = document.getElementById('offersList'), btnText = currentMode === 'buy' ? t.buyBtn : t.sellBtn;
+  const client = getDb();
+  if (!client) return;
+  const { data } = await client.from('offers').select('*').eq('type', currentMode).order('id', { ascending: false });
+  activeOffersList = (data || []).map(o => ({ id: o.id, user_id: o.user_id, trader: o.trader_name, price: o.price, available: o.available, bank: o.payment_method }));
+  if (!activeOffersList.length) { list.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);">لا توجد عروض حالياً</div>`; return; }
+  list.innerHTML = activeOffersList.map((item, idx) => `
+    <div class="card">
+      <div class="card-row">
+        <div class="kyc-badge">✓ KYC | 🛡️ Escrow ${currentUser && item.user_id === currentUser.id ? `
+          <button onclick="editOffer(${idx})" style="background:none;border:none;color:var(--gold);cursor:pointer;font-weight:bold;margin-right:8px;">✏️ تعديل</button>
+          <button onclick="deleteOffer('${item.id}')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-weight:bold;margin-right:6px;">🗑️ حذف</button>` : ''}</div>
+        <div class="trader-info"><span class="on-badge"><span class="dot"></span>En ligne</span><span>${item.trader}</span></div>
+      </div>
+      <div class="price">USDT ${Number(item.price).toFixed(2)}</div>
+      <div class="details-row"><span style="font-weight:600;color:#cbd5e1;max-width:50%;">${item.bank}</span><span>${t.avail} ${item.available} SDA</span></div>
+      <button class="${idx % 2 === 0 ? 'btn-gold' : 'btn-outline'}" style="width:100%;" onclick="openOrder(${idx})">${btnText}</button>
+    </div>`).join('');
+}
 
-    async function deleteOffer(id) {
-      const client = getDb();
-      if (client && confirm('هل تريد حذف هذا الإعلان نهائياً؟')) { await client.from('offers').delete().eq('id', id); renderOffers(); }
-    }
+async function editOffer(idx) {
+  const item = activeOffersList[idx];
+  if (!item) return;
+  const newPrice = prompt('أدخل السعر الجديد بالدولار (USDT):', item.price);
+  if (newPrice === null) return;
+  const newAvail = prompt('أدخل الكمية المتوفرة الجديدة (SDA):', item.available);
+  if (newAvail === null) return;
+  const p = parseFloat(newPrice), a = parseFloat(newAvail);
+  if (!p || p <= 0 || !a || a <= 0) return alert('⚠️ أدخل قيماً صحيحة أكبر من الصفر');
+  const client = getDb();
+  const { error } = await client.from('offers').update({ price: p, available: a }).eq('id', item.id);
+  if (error) return alert('❌ ' + error.message);
+  alert('✅ تم تحديث الإعلان بنجاح');
+  renderOffers();
+}
+
+async function deleteOffer(id) {
+  const client = getDb();
+  if (client && confirm('هل تريد حذف هذا الإعلان نهائياً؟')) {
+    const { error } = await client.from('offers').delete().eq('id', id);
+    if (error) return alert('❌ ' + error.message);
+    renderOffers();
+  }
 
     function openOrder(idx) {
       if (!currentUser) { openModal('authModal'); return alert('⚠️ سجّل الدخول بحسابك السحابي لبدء صفقة حقيقية'); }
