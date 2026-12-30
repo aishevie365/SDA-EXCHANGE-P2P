@@ -421,6 +421,8 @@
     function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 
     renderOffers(); updateBalanceDisplay(); loadRealWallets();
+  setInterval(() => { const l = document.documentElement.lang; const p = l === 'en' ? '🔒 Locked in Escrow: ' : (l === 'fr' ? '🔒 Bloqué en Escrow : ' : '🔒 محجوز في الضمان: '); document.getElementById('homeEscrowLock').innerText = p + escrowBalance.toFixed(2) + ' SDA'; document.getElementById('walletEscrowLock').innerText = p + escrowBalance.toFixed(2) + ' SDA'; }, 500);
+
   </script>
 </body>
 </html>
