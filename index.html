@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SDA EXCHANGE | P2P DIGITAL MARKETPLACE</title>
+  <script src="https://jsdelivr.net"></script>
   <script src="https://jsdelivr.net" defer></script>
   <style>
     :root { --bg:#070b14; --bg-dark:#0a0f1c; --hdr:#0b111e; --card:#101827; --card-border:#1e293b; --gold:#eab952; --txt:#f3f4f6; --text-muted:#94a3b8; --grn:#10b981; }
@@ -230,12 +230,10 @@
       <button class="btn-gold" onclick="sendChatMsg()">إرسال</button>
     </div>
   </div></div>
-<script>
-        const SB_ID = 'qqtvsefucsvpzhxfurwj';
-    const SB_URL = 'https://' + SB_ID + '.supabase.co';
-    const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
-    function getDb() { return (window.supabase && !SB_URL.includes('VOTRE_ID_PROJET')) ? window.supabase.createClient(SB_URL, SB_KEY) : null; }
-
+<script>const SB_ID = 'qqtvsefucsvpzhxfurwj';
+const SB_URL = 'https://' + SB_ID + '.supabase.co';
+const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
+function getDb() { return window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null; }
     let currentLang = 'ar', currentMode = 'buy', currentUser = null, selectedOffer = null, walletActionType = 'deposit';
     let userBalance = parseFloat(localStorage.getItem('sda_bal')) || 1450;
     let escrowBalance = parseFloat(localStorage.getItem('sda_escrow')) || 0;
