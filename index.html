@@ -233,17 +233,19 @@
     </div>
   </div></div>
 
-  <div id="walletModal" class="modal"><div class="modal-box">
-    <h3 id="walletModalTitle">SDA</h3>
+    <div id="walletModal" class="modal"><div class="modal-box">
+    <h3 id="walletModalTitle" style="color:var(--gold);">+ إيداع SDA</h3>
+    <div id="vaultBox" class="anti-scam-box" style="background:rgba(234,185,82,.1);border-color:rgba(234,185,82,.4);color:#cbd5e1;font-size:.78rem;">
+      أرسل SDA على شبكة Sidra Chain إلى خزينة المنصة:<br>
+      <strong style="color:var(--gold);word-break:break-all;">0x71C7656EC7ab88b098defB751B7401B5f6d8976F</strong>
+    </div>
     <input type="number" id="walletAmountInput" placeholder="الكمية (SDA)" />
+    <input type="text" id="walletTxInput" placeholder="رقم المعاملة TxHash أو عنوان Sidra (0x...)" />
     <div class="modal-actions">
-      <button class="btn-gold" style="flex:1;" onclick="processWalletAction()">تأكيد</button>
+      <button class="btn-gold" style="flex:1;" onclick="processWalletAction()">تأكيد العملية</button>
       <button class="btn-cancel" onclick="closeModal('walletModal')">إلغاء</button>
     </div>
   </div></div>
-
-  <div id="pinModal" class="modal"><div class="modal-box">
-    <h3 id="pinModalTitle">🔐 رمز الحماية PIN</h3>
     <p id="pinModalDesc" style="font-size:.85rem;color:var(--text-muted);margin-bottom:10px;">أدخل رمز الحماية المكون من 4 أرقام.</p>
     <input type="password" id="pinInput" maxlength="4" placeholder="****" />
     <div class="modal-actions">
