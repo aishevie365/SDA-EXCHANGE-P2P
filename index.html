@@ -208,21 +208,24 @@
       <button class="btn-gold" style="flex:1;" onclick="addOffer()">نشر الإعلان</button>
       <button class="btn-cancel" onclick="closeModal('adModal')">إلغاء</button>
     </div>
-  </div></div>
-
     <div id="walletModal" class="modal"><div class="modal-box">
-    <h3 id="walletModalTitle" style="color:var(--gold);">+ إيداع SDA</h3>
-    <div id="vaultBox" class="anti-scam-box" style="background:rgba(234,185,82,.1);border-color:rgba(234,185,82,.4);color:#cbd5e1;font-size:.78rem;">
-      أرسل SDA على شبكة Sidra Chain إلى خزينة المنصة:<br>
-      <strong style="color:var(--gold);word-break:break-all;">0x71C7656EC7ab88b098defB751B7401B5f6d8976F</strong>
+    <h3 id="walletModalTitle" style="color:var(--gold);">إيداع / سحب</h3>
+    <select id="walletCurrency" onchange="updateVaultDisplay()" style="width:100%;padding:10px;margin-bottom:10px;border-radius:10px;background:var(--bg-dark);color:#fff;border:1px solid var(--border);">
+      <option value="SDA">SDA (Sidra Chain)</option>
+      <option value="USDT">USDT (TRC20)</option>
+    </select>
+    <div id="vaultBox" class="anti-scam-box" style="background:rgba(234,185,82,.1);border-color:rgba(234,185,82,.4);">
+      <small id="vaultLabel">أرسل SDA على شبكة Sidra Chain إلى خزينة المنصة:</small><br>
+      <strong id="vaultAddress" 0x7408c2BBfABE58b8E35ab778B9645E3Ca076f4aB
     </div>
-    <input type="number" id="walletAmountInput" placeholder="الكمية (SDA)" />
-    <input type="text" id="walletTxInput" placeholder="رقم المعاملة TxHash أو عنوان Sidra (0x...)" />
+    <input type="number" id="walletAmountInput" placeholder="الكمية" />
+    <input type="text" id="walletTxInput" placeholder="رقم المعاملة TxHash أو عنوان محفظتك" />
     <div class="modal-actions">
       <button class="btn-gold" style="flex:1;" onclick="processWalletAction()">تأكيد العملية</button>
       <button class="btn-cancel" onclick="closeModal('walletModal')">إلغاء</button>
     </div>
   </div></div>
+    
     <div id="pinModal" class="modal"><div class="modal-box"><h3>🔐 رمز الحماية PIN</h3>
     <p id="pinModalDesc" style="font-size:.85rem;color:var(--text-muted);margin-bottom:10px;">أدخل رمز الحماية المكون من 4 أرقام.</p>
     <input type="password" id="pinInput" maxlength="4" placeholder="****" />
@@ -465,56 +468,79 @@ async function renderTxHistory() {
     }
 
         async function submitAuth(authMode) {
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      const msg = document.getElementById('authMsg');
-      const client = getDb();
-      if (!client) { msg.innerText = '⚠️ جارٍ تحميل السحابة، أعد المحاولة بعد ثانية'; return; }
-      if (!email || password.length < 6) { msg.innerText = '⚠️ أدخل بريداً صحيحاً وكلمة مرور 6 أحرف+'; return; }
-      msg.innerText = '⏳ جارٍ الاتصال...';
-      const { data, error } = authMode === 'signup'
-        ? await client.auth.signUp({ email, password })
-        : await client.auth.signInWithPassword({ email, password });
-      if (error) { msg.innerText = '❌ ' + error.message; return; }
-      if (data && data.user) {
-        currentUser = data.user;
-        document.getElementById('headerLoginBtn').innerText = currentUser.email.split('@')[0];
-        document.getElementById('profileUser').innerText = currentUser.email;
-        msg.innerText = '';
-        closeModal('authModal');
-        await syncCloudProfile();
-        renderOffers();
-        renderDeals();
-      }
-    }
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const msg = document.getElementById('authMsg');
+  const client = getDb();
+  if (!client) { msg.innerText = '⚠️ جارٍ تحميل السحابة أعد المحاولة بعد ثانية'; return; }
+  if (!email || password.length < 6) { msg.innerText = '⚠️ أدخل بريداً صحيحاً وكلمة مرور 6 أحرف+'; return; }
+  msg.innerText = '⏳ جارٍ الاتصال...';
+  const { data, error } = authMode === 'signup'
+    ? await client.auth.signUp({ email, password })
+    : await client.auth.signInWithPassword({ email, password });
+  if (error) { msg.innerText = '❌ ' + error.message; return; }
+  if (authMode === 'signup' && data?.user && !data?.session) {
+    msg.innerText = '📩 تم إرسال رابط التفعيل إلى بريدك الإلكتروني! يرجى تأكيده ثم تسجيل الدخول.';
+    return;
+  }
+  if (data && data.user) {
+    currentUser = data.user;
+    document.getElementById('headerLoginBtn').innerText = currentUser.email.split('@')[0];
+    document.getElementById('profileUser').innerText = currentUser.email;
+    msg.innerText = '';
+    closeModal('authModal');
+    await syncCloudProfile();
+    renderOffers();
+    renderDeals();
+  }
+}
 
-    function openWalletAction(type) {
-      if (!currentUser) { openModal('authModal'); return alert('⚠️ سجّل الدخول أولاً'); }
-      walletActionType = type;
-      document.getElementById('walletModalTitle').innerText = type === 'deposit' ? '+ إيداع SDA حقيقي' : '↑ سحب SDA إلى محفظتك';
-      document.getElementById('vaultBox').style.display = type === 'deposit' ? 'block' : 'none';
-      document.getElementById('walletAmountInput').value = '';
-      document.getElementById('walletTxInput').value = '';
-      openModal('walletModal');
-    }
+function updateVaultDisplay() {
+  const curr = document.getElementById('walletCurrency').value;
+  const lbl = document.getElementById('vaultLabel');
+  const addr = document.getElementById('vaultAddress');
+  if (curr === 'USDT') {
+    lbl.innerText = 'أرسل USDT على شبكة TRON (TRC20) إلى خزينة المنصة:';
+    addr.innerText = 'TLYjt1mhXgXMKvU3JCeYxSjYV6kHqLroiS';
+  } else {
+    lbl.innerText = 'أرسل SDA على شبكة Sidra Chain إلى خزينة المنصة:';
+    addr.innerText = '0x7408c2BBfABE58b8E35ab778B9645E3Ca076f4aB';
+  }
+}
 
-    async function processWalletAction() {
-      const amt = parseFloat(document.getElementById('walletAmountInput').value);
-      const txOrWallet = document.getElementById('walletTxInput').value.trim();
-      const client = getDb();
-      if (!amt || amt <= 0 || !txOrWallet) return alert('⚠️ أدخل الكمية ورقم المعاملة / عنوان المحفظة');
-      if (walletActionType === 'deposit') {
-        const { error } = await client.from('transactions').insert([{ user_id: currentUser.id, user_email: currentUser.email, type: 'deposit', amount: amt, wallet_or_tx: txOrWallet }]);
-        if (error) return alert('❌ ' + error.message);
-        alert('✅ تم إرسال طلب الإيداع! سيُضاف الرصيد فور تأكيد المعاملة على شبكة Sidra Chain.');
-      } else {
-        const { error } = await client.rpc('request_withdrawal', { p_currency: 'SDA', p_amount: amt, p_wallet_address: txOrW });
-        if (error) return alert('❌ ' + error.message);
-        await syncCloudProfile();
-        alert('✅ تم خصم المبلغ وإرسال طلب السحب إلى عنوانك على Sidra Chain!');
-      }
-      closeModal('walletModal');
-    }
+function openWalletAction(type) {
+  if (!currentUser) { openModal('authModal'); return alert('⚠️ سجل الدخول أولاً'); }
+  walletActionType = type;
+  document.getElementById('walletModalTitle').innerText = type === 'deposit' ? '➕ إيداع رصيد حقيقي' : '⬆️ سحب رصيد حقيقي';
+  document.getElementById('vaultBox').style.display = type === 'deposit' ? 'block' : 'none';
+  document.getElementById('walletAmountInput').value = '';
+  document.getElementById('walletTxInput').value = '';
+  updateVaultDisplay();
+  openModal('walletModal');
+}
+
+async function processWalletAction() {
+  const amt = parseFloat(document.getElementById('walletAmountInput').value);
+  const txOrWallet = document.getElementById('walletTxInput').value.trim();
+  const currency = document.getElementById('walletCurrency').value;
+  const client = getDb();
+  if (!amt || amt <= 0 || !txOrWallet) return alert('⚠️ أدخل الكمية ورقم المعاملة / عنوان المحفظة');
+  if (walletActionType === 'deposit') {
+    const { error } = await client.from('transactions').insert([{
+      user_id: currentUser.id, type: 'deposit', currency, amount: amt, address: txOrWallet, status: 'pending'
+    }]);
+    if (error) return alert('❌ ' + error.message);
+    alert(`✅ تم إرسال طلب إيداع ${amt} ${currency}! سيُضاف الرصيد فور تأكيد المعاملة على الشبكة.`);
+  } else {
+    const { error } = await client.rpc('request_withdrawal', {
+      p_currency: currency, p_amount: amt, p_wallet_address: txOrWallet
+    });
+    if (error) return alert('❌ ' + error.message);
+    alert(`✅ تم خصم ${amt} ${currency} وإرسال طلب السحب للمعالجة الفورية.`);
+  }
+  closeModal('walletModal');
+  await syncCloudProfile();
+}
 
     async function saveRealWallets() {
       const s = document.getElementById('wSidra').value;
