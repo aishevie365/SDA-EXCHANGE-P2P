@@ -252,7 +252,8 @@
 <script>const SB_ID = 'qqtvsefucsvpzhxfurwj';
 const SB_URL = 'https://' + SB_ID + '.supabase.co';
 const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
-function getDb() { return window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null; }
+    let sbClient = null;
+    function getDb() { if (!sbClient && window.supabase) sbClient = window.supabase.createClient(SB_URL, SB_KEY); return sbClient; }
     let currentLang = 'ar', currentMode = 'buy', currentUser = null, selectedOffer = null, walletActionType = 'deposit';
     let userBalance = parseFloat(localStorage.getItem('sda_bal')) || 1450;
     let escrowBalance = parseFloat(localStorage.getItem('sda_escrow')) || 0;
