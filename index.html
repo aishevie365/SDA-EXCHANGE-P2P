@@ -402,26 +402,89 @@ async function syncCloudProfile() {
 
 function updateBalanceDisplay() {
   const usdt = realUsdtBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+async function fetchRealSidraBalance(addr) {
+  if (!addr || !addr.trim().startsWith('0x')) return 0;
+  try {
+    const res = await fetch('https://sidrachain.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        method: 'eth_getBalance',
+        params: [addr.trim(), 'latest'],
+        id: 1
+      })
+    });
+    const json = await res.json();
+    if (json && json.result) {
+      const val = parseInt(json.result, 16) / 1e18;
+      return isNaN(val) ? 0 : val;
+    }
+  } catch (e) {}
+  return 0;
+}
+
+async function fetchRealUsdtBalance(addr) {
+  if (!addr) return 0;
+  const cleanAddr = addr.trim();
+  if (cleanAddr.startsWith('T')) {
+    try {
+      const res = await fetch('https://trongrid.io' + cleanAddr);
+      const json = await res.json();
+      const tokens = (json.data && json.data[0] && json.data[0].trc20) ? json.data[0].trc20 : [];
+      const usdt = tokens.find(function(t) { return t['TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t']; });
+      return usdt ? parseInt(usdt['TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t']) / 1e6 : 0;
+    } catch (e) { return 0; }
+  }
+  if (cleanAddr.startsWith('0x')) {
+    try {
+      const dataHex = '0x70a08231' + cleanAddr.slice(2).padStart(64, '0');
+      const res = await fetch('https://binance.org', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          method: 'eth_call',
+          params: [{ to: '0x55d398326f99059fF775485246999027B3197955', data: dataHex }, 'latest'],
+          id: 1
+        })
+      });
+      const json = await res.json();
+      const val = parseInt(json.result, 16) / 1e18;
+      return isNaN(val) ? 0 : val;
+    } catch (e) { return 0; }
+  }
+  return 0;
+}
+
+let realUsdtBalance = 0;
+
+async function syncCloudProfile() {
+  const client = getDb();
+  if (!client || !currentUser) return;
+  const { data } = await client.from('profiles').select('*').eq('id', currentUser.id).single();
+  if (data) {
+    if (data.sidra_wallet) document.getElementById('wSidra').value = data.sidra_wallet;
+    if (data.usdt_wallet) document.getElementById('wUsdt').value = data.usdt_wallet;
+    const sdaOnChain = await fetchRealSidraBalance(data.sidra_wallet);
+    const usdtOnChain = await fetchRealUsdtBalance(data.usdt_wallet);
+    userBalance = data.sidra_wallet ? sdaOnChain : (Number(data.balance) || 0);
+    realUsdtBalance = usdtOnChain;
+  }
+  updateBalanceDisplay();
+}
+
+function updateBalanceDisplay() {
+  const usdt = realUsdtBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const sda = userBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  
   document.getElementById('homeBalanceSDA').innerText = sda + ' SDA';
   document.getElementById('homeBalanceUSDT').innerText = '≈ ' + usdt + ' USDT';
   document.getElementById('walletBalance').innerText = sda + ' SDA';
   document.getElementById('walletUSDT').innerText = 'الرصيد الفعلي ' + usdt + ' USDT';
-  
   const escTxt = (translations[currentLang].escrowLbl || 'محجوز في الضمان: ') + escrowBalance.toFixed(2) + ' SDA';
   document.getElementById('homeEscrowLock').innerText = escTxt;
   document.getElementById('walletEscrowLock').innerText = escTxt;
   document.getElementById('feesBox').innerText = platformFees.toFixed(2) + ' USDT';
-}
-    
-    const sdaOnChain = await fetchRealSidraBalance(data.sidra_wallet);
-    const usdtOnChain = await fetchRealUsdtBalance(data.usdt_wallet);
-    
-    userBalance = sdaOnChain > 0 ? sdaOnChain : (Number(data.balance) || 0);
-    realUsdtBalance = usdtOnChain;
-  }
-  updateBalanceDisplay();
 }
 
 function updateBalanceDisplay() {
