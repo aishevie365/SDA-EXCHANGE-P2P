@@ -61,24 +61,28 @@
   </style>
 </head>
 <body>
-  <header class="header">
-    <div class="ctrls">
-      <div class="lang-wrap">
-        <button class="btn-lang" id="currentLangBtn" onclick="toggleLangMenu()">▾ AR</button>
-        <div class="lang-menu" id="langMenu">
-          <div onclick="setLanguage('ar')">العربية (AR)</div>
-          <div onclick="setLanguage('fr')">Français (FR)</div>
-          <div onclick="setLanguage('en')">English (EN)</div>
-        </div>
-      </div>
-      <div class="pill-on" onclick="openModal('authModal')"><span id="headerLoginBtn">En ligne</span> <span class="dot"></span></div>
-      <span class="tag-esc">ESCROW 🛡️</span>
+  <header class="header" style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 10px;background:var(--hdr);border-bottom:1px solid var(--card-border);direction:rtl;gap:4px;">
+  <!-- أقصى اليمين: الدخول/الحساب صغير + اللغة (AR/FR/EN) -->
+  <div style="display:flex;align-items:center;justify-content:flex-start;gap:4px;">
+    <div class="pill-sm" onclick="openModal('authModal')" style="padding:3px 7px;font-size:.65rem;border-radius:6px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+      <span id="headerLoginBtn">En ligne</span><span class="dot" style="width:6px;height:6px;margin-inline-start:3px;"></span>
     </div>
-    <div class="brand">
-      <div class="brand-t">◆ SDA EXCHANGE</div>
-      <div class="brand-s">P2P DIGITAL MARKETPLACE</div>
-    </div>
-  </header>
+    <select onchange="setLanguage(this.value)" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:3px 4px;font-size:.62rem;font-weight:800;cursor:pointer;outline:none;">
+      <option value="ar">AR</option>
+      <option value="fr">FR</option>
+      <option value="en">EN</option>
+    </select>
+  </div>
+
+  <!-- الوسط: العنوان العريض والمثير -->
+  <div style="text-align:center;line-height:1.1;">
+    <div style="font-weight:900;font-size:1.05rem;letter-spacing:.8px;background:linear-gradient(135deg,#fde047 0%,#eab308 50%,#f59e0b 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 2px 10px rgba(234,179,8,0.25);">SDA EXCHANGE</div>
+    <div style="font-size:.6rem;color:#eab308;font-weight:900;letter-spacing:2.5px;margin-top:1px;">P2P</div>
+  </div>
+
+  <!-- أقصى اليسار: زر الخروج الصغير -->
+  <div id="leftWrap" style="display:flex;align-items:center;justify-content:flex-end;"></div>
+</header>
 
   <div class="wrap">
         <section id="page-home" class="page-section">
