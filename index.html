@@ -243,9 +243,7 @@
       <button class="btn-gold" onclick="sendChatMsg()">إرسال</button>
     </div>
   </div></div>
-      <script>
-window.onerror = function(msg, url, line) { alert('خطأ في السطر ' + line + ': ' + msg); };
-const SB_ID = 'qqtvsefucsvpsbxfureq';
+<script>const SB_ID = 'qqtvsefucsvpzhxfurwj';
 const SB_URL = 'https://' + SB_ID + '.supabase.co';
 const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
     let sbClient = null;
@@ -354,39 +352,24 @@ async function renderTxHistory() {
 }
 
       async function renderOffers() {
-  const t = translations[currentLang];
-  const list = document.getElementById('offersList');
-  const btnText = currentMode === 'buy' ? t.buyBtn : t.sellBtn;
+  const t = translations[currentLang], list = document.getElementById('offersList'), btnText = currentMode === 'buy' ? t.buyBtn : t.sellBtn;
   const client = getDb();
   if (!client) return;
   const { data } = await client.from('offers').select('*').eq('type', currentMode).order('id', { ascending: false });
-  activeOffersList = (data ? data : []).map(o => ({
-    id: o.id, user_id: o.user_id, trader: o.trader_name, price: o.price, available: o.available, bank: o.payment_method
-  }));
-  if (!activeOffersList.length) {
-    list.innerHTML = '<div class="card" style="text-align:center;color:var(--text-muted);">لا توجد عروض حالياً</div>';
-    return;
-  }
-  let html = '';
-  for (let idx = 0; idx < activeOffersList.length; idx++) {
-    const item = activeOffersList[idx];
-    const isOwner = currentUser && item.user_id === currentUser.id;
-    const ownerBtns = isOwner
-      ? '<button onclick="editOffer(' + idx + ')" style="background:none;border:none;color:var(--gold);cursor:pointer;font-weight:bold;margin-right:8px;">✏️ تعديل</button>' +
-             '<button onclick="deleteOffer(\'' + item.id + '\')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-weight:bold;margin-right:6px;">🗑️ حذف</button>'
-      : '';
-    const btnClass = idx % 2 === 0 ? 'btn-gold' : 'btn-outline';
-    html += '<div class="card">' +
-      '<div class="card-row">' +
-        '<div class="kyc-badge">✓ KYC | 🛡️ Escrow ' + ownerBtns + '</div>' +
-        '<div class="trader-info"><span class="on-badge"><span class="dot"></span>En ligne</span><span>' + item.trader + '</span></div>' +
-      '</div>' +
-      '<div class="price">USDT ' + Number(item.price).toFixed(2) + '</div>' +
-      '<div class="details-row"><span style="font-weight:600;color:#cbd5e1;max-width:50%;">' + item.bank + '</span><span>' + t.avail + ' ' + item.available + ' SDA</span></div>' +
-      '<button class="' + btnClass + '" style="width:100%;" onclick="openOrder(' + idx + ')">' + btnText + '</button>' +
-    '</div>';
-  }
-  list.innerHTML = html;
+  activeOffersList = (data || []).map(o => ({ id: o.id, user_id: o.user_id, trader: o.trader_name, price: o.price, available: o.available, bank: o.payment_method }));
+  if (!activeOffersList.length) { list.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);">لا توجد عروض حالياً</div>`; return; }
+  list.innerHTML = activeOffersList.map((item, idx) => `
+    <div class="card">
+      <div class="card-row">
+        <div class="kyc-badge">✓ KYC | 🛡️ Escrow ${currentUser && item.user_id === currentUser.id ? `
+          <button onclick="editOffer(${idx})" style="background:none;border:none;color:var(--gold);cursor:pointer;font-weight:bold;margin-right:8px;">✏️ تعديل</button>
+          <button onclick="deleteOffer('${item.id}')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-weight:bold;margin-right:6px;">🗑️ حذف</button>` : ''}</div>
+        <div class="trader-info"><span class="on-badge"><span class="dot"></span>En ligne</span><span>${item.trader}</span></div>
+      </div>
+      <div class="price">USDT ${Number(item.price).toFixed(2)}</div>
+      <div class="details-row"><span style="font-weight:600;color:#cbd5e1;max-width:50%;">${item.bank}</span><span>${t.avail} ${item.available} SDA</span></div>
+      <button class="${idx % 2 === 0 ? 'btn-gold' : 'btn-outline'}" style="width:100%;" onclick="openOrder(${idx})">${btnText}</button>
+    </div>`).join('');
 }
 
 async function editOffer(idx) {
@@ -657,4 +640,3 @@ window.addEventListener('DOMContentLoaded', async () => {
 </script>
 </body>
 </html>
-
