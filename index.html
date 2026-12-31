@@ -358,7 +358,7 @@ async function renderTxHistory() {
   const client = getDb();
   if (!client) return;
   const { data } = await client.from('offers').select('*').eq('type', currentMode).order('id', { ascending: false });
-  activeOffersList = (data || []).map(o => ({
+  activeOffersList = (data ? data : []).map(o => ({
     id: o.id, user_id: o.user_id, trader: o.trader_name, price: o.price, available: o.available, bank: o.payment_method
   }));
   if (!activeOffersList.length) {
@@ -371,7 +371,7 @@ async function renderTxHistory() {
     const isOwner = currentUser && item.user_id === currentUser.id;
     const ownerBtns = isOwner
       ? '<button onclick="editOffer(' + idx + ')" style="background:none;border:none;color:var(--gold);cursor:pointer;font-weight:bold;margin-right:8px;">✏️ تعديل</button>' +
-        '<button onclick="deleteOffer(\'' + item.id + '\')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-weight:bold;margin-right:6px;">🗑️ حذف</button>'
+             '<button onclick="deleteOffer(\'' + item.id + '\')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-weight:bold;margin-right:6px;">🗑️ حذف</button>'
       : '';
     const btnClass = idx % 2 === 0 ? 'btn-gold' : 'btn-outline';
     html += '<div class="card">' +
