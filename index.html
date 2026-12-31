@@ -753,6 +753,15 @@ setInterval(() => {
     leftBox.innerHTML = '';
   }
 }, 800);
+  document.addEventListener('click', (e) => {
+  const btn = e.target.closest('#currentLangBtn');
+  if (!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const order = ['ar', 'fr', 'en'];
+  const next = order[(order.indexOf(currentLang) + 1) % order.length];
+  if (typeof setLanguage === 'function') setLanguage(next);
+}, true);
 </script>
 </body>
 </html>
