@@ -73,6 +73,10 @@
       <option value="en">EN</option>
     </select>
   </div>
+          <option value="en">EN</option>
+    </select>
+    <span id="currentLangBtn" style="display:none;">AR</span>
+  </div>
 
   <!-- الوسط: العنوان العريض والمثير -->
   <div style="text-align:center;line-height:1.1;">
@@ -699,53 +703,8 @@ document.addEventListener('click', (e) => {
 }
 
 setInterval(() => {
-  const hdr = document.querySelector('header') || document.querySelector('.header');
-  if (!hdr) return;
-
-  hdr.style.cssText = 'display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 10px;background:var(--hdr);border-bottom:1px solid var(--card-border);direction:rtl;gap:4px;';
-
-  const children = Array.from(hdr.children);
-  const logoEl = children[0];
-  const userEl = document.getElementById('userBadge') || document.querySelector('[onclick*="authModal"]');
-  const langEl = hdr.querySelector('select') || children[children.length - 1];
-
-  // 1. الوسط: العنوان بخط عريض ومثير
-  if (logoEl && !logoEl.dataset.styled) {
-    logoEl.dataset.styled = '1';
-    logoEl.style.cssText = 'grid-column:2;text-align:center;line-height:1.1;';
-    logoEl.innerHTML = `<div style="font-weight:900;font-size:1.05rem;letter-spacing:.8px;background:linear-gradient(135deg,#fde047,#eab308,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">SDA EXCHANGE</div><div style="font-size:.6rem;color:#eab308;font-weight:900;letter-spacing:2.5px;">P2P</div>`;
-  }
-
-  // إخفاء شارة ESCROW الزائدة
-  children.forEach(el => {
-    if (el !== logoEl && el !== userEl && el !== langEl && el.id !== 'rightWrap' && el.id !== 'leftWrap') {
-      el.style.display = 'none';
-    }
-  });
-
-  // 2. أقصى اليمين: حسابك + زر اللغة الأصلي
-  let rightWrap = document.getElementById('rightWrap');
-  if (!rightWrap && userEl) {
-    rightWrap = document.createElement('div');
-    rightWrap.id = 'rightWrap';
-    rightWrap.style.cssText = 'grid-column:1;display:flex;align-items:center;justify-content:flex-start;gap:4px;';
-    hdr.appendChild(rightWrap);
-    userEl.style.cssText += ';font-size:.65rem !important;padding:3px 6px !important;border-radius:6px !important;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-    rightWrap.appendChild(userEl);
-    if (langEl && langEl !== userEl) {
-      langEl.style.cssText += ';font-size:.62rem !important;padding:3px 5px !important;border-radius:6px !important;';
-      rightWrap.appendChild(langEl);
-    }
-  }
-
-  // 3. أقصى اليسار: زر الخروج الصغير
-  let leftWrap = document.getElementById('leftWrap');
-  if (!leftWrap) {
-    leftWrap = document.createElement('div');
-    leftWrap.id = 'leftWrap';
-    leftWrap.style.cssText = 'grid-column:3;display:flex;align-items:center;justify-content:flex-end;';
-    hdr.appendChild(leftWrap);
-  }
+  const leftWrap = document.getElementById('leftWrap');
+  if (!leftWrap) return;
   if (currentUser && !document.getElementById('logoutBtn')) {
     leftWrap.innerHTML = `<button id="logoutBtn" onclick="logoutUser()" style="background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.4);padding:3px 7px;border-radius:6px;font-size:.65rem;font-weight:800;cursor:pointer;white-space:nowrap;">خروج 🚪</button>`;
   } else if (!currentUser && document.getElementById('logoutBtn')) {
