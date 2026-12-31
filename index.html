@@ -492,7 +492,7 @@ function getDb() {
         if (error) return alert('❌ ' + error.message);
         alert('✅ تم إرسال طلب الإيداع! سيُضاف الرصيد فور تأكيد المعاملة على شبكة Sidra Chain.');
       } else {
-        const { error } = await client.rpc('request_withdraw', { p_user_id: currentUser.id, p_amount: amt, p_wallet: txOrWallet, p_email: currentUser.email });
+        const { error } = await client.rpc('request_withdrawal', { p_currency: 'SDA', p_amount: amt, p_wallet_address: txOrW });
         if (error) return alert('❌ ' + error.message);
         await syncCloudProfile();
         alert('✅ تم خصم المبلغ وإرسال طلب السحب إلى عنوانك على Sidra Chain!');
@@ -504,7 +504,10 @@ function getDb() {
       const s = document.getElementById('wSidra').value;
       const u = document.getElementById('wUsdt').value;
       const client = getDb();
-      if (client && currentUser) await client.from('profiles').upsert([{ id: currentUser.id, username: currentUser.email.split('@')[0], balance: userBalance, sidra_wallet: s, usdt_wallet: u }]);
+      if (client && currentUser) {
+  await client.from('profiles').update({ sidra_wallet: s, usdt_wallet: u }).eq('id', currentUser.id);
+}
+      
       alert('✅ تم حفظ عناوين محافظك في السحابة');
     }
 
