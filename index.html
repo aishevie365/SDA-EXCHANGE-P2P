@@ -122,6 +122,10 @@
         <input id="wUsdt" placeholder="USDT (Binance / OKX)" style="width:100%;padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid var(--card-border);background:var(--bg-dark);color:#fff;" />
         <button class="btn-gold" style="width:100%;" onclick="saveRealWallets()" data-i18n="saveWBtn">💾 حفظ المحافظ</button>
       </div>
+          <div class="card">
+  <h3 style="color:var(--gold);font-size:.95rem;margin-bottom:10px;">📜 سجل الإيداعات والسحوبات</h3>
+  <div id="txHistoryList" style="color:var(--txt-muted);font-size:.85rem;">لا توجد معاملات إيداع أو سحب مسجلة بعد.</div>
+</div>
     </section>
 
     <section id="page-deals" class="page-section">
@@ -606,6 +610,45 @@ window.addEventListener('DOMContentLoaded', async () => {
 });
     function openModal(id) { document.getElementById(id).classList.add('show'); }
     function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+  async function loadTxHistory() {
+  const usdtEl = document.getElementById('walletUSDT');
+  if (usdtEl) {
+    usdtEl.innerText = usdtEl.innerText.replace('≈', 'الرصيد الفعلي');
+  }
+
+  const client = getDb();
+  const box = document.getElementById('txHistoryList');
+  if (!client || !currentUser || !box) return;
+
+  const { data } = await client
+    .from('transactions')
+    .select('*')
+    .eq('user_id', currentUser.id)
+    .order('created_at', { ascending: false });
+
+  if (!data || !data.length) {
+    box.innerHTML = 'لا توجد معاملات إيداع أو سحب مسجلة بعد.';
+    return;
+  }
+
+  box.innerHTML = data.map(tx => {
+    const isDep = tx.type === 'deposit';
+    const color = isDep ? 'var(--grn)' : 'var(--gold)';
+    const label = isDep ? '↓ إيداع' : '↑ سحب';
+    const dateStr = tx.created_at ? new Date(tx.created_at).toLocaleDateString('ar-EG') : '';
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--card-border);">
+        <div>
+          <strong style="color:${color};">${label} ${tx.amount} SDA</strong>
+          <div style="font-size:.75rem;color:var(--txt-muted);">${dateStr}</div>
+        </div>
+        <span style="font-size:.75rem;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,0.05);">${tx.status || 'قيد المراجعة'}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+setInterval(loadTxHistory, 3000);
 </script>
 </body>
 </html>
