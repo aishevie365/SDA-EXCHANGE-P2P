@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<script src="https://jsdelivr.net"></script>
+<script>
+    const cdn = ['ht', 'tps://un', 'pkg.co', 'm/@supa', 'base/supa', 'base-js@2'].join('');
+  document.write('<scr' + 'ipt src="' + cdn + '"></scr' + 'ipt>');
+</script>
   <style>
     :root { --bg:#070b14; --bg-dark:#0a0f1c; --hdr:#0b111e; --card:#101827; --card-border:#1e293b; --gold:#eab952; --txt:#f3f4f6; --text-muted:#94a3b8; --grn:#10b981; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
@@ -235,7 +238,8 @@
 <script>const SB_ID = 'qqtvsefucsvpzhxfurwj';
 const SB_URL = 'https://' + SB_ID + '.supabase.co';
 const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
-    function getDb() {
+    let sbClient = null;
+function getDb() {
   if (!sbClient && window.supabase) {
     sbClient = window.supabase.createClient(SB_URL, SB_KEY);
   }
@@ -543,10 +547,13 @@ const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
       if (pageId === 'wallet') syncCloudProfile();
     }
     function switchMode(mode) {
-      currentMode = mode;
-      document.getElementById('buyTab').classList.toggle('active', mode === 'buy');
-      document.getElementById('sellTab').classList.toggle('active', mode === 'sell');
-      window.addEventListener('DOMContentLoaded', async () => {
+  currentMode = mode;
+  document.getElementById('buyTab').classList.toggle('active', mode === 'buy');
+  document.getElementById('sellTab').classList.toggle('active', mode === 'sell');
+  renderOffers();
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
   setLanguage(currentLang);
   const client = getDb();
   if (client) {
@@ -561,8 +568,6 @@ const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
   renderOffers();
   renderDeals();
 });
-      renderOffers();
-    }
     function openModal(id) { document.getElementById(id).classList.add('show'); }
     function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 </script>
