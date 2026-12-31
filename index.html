@@ -695,8 +695,23 @@ document.addEventListener('click', (e) => {
 }
 
 function arrangeTopHeader() {
-  const hdr = document.querySelector('header') || document.querySelector('.header');
-  if (!hdr || document.getElementById('customHeaderDone')) return;
+    const langSelect = document.createElement('select');
+  langSelect.style.cssText = 'background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:3px 4px;font-size:.62rem;font-weight:800;cursor:pointer;outline:none;';
+  [['ar', 'AR'], ['fr', 'FR'], ['en', 'EN']].forEach(([val, txt]) => {
+    const opt = document.createElement('option');
+    opt.value = val;
+    opt.text = txt;
+    if (typeof currentLang !== 'undefined' && currentLang === val) opt.selected = true;
+    langSelect.appendChild(opt);
+  });
+  langSelect.onchange = (e) => {
+    const l = e.target.value;
+    if (typeof changeLanguage === 'function') changeLanguage(l);
+    else if (typeof setLanguage === 'function') setLanguage(l);
+    else if (typeof switchLang === 'function') switchLang(l);
+    else { currentLang = l; if (typeof applyTranslations === 'function') applyTranslations(); }
+  };
+  rightBox.appendChild(langSelect);
 
     const userBtn = document.getElementById('userBadge') || document.querySelector('[onclick*="authModal"]');
   const langEl = hdr.querySelector('select') || document.getElementById('langSelect') || document.getElementById('langBtn') || Array.from(hdr.querySelectorAll('button,div,span')).find(el => el !== userBtn && el.children.length === 0 && /AR|FR|EN|العربية|Français|English/i.test(el.innerText));
