@@ -649,6 +649,38 @@ window.addEventListener('DOMContentLoaded', async () => {
 }
 
 setInterval(loadTxHistory, 3000);
+  setInterval(loadTxHistory, 3000);
+
+let lastMsgCount = null;
+function playNotifySound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.15);
+  } catch (e) {}
+}
+
+setInterval(async () => {
+  const client = getDb();
+  if (!client || !currentUser) return;
+  const { count } = await client.from('messages').select('*', { count: 'exact', head: true });
+  if (lastMsgCount !== null && count > lastMsgCount) {
+    playNotifySound();
+    const navDeals = document.getElementById('nav-deals');
+    if (navDeals && !navDeals.innerHTML.includes('🔴')) {
+      navDeals.innerHTML += ' 🔴';
+    }
+  }
+  lastMsgCount = count;
+}, 4000);
+</script>
+</body>
+</html>
+
 </script>
 </body>
 </html>
