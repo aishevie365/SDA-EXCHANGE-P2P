@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<script src="https://unpkg.com"></script>
-<title>SDA EXCHANGE P2P</title>
-<style>
-:root { --bg:#070b14; --bg-dark:#04070d; --hdr:#0b111e; --card:#101827; --card-border:#1e293b; --gold:#eab308; --txt:#f8fafc; --txt-muted:#94a3b8; --grn:#10b981; --red:#ef4444; }
-* { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script src="https://jsdelivr.net"></script>
+  <style>
+    :root { --bg:#070b14; --bg-dark:#0a0f1c; --hdr:#0b111e; --card:#101827; --card-border:#1e293b; --gold:#eab952; --txt:#f3f4f6; --text-muted:#94a3b8; --grn:#10b981; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+    body { background:var(--bg); color:var(--txt); padding-bottom:85px; }
     .header { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:var(--hdr); border-bottom:1px solid var(--card-border); position:sticky; top:0; z-index:50; }
     .brand { text-align:end; }
     .brand-t { font-weight:900; color:var(--gold); font-size:1.05rem; }
@@ -119,11 +119,6 @@
         <input id="wUsdt" placeholder="USDT (Binance / OKX)" style="width:100%;padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid var(--card-border);background:var(--bg-dark);color:#fff;" />
         <button class="btn-gold" style="width:100%;" onclick="saveRealWallets()" data-i18n="saveWBtn">💾 حفظ المحافظ</button>
       </div>
-            <div class="card">
-    <h3 style="color:var(--gold);font-size:.95rem;margin-bottom:10px;">📋 سجل الإيداعات والسحوبات</h3>
-    <div id="txHistoryList" style="font-size:.82rem;color:var(--text-muted);">جارٍ التحميل...</div>
-  </div>
-
     </section>
 
     <section id="page-deals" class="page-section">
@@ -205,24 +200,21 @@
       <button class="btn-gold" style="flex:1;" onclick="addOffer()">نشر الإعلان</button>
       <button class="btn-cancel" onclick="closeModal('adModal')">إلغاء</button>
     </div>
+  </div></div>
+
     <div id="walletModal" class="modal"><div class="modal-box">
-    <h3 id="walletModalTitle" style="color:var(--gold);">إيداع / سحب</h3>
-    <select id="walletCurrency" onchange="updateVaultDisplay()" style="width:100%;padding:10px;margin-bottom:10px;border-radius:10px;background:var(--bg-dark);color:#fff;border:1px solid var(--border);">
-      <option value="SDA">SDA (Sidra Chain)</option>
-      <option value="USDT">USDT (TRC20)</option>
-    </select>
-    <div id="vaultBox" class="anti-scam-box" style="background:rgba(234,185,82,.1);border-color:rgba(234,185,82,.4);">
-      <small id="vaultLabel">أرسل SDA على شبكة Sidra Chain إلى خزينة المنصة:</small><br>
-      <strong id="vaultAddress" 0x7408c2BBfABE58b8E35ab778B9645E3Ca076f4aB
+    <h3 id="walletModalTitle" style="color:var(--gold);">+ إيداع SDA</h3>
+    <div id="vaultBox" class="anti-scam-box" style="background:rgba(234,185,82,.1);border-color:rgba(234,185,82,.4);color:#cbd5e1;font-size:.78rem;">
+      أرسل SDA على شبكة Sidra Chain إلى خزينة المنصة:<br>
+      <strong style="color:var(--gold);word-break:break-all;">0x71C7656EC7ab88b098defB751B7401B5f6d8976F</strong>
     </div>
-    <input type="number" id="walletAmountInput" placeholder="الكمية" />
-    <input type="text" id="walletTxInput" placeholder="رقم المعاملة TxHash أو عنوان محفظتك" />
+    <input type="number" id="walletAmountInput" placeholder="الكمية (SDA)" />
+    <input type="text" id="walletTxInput" placeholder="رقم المعاملة TxHash أو عنوان Sidra (0x...)" />
     <div class="modal-actions">
       <button class="btn-gold" style="flex:1;" onclick="processWalletAction()">تأكيد العملية</button>
       <button class="btn-cancel" onclick="closeModal('walletModal')">إلغاء</button>
     </div>
   </div></div>
-    
     <div id="pinModal" class="modal"><div class="modal-box"><h3>🔐 رمز الحماية PIN</h3>
     <p id="pinModalDesc" style="font-size:.85rem;color:var(--text-muted);margin-bottom:10px;">أدخل رمز الحماية المكون من 4 أرقام.</p>
     <input type="password" id="pinInput" maxlength="4" placeholder="****" />
@@ -240,19 +232,16 @@
       <button class="btn-gold" onclick="sendChatMsg()">إرسال</button>
     </div>
   </div></div>
-<script>
-  const SB_ID = 'qqtvsefucsvpzhyfurwj';
-  const SB_URL = 'https://' + SB_ID + '.supabase.co';
-  const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zChXQRj';
-  let sbClient = null;
-
-  function getDb() {
-    if (!sbClient && window.supabase) {
-      sbClient = window.supabase.createClient(SB_URL, SB_KEY);
-    }
-    return sbClient;
+<script>const SB_ID = 'qqtvsefucsvpzhxfurwj';
+const SB_URL = 'https://' + SB_ID + '.supabase.co';
+const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
+    function getDb() {
+  if (!sbClient && window.supabase) {
+    sbClient = window.supabase.createClient(SB_URL, SB_KEY);
   }
-
+  return sbClient;
+}
+        let currentLang = 'ar', currentMode = 'buy', currentUser = null, selectedOffer = null, activeDealId = null, walletActionType = 'deposit';
     let userBalance = 0, escrowBalance = 0, platformFees = 0, deals = [], activeOffersList = [];
     let savedPinHash = localStorage.getItem('sda_pin_hash') || '', pendingCallback = null, isSettingPin = false, chatTimer = null;
 
@@ -301,114 +290,66 @@
       localStorage.setItem('sda_local_offers', JSON.stringify(localOffers));
     }
 
-    let usdtBalance = 0;
+    function updateBalanceDisplay() {
+      const usdt = (userBalance * 0.03).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const sda = userBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
+      document.getElementById('homeBalanceSDA').innerText = sda + ' SDA';
+      document.getElementById('homeBalanceUSDT').innerText = '≈ ' + usdt + ' USDT';
+      document.getElementById('walletBalance').innerText = sda + ' SDA';
+      document.getElementById('walletUSDT').innerText = '≈ ' + usdt + ' USDT';
+            const escTxt = (translations[currentLang].escrowLbl || '🔒 محجوز في الضمان: ') + escrowBalance.toFixed(2) + ' SDA';
+      document.getElementById('homeEscrowLock').innerText = escTxt;
+      document.getElementById('walletEscrowLock').innerText = escTxt;
+      document.getElementById('feesBox').innerText = platformFees.toFixed(2) + ' USDT';
+    }
 
-function updateBalanceDisplay() {
-  const usdt = usdtBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const sda = userBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
-  document.getElementById('homeBalanceSDA').innerText = sda + ' SDA';
-  document.getElementById('homeBalanceUSDT').innerText = 'USDT ' + usdt + ' المتاح';
-  document.getElementById('walletBalance').innerText = sda + ' SDA';
-  document.getElementById('walletUSDT').innerText = 'USDT ' + usdt + ' الرصيد الفعلي';
-  const escTxt = (translations[currentLang].escrowLbl || 'محجوز في الضمان: ') + escrowBalance.toFixed(2) + ' SDA';
-  document.getElementById('homeEscrowLock').innerText = escTxt;
-  document.getElementById('walletEscrowLock').innerText = escTxt;
-  if (document.getElementById('feesSec')) document.getElementById('feesSec').innerText = platformFees.toFixed(2) + ' USDT';
-}
+            async function syncCloudProfile() {
+      const client = getDb();
+      if (!client || !currentUser) return;
+      const { data } = await client.from('profiles').select('*').eq('id', currentUser.id).single();
+      if (data) {
+        userBalance = Number(data.balance) || 0;
+        if (data.sidra_wallet) document.getElementById('wSidra').value = data.sidra_wallet;
+        if (data.usdt_wallet) document.getElementById('wUsdt').value = data.usdt_wallet;
+      }
+      updateBalanceDisplay();
+    }
 
-async function syncCloudProfile() {
-  const client = getDb();
-  if (!client || !currentUser) return;
-  const { data } = await client.from('profiles').select('*').eq('id', currentUser.id).single();
-  if (data) {
-    userBalance = Number(data.balance) || 0;
-    usdtBalance = Number(data.usdt_balance) || 0;
-    escrowBalance = Number(data.escrow_balance) || 0;
-    if (data.sidra_wallet) document.getElementById('wSidra').value = data.sidra_wallet;
-    if (data.usdt_wallet) document.getElementById('wUsdt').value = data.usdt_wallet;
-  }
-  updateBalanceDisplay();
-  renderTxHistory();
-}
+    function updateBalanceDisplay() {
+      const usdt = (userBalance * 0.03).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const sda = userBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
+      document.getElementById('homeBalanceSDA').innerText = sda + ' SDA';
+      document.getElementById('homeBalanceUSDT').innerText = '≈ ' + usdt + ' USDT';
+      document.getElementById('walletBalance').innerText = sda + ' SDA';
+      document.getElementById('walletUSDT').innerText = '≈ ' + usdt + ' USDT';
+      const escTxt = (translations[currentLang].escrowLbl || '🔒 محجوز في الضمان: ') + escrowBalance.toFixed(2) + ' SDA';
+      document.getElementById('homeEscrowLock').innerText = escTxt;
+      document.getElementById('walletEscrowLock').innerText = escTxt;
+      document.getElementById('feesBox').innerText = platformFees.toFixed(2) + ' USDT';
+    }
 
-async function renderTxHistory() {
-  const client = getDb();
-  const box = document.getElementById('txHistoryList');
-  if (!client || !currentUser || !box) return;
-  const { data } = await client.from('transactions').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(10);
-  if (!data || !data.length) {
-    box.innerHTML = 'لا توجد معاملات إيداع أو سحب مسجلة بعد.';
-    return;
-  }
-  box.innerHTML = data.map(tx => {
-    const typeLbl = tx.type === 'deposit' ? '⬇️ إيداع' : '⬆️ سحب';
-    const statusLbl = tx.status === 'completed' ? '<span style="color:#10b981;">مكتمل ✅</span>' : '<span style="color:#f59e0b;">قيد المراجعة ⏳</span>';
-    return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);">
-      <span>${typeLbl} <b>${tx.amount} ${tx.currency || 'SDA'}</b></span>
-      <span>${statusLbl}</span>
-    </div>`;
-  }).join('');
-}
+    async function renderOffers() {
+      const t = translations[currentLang], list = document.getElementById('offersList'), btnText = currentMode === 'buy' ? t.buyBtn : t.sellBtn, client = getDb();
+      if (!client) return;
+      const { data } = await client.from('offers').select('*').eq('type', currentMode).gt('available', 0).order('id', { ascending: false });
+      activeOffersList = (data || []).map(o => ({ id: o.id, user_id: o.user_id, trader: o.trader_name, price: o.price, available: o.available, bank: o.bank_name }));
+      if (!activeOffersList.length) { list.innerHTML = '<div class="card" style="text-align:center;color:var(--text-muted);">لا توجد عروض نشطة حالياً، اضغط + نشر إعلان</div>'; return; }
+      list.innerHTML = activeOffersList.map((item, idx) => `
+        <div class="card">
+          <div class="card-row">
+            <div class="kyc-badge">KYC | 🛡️ Escrow ✓ ${currentUser && item.user_id === currentUser.id ? `<button onclick="deleteOffer(${item.id})" style="background:none;border:none;color:#ef4444;cursor:pointer;margin-inline-start:6px;font-weight:800;">🗑️ حذف</button>` : ''}</div>
+            <div class="trader-info"><span class="on-badge"><span class="dot"></span> En ligne</span><span>${item.trader}</span></div>
+          </div>
+          <div class="price">USDT ${Number(item.price).toFixed(2)}</div>
+          <div class="details-row"><span style="font-weight:600;color:#cbd5e1;max-width:60%;">${item.bank}</span><span style="text-align:end;">المتوفر: <strong style="color:#fff;">${item.available}</strong><br>SDA</span></div>
+          <button class="${idx % 2 === 0 ? 'btn-gold' : 'btn-outline'}" style="width:100%;" onclick="openOrder(${idx})">${btnText}</button>
+        </div>`).join('');
+    }
 
-      async function renderOffers() {
-  const t = translations[currentLang];
-  const list = document.getElementById('offersList');
-  const btnText = currentMode === 'buy' ? t.buyBtn : t.sellBtn;
-  const client = getDb();
-  if (!client) return;
-  const { data } = await client.from('offers').select('*').eq('type', currentMode).order('id', { ascending: false });
-  activeOffersList = (data || []).map(o => ({
-    id: o.id, user_id: o.user_id, trader: o.trader_name, price: o.price, available: o.available, bank: o.payment_method
-  }));
-  if (!activeOffersList.length) {
-    list.innerHTML = '<div class="card" style="text-align:center;color:var(--text-muted);">لا توجد عروض حالياً</div>';
-    return;
-  }
-  let html = '';
-  for (let idx = 0; idx < activeOffersList.length; idx++) {
-    const item = activeOffersList[idx];
-    const isOwner = currentUser && item.user_id === currentUser.id;
-    const ownerBtns = isOwner
-      ? '<button onclick="editOffer(' + idx + ')" style="background:none;border:none;color:var(--gold);cursor:pointer;font-weight:bold;margin-right:8px;">✏️ تعديل</button>' +
-        '<button onclick="deleteOffer(\'' + item.id + '\')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-weight:bold;margin-right:6px;">🗑️ حذف</button>'
-      : '';
-    const btnClass = idx % 2 === 0 ? 'btn-gold' : 'btn-outline';
-    html += '<div class="card">' +
-      '<div class="card-row">' +
-        '<div class="kyc-badge">✓ KYC | 🛡️ Escrow ' + ownerBtns + '</div>' +
-        '<div class="trader-info"><span class="on-badge"><span class="dot"></span>En ligne</span><span>' + item.trader + '</span></div>' +
-      '</div>' +
-      '<div class="price">USDT ' + Number(item.price).toFixed(2) + '</div>' +
-      '<div class="details-row"><span style="font-weight:600;color:#cbd5e1;max-width:50%;">' + item.bank + '</span><span>' + t.avail + ' ' + item.available + ' SDA</span></div>' +
-      '<button class="' + btnClass + '" style="width:100%;" onclick="openOrder(' + idx + ')">' + btnText + '</button>' +
-    '</div>';
-  }
-  list.innerHTML = html;
-}
-
-async function editOffer(idx) {
-  const item = activeOffersList[idx];
-  if (!item) return;
-  const newPrice = prompt('أدخل السعر الجديد بالدولار (USDT):', item.price);
-  if (newPrice === null) return;
-  const newAvail = prompt('أدخل الكمية المتوفرة الجديدة (SDA):', item.available);
-  if (newAvail === null) return;
-  const p = parseFloat(newPrice), a = parseFloat(newAvail);
-  if (!p || p <= 0 || !a || a <= 0) return alert('⚠️ أدخل قيماً صحيحة أكبر من الصفر');
-  const client = getDb();
-  const { error } = await client.from('offers').update({ price: p, available: a }).eq('id', item.id);
-  if (error) return alert('❌ ' + error.message);
-  alert('✅ تم تحديث الإعلان بنجاح');
-  renderOffers();
-}
-
-async function deleteOffer(id) {
-  const client = getDb();
-  if (client && confirm('هل تريد حذف هذا الإعلان نهائياً؟')) {
-    const { error } = await client.from('offers').delete().eq('id', id);
-    if (error) return alert('❌ ' + error.message);
-    renderOffers();
-  }
+    async function deleteOffer(id) {
+      const client = getDb();
+      if (client && confirm('هل تريد حذف هذا الإعلان نهائياً؟')) { await client.from('offers').delete().eq('id', id); renderOffers(); }
+    }
 
     function openOrder(idx) {
       if (!currentUser) { openModal('authModal'); return alert('⚠️ سجّل الدخول بحسابك السحابي لبدء صفقة حقيقية'); }
@@ -504,88 +445,62 @@ async function deleteOffer(id) {
     }
 
         async function submitAuth(authMode) {
-  const email = document.getElementById('authEmail').value.trim();
-  const password = document.getElementById('authPassword').value;
-  const msg = document.getElementById('authMsg');
-  const client = getDb();
-  if (!client) { msg.innerText = '⚠️ جارٍ تحميل السحابة أعد المحاولة بعد ثانية'; return; }
-  if (!email || password.length < 6) { msg.innerText = '⚠️ أدخل بريداً صحيحاً وكلمة مرور 6 أحرف+'; return; }
-  msg.innerText = '⏳ جارٍ الاتصال...';
-  const { data, error } = authMode === 'signup'
-    ? await client.auth.signUp({ email, password })
-    : await client.auth.signInWithPassword({ email, password });
-  if (error) { msg.innerText = '❌ ' + error.message; return; }
-  if (authMode === 'signup' && data?.user && !data?.session) {
-    msg.innerText = '📩 تم إرسال رابط التفعيل إلى بريدك الإلكتروني! يرجى تأكيده ثم تسجيل الدخول.';
-    return;
-  }
-  if (data && data.user) {
-    currentUser = data.user;
-    document.getElementById('headerLoginBtn').innerText = currentUser.email.split('@')[0];
-    document.getElementById('profileUser').innerText = currentUser.email;
-    msg.innerText = '';
-    closeModal('authModal');
-    await syncCloudProfile();
-    renderOffers();
-    renderDeals();
-  }
-}
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const msg = document.getElementById('authMsg');
+      const client = getDb();
+      if (!client) { msg.innerText = '⚠️ جارٍ تحميل السحابة، أعد المحاولة بعد ثانية'; return; }
+      if (!email || password.length < 6) { msg.innerText = '⚠️ أدخل بريداً صحيحاً وكلمة مرور 6 أحرف+'; return; }
+      msg.innerText = '⏳ جارٍ الاتصال...';
+      const { data, error } = authMode === 'signup'
+        ? await client.auth.signUp({ email, password })
+        : await client.auth.signInWithPassword({ email, password });
+      if (error) { msg.innerText = '❌ ' + error.message; return; }
+      if (data && data.user) {
+        currentUser = data.user;
+        document.getElementById('headerLoginBtn').innerText = currentUser.email.split('@')[0];
+        document.getElementById('profileUser').innerText = currentUser.email;
+        msg.innerText = '';
+        closeModal('authModal');
+        await syncCloudProfile();
+        renderOffers();
+        renderDeals();
+      }
+    }
 
-function updateVaultDisplay() {
-  const curr = document.getElementById('walletCurrency').value;
-  const lbl = document.getElementById('vaultLabel');
-  const addr = document.getElementById('vaultAddress');
-  if (curr === 'USDT') {
-    lbl.innerText = 'أرسل USDT على شبكة TRON (TRC20) إلى خزينة المنصة:';
-    addr.innerText = 'TLYjt1mhXgXMKvU3JCeYxSjYV6kHqLroiS';
-  } else {
-    lbl.innerText = 'أرسل SDA على شبكة Sidra Chain إلى خزينة المنصة:';
-    addr.innerText = '0x7408c2BBfABE58b8E35ab778B9645E3Ca076f4aB';
-  }
-}
+    function openWalletAction(type) {
+      if (!currentUser) { openModal('authModal'); return alert('⚠️ سجّل الدخول أولاً'); }
+      walletActionType = type;
+      document.getElementById('walletModalTitle').innerText = type === 'deposit' ? '+ إيداع SDA حقيقي' : '↑ سحب SDA إلى محفظتك';
+      document.getElementById('vaultBox').style.display = type === 'deposit' ? 'block' : 'none';
+      document.getElementById('walletAmountInput').value = '';
+      document.getElementById('walletTxInput').value = '';
+      openModal('walletModal');
+    }
 
-function openWalletAction(type) {
-  if (!currentUser) { openModal('authModal'); return alert('⚠️ سجل الدخول أولاً'); }
-  walletActionType = type;
-  document.getElementById('walletModalTitle').innerText = type === 'deposit' ? '➕ إيداع رصيد حقيقي' : '⬆️ سحب رصيد حقيقي';
-  document.getElementById('vaultBox').style.display = type === 'deposit' ? 'block' : 'none';
-  document.getElementById('walletAmountInput').value = '';
-  document.getElementById('walletTxInput').value = '';
-  updateVaultDisplay();
-  openModal('walletModal');
-}
-
-async function processWalletAction() {
-  const amt = parseFloat(document.getElementById('walletAmountInput').value);
-  const txOrWallet = document.getElementById('walletTxInput').value.trim();
-  const currency = document.getElementById('walletCurrency').value;
-  const client = getDb();
-  if (!amt || amt <= 0 || !txOrWallet) return alert('⚠️ أدخل الكمية ورقم المعاملة / عنوان المحفظة');
-  if (walletActionType === 'deposit') {
-    const { error } = await client.from('transactions').insert([{
-      user_id: currentUser.id, type: 'deposit', currency, amount: amt, address: txOrWallet, status: 'pending'
-    }]);
-    if (error) return alert('❌ ' + error.message);
-    alert(`✅ تم إرسال طلب إيداع ${amt} ${currency}! سيُضاف الرصيد فور تأكيد المعاملة على الشبكة.`);
-  } else {
-    const { error } = await client.rpc('request_withdrawal', {
-      p_currency: currency, p_amount: amt, p_wallet_address: txOrWallet
-    });
-    if (error) return alert('❌ ' + error.message);
-    alert(`✅ تم خصم ${amt} ${currency} وإرسال طلب السحب للمعالجة الفورية.`);
-  }
-  closeModal('walletModal');
-  await syncCloudProfile();
-}
+    async function processWalletAction() {
+      const amt = parseFloat(document.getElementById('walletAmountInput').value);
+      const txOrWallet = document.getElementById('walletTxInput').value.trim();
+      const client = getDb();
+      if (!amt || amt <= 0 || !txOrWallet) return alert('⚠️ أدخل الكمية ورقم المعاملة / عنوان المحفظة');
+      if (walletActionType === 'deposit') {
+        const { error } = await client.from('transactions').insert([{ user_id: currentUser.id, user_email: currentUser.email, type: 'deposit', amount: amt, wallet_or_tx: txOrWallet }]);
+        if (error) return alert('❌ ' + error.message);
+        alert('✅ تم إرسال طلب الإيداع! سيُضاف الرصيد فور تأكيد المعاملة على شبكة Sidra Chain.');
+      } else {
+        const { error } = await client.rpc('request_withdraw', { p_user_id: currentUser.id, p_amount: amt, p_wallet: txOrWallet, p_email: currentUser.email });
+        if (error) return alert('❌ ' + error.message);
+        await syncCloudProfile();
+        alert('✅ تم خصم المبلغ وإرسال طلب السحب إلى عنوانك على Sidra Chain!');
+      }
+      closeModal('walletModal');
+    }
 
     async function saveRealWallets() {
       const s = document.getElementById('wSidra').value;
       const u = document.getElementById('wUsdt').value;
       const client = getDb();
-      if (client && currentUser) {
-  await client.from('profiles').update({ sidra_wallet: s, usdt_wallet: u }).eq('id', currentUser.id);
-}
-      
+      if (client && currentUser) await client.from('profiles').upsert([{ id: currentUser.id, username: currentUser.email.split('@')[0], balance: userBalance, sidra_wallet: s, usdt_wallet: u }]);
       alert('✅ تم حفظ عناوين محافظك في السحابة');
     }
 
@@ -628,13 +543,10 @@ async function processWalletAction() {
       if (pageId === 'wallet') syncCloudProfile();
     }
     function switchMode(mode) {
-  currentMode = mode;
-  document.getElementById('buyTab').classList.toggle('active', mode === 'buy');
-  document.getElementById('sellTab').classList.toggle('active', mode === 'sell');
-  renderOffers();
-}
-
-window.addEventListener('DOMContentLoaded', async () => {
+      currentMode = mode;
+      document.getElementById('buyTab').classList.toggle('active', mode === 'buy');
+      document.getElementById('sellTab').classList.toggle('active', mode === 'sell');
+      window.addEventListener('DOMContentLoaded', async () => {
   setLanguage(currentLang);
   const client = getDb();
   if (client) {
@@ -649,6 +561,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   renderOffers();
   renderDeals();
 });
+      renderOffers();
+    }
     function openModal(id) { document.getElementById(id).classList.add('show'); }
     function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 </script>
