@@ -686,6 +686,21 @@ document.addEventListener('click', (e) => {
     if (dot) dot.remove();
   }
 });
+  async function logoutUser() {
+  if (!confirm('هل تريد تسجيل الخروج من حسابك؟')) return;
+  const client = getDb();
+  if (client) await client.auth.signOut();
+  currentUser = null;
+  location.reload();
+}
+
+setInterval(() => {
+  const userPill = document.getElementById('userBadge') || document.querySelector('[onclick*="authModal"]');
+  if (userPill && currentUser && !document.getElementById('logoutBtn')) {
+    userPill.insertAdjacentHTML('afterend', `<button id="logoutBtn" onclick="logoutUser()" style="background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.4);padding:4px 8px;border-radius:8px;font-size:.75rem;font-weight:700;cursor:pointer;margin-inline-start:6px;">خروج 🚪</button>`);
+  }
+}, 1500);
+
 </script>
 </body>
 </html>
