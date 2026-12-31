@@ -234,7 +234,16 @@
       <input id="chatInput" placeholder="اكتب رسالة أو رقم عملية التحويل..." style="margin:0;" />
       <button class="btn-gold" onclick="sendChatMsg()">إرسال</button>
     </div>
-  </div></div>
+      <div id="editOfferModal" class="modal"><div class="modal-box">
+  <h3>تعديل الإعلان</h3>
+  <input type="hidden" id="editOfferId" />
+  <input type="number" id="editOfferPrice" step="0.01" placeholder="السعر (USDT)" />
+  <input type="number" id="editOfferAmount" placeholder="الكمية (SDA)" />
+  <div class="modal-actions">
+    <button class="btn-gold" style="flex:1;" onclick="saveEditOffer()">حفظ</button>
+    <button class="btn-cancel" onclick="closeModal('editOfferModal')">إلغاء</button>
+  </div>
+</div></div>
 <script>const SB_ID = 'qqtvsefucsvpzhxfurwj';
 const SB_URL = 'https://' + SB_ID + '.supabase.co';
 const SB_KEY = 'sb_publishable_xPNXn7cj-lC_dzkRQY_jqg_5zCmNQXj';
@@ -341,7 +350,7 @@ function getDb() {
       list.innerHTML = activeOffersList.map((item, idx) => `
         <div class="card">
           <div class="card-row">
-            <div class="kyc-badge">KYC | 🛡️ Escrow ✓ ${currentUser && item.user_id === currentUser.id ? `<button onclick="deleteOffer(${item.id})" style="background:none;border:none;color:#ef4444;cursor:pointer;margin-inline-start:6px;font-weight:800;">🗑️ حذف</button>` : ''}</div>
+            <div class="kyc-badge">KYC ✓ | 🛡️ Escrow ${currentUser && item.user_id === currentUser.id ? `<button onclick="openEditOffer('${item.id}', ${item.price}, ${item.available})" style="background:none;border:none;color:var(--gold);cursor:pointer;margin-inline-start:8px;font-weight:800;">✏️ تعديل</button><button onclick="deleteOffer('${item.id}')" style="background:none;border:none;color:#ef4444;cursor:pointer;margin-inline-start:6px;font-weight:800;">🗑️ حذف</button>` : ''}</div>
             <div class="trader-info"><span class="on-badge"><span class="dot"></span> En ligne</span><span>${item.trader}</span></div>
           </div>
           <div class="price">USDT ${Number(item.price).toFixed(2)}</div>
@@ -351,9 +360,32 @@ function getDb() {
     }
 
     async function deleteOffer(id) {
-      const client = getDb();
-      if (client && confirm('هل تريد حذف هذا الإعلان نهائياً؟')) { await client.from('offers').delete().eq('id', id); renderOffers(); }
-    }
+  const client = getDb();
+  if (!client || !confirm('هل تريد حذف هذا الإعلان نهائياً؟')) return;
+  const { error } = await client.from('offers').delete().eq('id', id);
+  if (error) return alert('❌ فشل الحذف: ' + error.message);
+  renderOffers();
+}
+
+function openEditOffer(id, price, available) {
+  document.getElementById('editOfferId').value = id;
+  document.getElementById('editOfferPrice').value = price;
+  document.getElementById('editOfferAmount').value = available;
+  openModal('editOfferModal');
+}
+
+async function saveEditOffer() {
+  const client = getDb();
+  const id = document.getElementById('editOfferId').value;
+  const price = parseFloat(document.getElementById('editOfferPrice').value);
+  const available = parseFloat(document.getElementById('editOfferAmount').value);
+  if (!price || !available || price <= 0 || available <= 0) return alert('⚠️ يرجى إدخال سعر وكمية صحيحة');
+  const { error } = await client.from('offers').update({ price: price, available: available }).eq('id', id);
+  if (error) return alert('❌ فشل التعديل: ' + error.message);
+  closeModal('editOfferModal');
+  renderOffers();
+}
+
 
     function openOrder(idx) {
       if (!currentUser) { openModal('authModal'); return alert('⚠️ سجّل الدخول بحسابك السحابي لبدء صفقة حقيقية'); }
