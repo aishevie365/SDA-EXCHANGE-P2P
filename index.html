@@ -437,7 +437,7 @@ async function saveEditOffer() {
             <span style="color:var(--gold);font-weight:700;">USDT ${Number(d.total_usdt).toFixed(2)}</span>
             <div style="display:flex;gap:6px;">
               <button class="btn-cancel" style="padding:5px 10px;font-size:.78rem;" onclick="openChat('${d.id}', '${d.trader_name}')">💬 دردشة</button>
-              ${d.status === 'pending' ? `<button class="btn-gold" style="padding:5px 10px;font-size:.78rem;" onclick="requirePin(() => completeDeal('${d.id}'))">${t.confirmReceive}</button>` : ''}
+              ${d.status === 'pending' && d.buyer_id !== currentUser.id ? `<button class="btn-gold" style="padding:5px 10px;font-size:.78rem;" onclick="completeDeal('${d.id}')">تحرير الضمان</button>` : ''}
             </div>
           </div>
         </div>`).join('');
@@ -649,7 +649,6 @@ window.addEventListener('DOMContentLoaded', async () => {
 }
 
 setInterval(loadTxHistory, 3000);
-  setInterval(loadTxHistory, 3000);
 
 let lastMsgCount = null;
 function playNotifySound() {
@@ -670,17 +669,23 @@ setInterval(async () => {
   const { count } = await client.from('messages').select('*', { count: 'exact', head: true });
   if (lastMsgCount !== null && count > lastMsgCount) {
     playNotifySound();
-    const navDeals = document.getElementById('nav-deals');
-    if (navDeals && !navDeals.innerHTML.includes('🔴')) {
-      navDeals.innerHTML += ' 🔴';
+    const dealsBtn = document.querySelector('[onclick*="deals"]');
+    if (dealsBtn && !dealsBtn.querySelector('.msg-dot')) {
+      dealsBtn.style.position = 'relative';
+      dealsBtn.insertAdjacentHTML('beforeend', '<span class="msg-dot" style="position:absolute;top:4px;right:25%;width:9px;height:9px;background:#ef4444;border-radius:50%;box-shadow:0 0 6px #ef4444;"></span>');
     }
   }
   lastMsgCount = count;
 }, 4000);
-</script>
-</body>
-</html>
 
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[onclick*="deals"]');
+  if (btn) {
+    const dot = btn.querySelector('.msg-dot');
+    if (dot) dot.remove();
+  }
+});
 </script>
 </body>
 </html>
