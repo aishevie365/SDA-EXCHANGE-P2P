@@ -700,6 +700,57 @@ setInterval(() => {
     userPill.insertAdjacentHTML('afterend', `<button id="logoutBtn" onclick="logoutUser()" style="background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.4);padding:4px 8px;border-radius:8px;font-size:.75rem;font-weight:700;cursor:pointer;margin-inline-start:6px;">خروج 🚪</button>`);
   }
 }, 1500);
+  async function logoutUser() {
+  if (!confirm('هل تريد تسجيل الخروج من حسابك؟')) return;
+  const client = getDb();
+  if (client) await client.auth.signOut();
+  currentUser = null;
+  location.reload();
+}
+
+function arrangeTopHeader() {
+  const hdr = document.querySelector('header') || document.querySelector('.header');
+  if (!hdr || document.getElementById('customHeaderDone')) return;
+
+  const userBtn = document.getElementById('userBadge') || document.querySelector('[onclick*="authModal"]');
+  const langEl = hdr.querySelector('select') || Array.from(hdr.querySelectorAll('button,div,span')).find(el => el.innerText && el.innerText.trim().match(/^(AR|EN|FR)/i));
+  if (!userBtn) return;
+
+  hdr.id = 'customHeaderDone';
+  hdr.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--hdr);border-bottom:1px solid var(--card-border);direction:rtl;gap:6px;';
+
+  // 1. أقصى اليمين: زر الدخول + اللغة بجانبه
+  const rightBox = document.createElement('div');
+  rightBox.style.cssText = 'display:flex;align-items:center;gap:6px;flex-shrink:0;';
+  rightBox.appendChild(userBtn);
+  if (langEl && langEl !== userBtn) rightBox.appendChild(langEl);
+
+  // 2. الوسط: شعار SDA EXCHANGE P2P بخط جذاب
+  const centerBox = document.createElement('div');
+  centerBox.style.cssText = 'text-align:center;flex:1;line-height:1.15;';
+  centerBox.innerHTML = `<div style="font-weight:900;font-size:.95rem;letter-spacing:.5px;background:linear-gradient(90deg,#facc15,#eab308,#fde047);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">SDA EXCHANGE</div><div style="font-size:.65rem;color:var(--txt-muted);font-weight:800;letter-spacing:1.5px;">P2P</div>`;
+
+  // 3. أقصى اليسار: زر الخروج (يظهر عند تسجيل الدخول)
+  const leftBox = document.createElement('div');
+  leftBox.id = 'headerLeftBox';
+  leftBox.style.cssText = 'display:flex;align-items:center;justify-content:flex-end;min-width:52px;flex-shrink:0;';
+
+  hdr.innerHTML = '';
+  hdr.appendChild(rightBox);
+  hdr.appendChild(centerBox);
+  hdr.appendChild(leftBox);
+}
+
+setInterval(() => {
+  arrangeTopHeader();
+  const leftBox = document.getElementById('headerLeftBox');
+  if (!leftBox) return;
+  if (currentUser && !document.getElementById('logoutBtn')) {
+    leftBox.innerHTML = `<button id="logoutBtn" onclick="logoutUser()" style="background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.45);padding:5px 9px;border-radius:8px;font-size:.72rem;font-weight:800;cursor:pointer;white-space:nowrap;">خروج 🚪</button>`;
+  } else if (!currentUser && document.getElementById('logoutBtn')) {
+    leftBox.innerHTML = '';
+  }
+}, 800);
 
 </script>
 </body>
