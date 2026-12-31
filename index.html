@@ -698,8 +698,8 @@ function arrangeTopHeader() {
   const hdr = document.querySelector('header') || document.querySelector('.header');
   if (!hdr || document.getElementById('customHeaderDone')) return;
 
-  const userBtn = document.getElementById('userBadge') || document.querySelector('[onclick*="authModal"]');
-  const langEl = hdr.querySelector('select');
+    const userBtn = document.getElementById('userBadge') || document.querySelector('[onclick*="authModal"]');
+  const langEl = hdr.querySelector('select') || document.getElementById('langSelect') || document.getElementById('langBtn') || Array.from(hdr.querySelectorAll('button,div,span')).find(el => el !== userBtn && el.children.length === 0 && /AR|FR|EN|العربية|Français|English/i.test(el.innerText));
   if (!userBtn) return;
 
   hdr.id = 'customHeaderDone';
@@ -708,14 +708,22 @@ function arrangeTopHeader() {
   // 1. أقصى اليمين: زر الدخول/اسم الحساب صغير + اللغة (AR/FR/EN فقط)
   const rightBox = document.createElement('div');
   rightBox.style.cssText = 'display:flex;align-items:center;justify-content:flex-start;gap:4px;';
-  userBtn.style.cssText += ';font-size:.65rem !important;padding:3px 7px !important;border-radius:6px !important;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+  userBtn.style.cssText += ';font-size:.65rem !important;padding:3px 7px !important;border-radius:6px !important;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
   rightBox.appendChild(userBtn);
 
   if (langEl) {
-    Array.from(langEl.options).forEach(opt => {
-      if (opt.value) opt.text = opt.value.toUpperCase().slice(0, 2);
-    });
-    langEl.style.cssText = 'background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:3px 4px;font-size:.65rem;font-weight:800;cursor:pointer;outline:none;';
+    if (langEl.tagName === 'SELECT') {
+      Array.from(langEl.options).forEach(opt => { if (opt.value) opt.text = opt.value.toUpperCase().slice(0, 2); });
+    } else {
+      const code = (typeof currentLang !== 'undefined' ? currentLang : 'AR').toUpperCase();
+      langEl.innerText = code;
+      const obs = new MutationObserver(() => {
+        const c = (typeof currentLang !== 'undefined' ? currentLang : langEl.innerText.trim().slice(0, 2)).toUpperCase();
+        if (langEl.innerText !== c) langEl.innerText = c;
+      });
+      obs.observe(langEl, { childList: true, characterData: true, subtree: true });
+    }
+    langEl.style.cssText = 'background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:3px 5px;font-size:.62rem;font-weight:800;cursor:pointer;outline:none;white-space:nowrap;';
     rightBox.appendChild(langEl);
   }
 
