@@ -344,8 +344,8 @@ function getDb() {
       if (!activeOffersList.length) { list.innerHTML = '<div class="card" style="text-align:center;color:var(--text-muted);">لا توجد عروض نشطة حالياً، اضغط + نشر إعلان</div>'; return; }
       list.innerHTML = activeOffersList.map((item, idx) => `
         <div class="card">
-          <div class="card-row">
-            <div class="kyc-badge">KYC ✓ | 🛡️ Escrow ${currentUser && item.user_id === currentUser.id ? `<button onclick="openEditOffer('${item.id}', ${item.price}, ${item.available})" style="background:none;border:none;color:var(--gold);cursor:pointer;margin-inline-start:8px;font-weight:800;">✏️ تعديل</button><button onclick="deleteOffer('${item.id}')" style="background:none;border:none;color:#ef4444;cursor:pointer;margin-inline-start:6px;font-weight:800;">🗑️ حذف</button>` : ''}</div>
+          const { data } = await client.from('messages').select('*').eq('deal_id', activeDealId).order('created_at', { ascending: true });
+            <button type="button" onclick="openEditByIdx(${idx})" style="background:none;border:none;color:var(--gold);cursor:pointer;font-size:.8rem;margin-left:8px;">✏️ تعديل</button>
             <div class="trader-info"><span class="on-badge"><span class="dot"></span> En ligne</span><span>${item.trader}</span></div>
           </div>
           <div class="price">USDT ${Number(item.price)}</div>
@@ -362,10 +362,12 @@ function getDb() {
   renderOffers();
 }
 
-function openEditOffer(id, price, available) {
-  document.getElementById('editOfferId').value = id;
-  document.getElementById('editOfferPrice').value = price;
-  document.getElementById('editOfferAmount').value = available;
+function openEditByIdx(idx) {
+  const item = activeOffersList[idx];
+  if (!item) return;
+  document.getElementById('editOfferId').value = item.id;
+  document.getElementById('editOfferPrice').value = item.price;
+  document.getElementById('editOfferAmount').value = item.available;
   openModal('editOfferModal');
 }
 
@@ -386,7 +388,7 @@ async function saveEditOffer() {
       if (!currentUser) { openModal('authModal'); return alert('⚠️ سجّل الدخول بحسابك السحابي لبدء صفقة حقيقية'); }
       selectedOffer = activeOffersList[idx];
       document.getElementById('modalTitle').innerText = selectedOffer.trader;
-      document.getElementById('modalTrader').innerText = 'USDT ' + Number(selectedOffer.price).toFixed(2);
+      document.getElementById('modalTrader').innerText = 'USDT ' + Number(selectedOffer.price);
       document.getElementById('amountInput').value = '';
       calcTotal(); openModal('orderModal');
     }
