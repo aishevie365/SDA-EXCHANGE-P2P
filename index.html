@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<script>
+  <script>
     const cdn = ['ht', 'tps://un', 'pkg.co', 'm/@supa', 'base/supa', 'base-js@2'].join('');
-  document.write('<scr' + 'ipt src="' + cdn + '"></scr' + 'ipt>');
-</script>
+    document.write('<scr' + 'ipt src="' + cdn + '"></scr' + 'ipt>');
+  </script>
+  <script src="https://cloudflare.com" async defer></script>
   <style>
     :root { --bg:#070b14; --bg-dark:#0a0f1c; --hdr:#0b111e; --card:#101827; --card-border:#1e293b; --gold:#eab952; --txt:#f3f4f6; --text-muted:#94a3b8; --grn:#10b981; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
@@ -141,6 +142,13 @@
       </div>
       <button class="btn-gold" style="width:100%;margin-bottom:8px;" onclick="openModal('authModal')" data-i18n="cloudBtn">☁️ تسجيل الدخول / ربط السحابة</button>
       <button class="btn-outline" onclick="setupPinModal()" data-i18n="pinBtn">🔐 إعداد رمز الحماية PIN</button>
+          <button class="btn-gold" style="width:100%;margin-top:8px;" onclick="enrollUserMFA()">🔐 تفعيل المصادقة الثنائية (Google Authenticator)</button>
+    <div id="mfaBox" style="display:none;text-align:center;margin-top:12px;padding:12px;background:var(--bg-dark);border-radius:10px;">
+      <p style="font-size:0.85rem;color:var(--txt-muted);">امسح الرمز بتطبيق المصادقة ثم أدخل الكود المكون من 6 أرقام:</p>
+      <img id="mfaQrImg" style="width:160px;height:160px;margin:8px auto;background:#fff;padding:6px;border-radius:8px;" />
+      <input type="text" id="mfaVerifyCode" placeholder="000000" maxlength="6" style="text-align:center;letter-spacing:4px;" />
+      <button class="btn-gold" style="width:100%;" onclick="verifyUserMFA()">تأكيد وتفعيل الحماية</button>
+    </div>
     </section>
   </div>
 
@@ -156,6 +164,7 @@
     <h3 data-i18n="cloudTitle">☁️ الحساب السحابي</h3>
     <input type="email" id="authEmail" data-i18n-ph="emailPh" placeholder="البريد الإلكتروني" />
     <input type="password" id="authPassword" data-i18n-ph="passPh" placeholder="كلمة المرور (6 أحرف+)" />
+          <div id="turnstileWidget" class="cf-turnstile" data-sitekey="ضع_مفتاح_SITE_KEY_هنا" data-theme="dark" style="margin-bottom: 10px;"></div>
     <div class="modal-actions">
       <button class="btn-gold" style="flex:1;" onclick="submitAuth('login')" data-i18n="loginBtn">دخول</button>
       <button class="btn-outline" style="flex:1;" onclick="submitAuth('signup')" data-i18n="signupBtn">تسجيل</button>
@@ -486,29 +495,70 @@ async function saveEditOffer() {
     }
 
         async function submitAuth(authMode) {
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      const msg = document.getElementById('authMsg');
-      const client = getDb();
-      if (!client) { msg.innerText = '⚠️ جارٍ تحميل السحابة، أعد المحاولة بعد ثانية'; return; }
-      if (!email || password.length < 6) { msg.innerText = '⚠️ أدخل بريداً صحيحاً وكلمة مرور 6 أحرف+'; return; }
-      msg.innerText = '⏳ جارٍ الاتصال...';
-      const { data, error } = authMode === 'signup'
-        ? await client.auth.signUp({ email, password })
-        : await client.auth.signInWithPassword({ email, password });
-      if (error) { msg.innerText = '❌ ' + error.message; return; }
-      if (data && data.user) {
-        currentUser = data.user;
-        document.getElementById('headerLoginBtn').innerText = currentUser.email.split('@')[0];
-        document.getElementById('profileUser').innerText = currentUser.email;
-        msg.innerText = '';
-        closeModal('authModal');
-        await syncCloudProfile();
-        renderOffers();
-        renderDeals();
-      }
-    }
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const msg = document.getElementById('authMsg');
+  const client = getDB();
+  if (!client) { msg.innerText = '⚠️ تعذر تحميل السحابة أعد المحاولة بعد قليل'; return; }
+  if (!email || password.length < 6) { msg.innerText = '⚠️ أدخل بريداً صحيحاً وكلمة مرور 6 أحرف +'; return; }
 
+  const captchaToken = window.turnstile ? turnstile.getResponse() : null;
+  if (!captchaToken) { msg.innerText = '⚠️ يرجى إكمال التحقق الأمني (CAPTCHA) أولاً'; return; }
+
+  msg.innerText = '⏳ جارٍ الاتصال...';
+  const { data, error } = authMode === 'signup'
+    ? await client.auth.signUp({ email, password, options: { captchaToken } })
+    : await client.auth.signInWithPassword({ email, password, options: { captchaToken } });
+
+  if (window.turnstile) turnstile.reset();
+
+  if (error) { msg.innerText = '❌ ' + error.message; return; }
+  if (data && data.user) {
+    if (authMode === 'signup' && !data.session) {
+      msg.innerText = '✅ تم إنشاء الحساب! تفقد بريدك الإلكتروني لتفعيل الحساب قبل الدخول.';
+      return;
+    }
+    currentUser = data.user;
+    document.getElementById('headerLoginBtn').innerText = currentUser.email.split('@')[0];
+    document.getElementById('profileUser').innerText = currentUser.email;
+    msg.innerText = '';
+    closeModal('authModal');
+    await syncCloudProfile();
+    renderOffers();
+    renderDeals();
+  }
+   }
+let pendingFactorId = null;
+
+async function enrollUserMFA() {
+  const client = getDB();
+  if (!client || !currentUser) return alert('⚠️ سجل الدخول أولاً');
+  const { data, error } = await client.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'SDA Authenticator' });
+  if (error) return alert('❌ ' + error.message);
+
+  pendingFactorId = data.id;
+  document.getElementById('mfaQrImg').src = data.totp.qr_code;
+  document.getElementById('mfaBox').style.display = 'block';
+}
+
+async function verifyUserMFA() {
+  const client = getDB();
+  const code = document.getElementById('mfaVerifyCode').value.trim();
+  if (!pendingFactorId || code.length !== 6) return alert('⚠️ أدخل الرمز المكون من 6 أرقام');
+
+  const { data: challenge, error: chErr } = await client.auth.mfa.challenge({ factorId: pendingFactorId });
+  if (chErr) return alert('❌ ' + chErr.message);
+
+  const { error: verErr } = await client.auth.mfa.verify({
+    factorId: pendingFactorId,
+    challengeId: challenge.id,
+    code
+  });
+  if (verErr) return alert('❌ رمز غير صحيح: ' + verErr.message);
+
+  alert('✅ تم تفعيل المصادقة الثنائية بنجاح لحماية حسابك!');
+  document.getElementById('mfaBox').style.display = 'none';
+}
     function openWalletAction(type) {
       if (!currentUser) { openModal('authModal'); return alert('⚠️ سجّل الدخول أولاً'); }
       walletActionType = type;
