@@ -463,16 +463,18 @@ async function saveEditOffer() {
       await syncCloudProfile(); renderDeals(); alert('✅ تم تحرير الضمان ونقل SDA إلى المحفظة!');
     }
     async function addOffer() {
-      const trader = document.getElementById('newTrader').value.trim() || (currentUser ? currentUser.email.split('@')[0] : 'Trader');
-      const price = parseFloat(document.getElementById('newPrice').value), available = parseFloat(document.getElementById('newAvailable').value);
-      const selectedWallets = Array.from(document.querySelectorAll('#multiWalletGroup input:checked')).map(cb => cb.value);
-      if (!price || !available || !selectedWallets.length) return alert('⚠️ أكمل السعر والكمية والمحافظ');
-      const client = getDb();
-      if (!client || !currentUser) { closeModal('adModal'); openModal('authModal'); return alert('⚠️ سجّل الدخول أولاً'); }
-      const { error } = await client.from('offers').insert([{ user_id: currentUser.id, trader_name: trader, type: currentMode, price, available, bank_name: selectedWallets.join(' • ') }]);
-      if (error) return alert('❌ خطأ: ' + error.message);
-      closeModal('adModal'); renderOffers();
-    }
+  const trader = document.getElementById('newTrader').value.trim() || (currentUser ? currentUser.email.split('@')[0] : 'Trader');
+  const price = parseFloat(document.getElementById('newPrice').value);
+  const available = parseFloat(document.getElementById('newAmount').value);
+  let selectedWallets = Array.from(document.querySelectorAll('#multiWalletGroup input:checked')).map(cb => cb.value);
+  if (selectedWallets.length === 0) selectedWallets = ['Binance Pay'];
+  if (!price || price <= 0 || !available || available <= 0) return alert('⚠️ يرجى إدخال السعر والكمية بشكل صحيح');
+  const client = getDb();
+  if (!client || !currentUser) { closeModal('adModal'); openModal('authModal'); return alert('⚠️ سجل الدخول أولاً'); }
+  const { error } = await client.from('offers').insert([{ user_id: currentUser.id, trader_name: trader, type: currentMode, price: price, available: available, bank: selectedWallets.join(' • ') }]);
+  if (error) return alert('❌ خطأ: ' + error.message);
+  closeModal('adModal'); renderOffers();
+}
 
         async function submitAuth(authMode) {
       const email = document.getElementById('authEmail').value.trim();
