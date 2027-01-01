@@ -348,7 +348,7 @@ function getDb() {
             <div class="kyc-badge">KYC ✓ | 🛡️ Escrow ${currentUser && item.user_id === currentUser.id ? `<button onclick="openEditOffer('${item.id}', ${item.price}, ${item.available})" style="background:none;border:none;color:var(--gold);cursor:pointer;margin-inline-start:8px;font-weight:800;">✏️ تعديل</button><button onclick="deleteOffer('${item.id}')" style="background:none;border:none;color:#ef4444;cursor:pointer;margin-inline-start:6px;font-weight:800;">🗑️ حذف</button>` : ''}</div>
             <div class="trader-info"><span class="on-badge"><span class="dot"></span> En ligne</span><span>${item.trader}</span></div>
           </div>
-          <div class="price">USDT ${Number(item.price).toFixed(2)}</div>
+          <div class="price">USDT ${Number(item.price)}</div>
           <div class="details-row"><span style="font-weight:600;color:#cbd5e1;max-width:60%;">${item.bank}</span><span style="text-align:end;">المتوفر: <strong style="color:#fff;">${item.available}</strong><br>SDA</span></div>
           <button class="${idx % 2 === 0 ? 'btn-gold' : 'btn-outline'}" style="width:100%;" onclick="openOrder(${idx})">${btnText}</button>
         </div>`).join('');
