@@ -164,6 +164,7 @@
     <h3 data-i18n="cloudTitle">☁️ الحساب السحابي</h3>
     <input type="email" id="authEmail" data-i18n-ph="emailPh" placeholder="البريد الإلكتروني" />
     <input type="password" id="authPassword" data-i18n-ph="passPh" placeholder="كلمة المرور (6 أحرف+)" />
+          <div id="turnstileWidget" class="cf-turnstile" data-sitekey="ضع_مفتاح_SITE_KEY_هنا" data-theme="dark" style="margin-bottom: 10px;"></div>
     <div class="modal-actions">
       <button class="btn-gold" style="flex:1;" onclick="submitAuth('login')" data-i18n="loginBtn">دخول</button>
       <button class="btn-outline" style="flex:1;" onclick="submitAuth('signup')" data-i18n="signupBtn">تسجيل</button>
@@ -502,9 +503,7 @@ async function saveEditOffer() {
   if (!email || password.length < 6) { msg.innerText = '⚠️ أدخل بريداً صحيحاً وكلمة مرور 6 أحرف +'; return; }
 
   const captchaToken = window.turnstile ? turnstile.getResponse() : null;
-            const captchaToken = window.turnstile ? turnstile.getResponse() : undefined;
-
-  msg.innerText = '⏳ جارِ الاتصال...';
+  if (!captchaToken) { msg.innerText = '⚠️ يرجى إكمال التحقق الأمني (CAPTCHA) أولاً'; return; }
 
   msg.innerText = '⏳ جارٍ الاتصال...';
   const { data, error } = authMode === 'signup'
