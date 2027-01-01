@@ -188,16 +188,16 @@
     <h3>نشر إعلان جديد</h3>
     <input type="text" id="newTrader" placeholder="اسم التاجر" />
     <input type="number" step="0.01" id="newPrice" placeholder="السعر بالدولار (USDT)" />
-    <input type="number" id="newAvailable" placeholder="الكمية المتوفرة (SDA)" />
-      <div id="multiWalletGroup" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+    <input type="number" id="newAmount" placeholder="الكمية (SDA)" />
+<div id="multiWalletGroup" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
   <label class="wallet-chip"><input type="checkbox" value="Binance Pay" checked><span>Binance Pay</span></label>
   <label class="wallet-chip"><input type="checkbox" value="OKX Pay"><span>OKX Pay</span></label>
   <label class="wallet-chip"><input type="checkbox" value="Bitget Pay"><span>Bitget Pay</span></label>
 </div>
-      <button class="btn-gold" style="flex:1;" onclick="addOffer()">نشر الإعلان</button>
-      <button class="btn-cancel" onclick="closeModal('adModal')">إلغاء</button>
-    </div>
-  </div></div>
+<div class="modal-actions">
+  <button type="button" class="btn-gold" style="flex:1;" onclick="addOffer()">نشر الإعلان</button>
+  <button type="button" class="btn-cancel" onclick="closeModal('adModal')">إلغاء</button>
+</div>
 
     <div id="walletModal" class="modal"><div class="modal-box">
     <h3 id="walletModalTitle" style="color:var(--gold);">+ إيداع SDA</h3>
