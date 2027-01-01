@@ -444,7 +444,7 @@ async function saveEditOffer() {
     async function loadChatMsgs() {
       const client = getDb(), box = document.getElementById('chatMessages');
       if (!client || !activeDealId) return;
-      const { data } = await client.from('messages').select('*').eq('deal_id', activeDealId).order('created_at', { ascending: true });
+      const { error } = await client.from('offers').insert([{ user_id: currentUser.id, trader_name: trader, type: currentMode, price: price, available: available, bank_name: selectedWallets.join(' • ') }]);
       box.innerHTML = (data && data.length) ? data.map(m => `<div style="margin-bottom:8px;padding:7px 10px;border-radius:8px;background:${currentUser && m.sender_email === currentUser.email ? 'rgba(234,185,82,.15)' : '#1e293b'};"><div style="font-size:.7rem;color:var(--gold);">${m.sender_email.split('@')[0]}</div><div>${m.content}</div></div>`).join('') : '<div style="color:var(--text-muted);text-align:center;">أرسل إثبات الدفع أو رقم المحفظة هنا</div>';
       box.scrollTop = box.scrollHeight;
     }
