@@ -119,7 +119,7 @@
       <div class="card">
         <h3 style="color:var(--gold);font-size:.95rem;margin-bottom:10px;" data-i18n="recWallets">🌐 عناوين محافظ الاستلام</h3>
         <input id="wSidra" placeholder="Sidra Chain (0x...)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--card-border);background:var(--bg-dark);color:#fff;" />
-        <input id="wUsdt" placeholder="عنوان محفظة USDT (TRC20 / BEP20)" style="width:100%;padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid var(--card-border);background:var(--bg-dark);color:#fff;">
+        <input id="wUsdt" placeholder="USDT (Binance / OKX)" style="width:100%;padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid var(--card-border);background:var(--bg-dark);color:#fff;" />
         <button class="btn-gold" style="width:100%;" onclick="saveRealWallets()" data-i18n="saveWBtn">💾 حفظ المحافظ</button>
       </div>
           <div class="card">
@@ -186,11 +186,23 @@
     <input type="number" step="0.01" id="newPrice" placeholder="السعر بالدولار (USDT)" />
     <input type="number" id="newAvailable" placeholder="الكمية المتوفرة (SDA)" />
     <div id="multiWalletGroup" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
-  <label class="wallet-chip"><input type="checkbox" value="Sidra Chain Wallet" checked><span>Sidra Chain</span></label>
-  <label class="wallet-chip"><input type="checkbox" value="USDT TRC20" checked><span>USDT TRC20</span></label>
-  <label class="wallet-chip"><input type="checkbox" value="USDT BEP20"><span>USDT BEP20</span></label>
-  <label class="wallet-chip"><input type="checkbox" value="USDT ERC20"><span>USDT ERC20</span></label>
-</div>
+      <label class="wallet-chip"><input type="checkbox" value="Binance Pay" checked><span>Binance Pay</span></label>
+      <label class="wallet-chip"><input type="checkbox" value="OKX Pay" checked><span>OKX Pay</span></label>
+      <label class="wallet-chip"><input type="checkbox" value="Bybit Pay" checked><span>Bybit Pay</span></label>
+      <label class="wallet-chip"><input type="checkbox" value="Bitget Pay" checked><span>Bitget Pay</span></label>
+      <label class="wallet-chip"><input type="checkbox" value="KuCoin Pay"><span>KuCoin Pay</span></label>
+      <label class="wallet-chip"><input type="checkbox" value="MEXC Global"><span>MEXC Global</span></label>
+      <label class="wallet-chip"><input type="checkbox" value="Gate.io"><span>Gate.io</span></label>
+      <label class="wallet-chip"><input type="checkbox" value="Sidra Chain Wallet"><span>Sidra Chain</span></label>
+      <label class="wallet-chip"><input type="checkbox" value="MetaMask"><span>MetaMask</span></label>
+      <label class="wallet-chip"><input type="checkbox" value="Trust Wallet"><span>Trust Wallet</span></label>
+      <label class="wallet-chip"><input type="checkbox" value="OKX Web3"><span>OKX Web3</span></label>
+      <label class="wallet-chip"><input type="checkbox" value="Binance Web3"><span>Binance Web3</span></label>
+      <label class="wallet-chip"><input type="checkbox" value="SafePal"><span>SafePal</span></label>
+      <label class="wallet-chip"><input type="checkbox" value="USDT TRC20"><span>USDT TRC20</span></label>
+      <label class="wallet-chip"><input type="checkbox" value="USDT BEP20"><span>USDT BEP20</span></label>
+      <label class="wallet-chip"><input type="checkbox" value="USDT ERC20"><span>USDT ERC20</span></label>
+    </div>
     <div class="modal-actions">
       <button class="btn-gold" style="flex:1;" onclick="addOffer()">نشر الإعلان</button>
       <button class="btn-cancel" onclick="closeModal('adModal')">إلغاء</button>
@@ -309,199 +321,30 @@ function getDb() {
       document.getElementById('feesBox').innerText = platformFees.toFixed(2) + ' USDT';
     }
 
-async function fetchRealSidraBalance(addr) {
-  if (!addr || !addr.trim().startsWith('0x')) return 0;
-  const cleanAddr = addr.trim();
-  
-  // المحاولة 1: القراءة المباشرة من خادم Sidra Chain RPC الرسمي
-  try {
-    const res = await fetch('https://node.sidrachain.com', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        jsonrpc: '2.0',
-        method: 'eth_getBalance',
-        params: [cleanAddr, 'latest'],
-        id: 1
-      })
-    });
-    const json = await res.json();
-    if (json && json.result) {
-      const val = parseInt(json.result, 16) / 1e18;
-      if (!isNaN(val)) return val;
+            async function syncCloudProfile() {
+      const client = getDb();
+      if (!client || !currentUser) return;
+      const { data } = await client.from('profiles').select('*').eq('id', currentUser.id).single();
+      if (data) {
+        userBalance = Number(data.balance) || 0;
+        if (data.sidra_wallet) document.getElementById('wSidra').value = data.sidra_wallet;
+        if (data.usdt_wallet) document.getElementById('wUsdt').value = data.usdt_wallet;
+      }
+      updateBalanceDisplay();
     }
-  } catch (e) { console.warn('RPC fallback to explorer...'); }
 
-  // المحاولة 2 (احتياطية): القراءة من مستكشف الكتل Sidra Ledger API
-  try {
-    const res2 = await fetch(`https://sidrachain.com{cleanAddr}`);
-    const data2 = await res2.json();
-    if (data2 && data2.coin_balance) {
-      return Number(data2.coin_balance) / 1e18;
+    function updateBalanceDisplay() {
+      const usdt = (userBalance * 0.03).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const sda = userBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
+      document.getElementById('homeBalanceSDA').innerText = sda + ' SDA';
+      document.getElementById('homeBalanceUSDT').innerText = '≈ ' + usdt + ' USDT';
+      document.getElementById('walletBalance').innerText = sda + ' SDA';
+      document.getElementById('walletUSDT').innerText = '≈ ' + usdt + ' USDT';
+      const escTxt = (translations[currentLang].escrowLbl || '🔒 محجوز في الضمان: ') + escrowBalance.toFixed(2) + ' SDA';
+      document.getElementById('homeEscrowLock').innerText = escTxt;
+      document.getElementById('walletEscrowLock').innerText = escTxt;
+      document.getElementById('feesBox').innerText = platformFees.toFixed(2) + ' USDT';
     }
-  } catch (e) { console.error('Explorer error:', e); }
-
-  return 0;
-}
-
-async function fetchRealUsdtBalance(addr) {
-  if (!addr) return 0;
-  const cleanAddr = addr.trim();
-  
-  // 1. شبكة TRC20 (العناوين التي تبدأ بـ T)
-  if (cleanAddr.startsWith('T')) {
-    try {
-      const res = await fetch(`https://trongrid.io{cleanAddr}`);
-      const json = await res.json();
-      const tokens = json.data?.[0]?.trc20 || [];
-      const usdt = tokens.find(t => t['TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t']);
-      return usdt ? parseInt(usdt['TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t']) / 1e6 : 0;
-    } catch (e) { return 0; }
-  }
-  
-  // 2. شبكة BEP20 (العناوين التي تبدأ بـ 0x)
-  if (cleanAddr.startsWith('0x')) {
-    try {
-      const dataHex = '0x70a08231' + cleanAddr.slice(2).padStart(64, '0');
-      const res = await fetch('https://binance.org', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          jsonrpc: '2.0',
-          method: 'eth_call',
-          params: [{ to: '0x55d398326f99059fF775485246999027B3197955', data: dataHex }, 'latest'],
-          id: 1
-        })
-      });
-      const json = await res.json();
-      const val = parseInt(json.result, 16) / 1e18;
-      return isNaN(val) ? 0 : val;
-    } catch (e) { return 0; }
-  }
-  return 0;
-}
-
-let realUsdtBalance = 0;
-
-async function syncCloudProfile() {
-  const client = getDb();
-  if (!client || !currentUser) return;
-  const { data } = await client.from('profiles').select('*').eq('id', currentUser.id).single();
-  if (data) {
-    if (data.sidra_wallet) document.getElementById('wSidra').value = data.sidra_wallet;
-    if (data.usdt_wallet) document.getElementById('wUsdt').value = data.usdt_wallet;
-    
-    const sdaOnChain = await fetchRealSidraBalance(data.sidra_wallet);
-    const usdtOnChain = await fetchRealUsdtBalance(data.usdt_wallet);
-    
-    userBalance = data.sidra_wallet ? sdaOnChain : (Number(data.balance) || 0);
-    realUsdtBalance = usdtOnChain;
-  }
-  updateBalanceDisplay();
-}
-
-function updateBalanceDisplay() {
-  const usdt = realUsdtBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-async function fetchRealSidraBalance(addr) {
-  if (!addr || !addr.trim().startsWith('0x')) return 0;
-  try {
-    const res = await fetch('https://sidrachain.com', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        jsonrpc: '2.0',
-        method: 'eth_getBalance',
-        params: [addr.trim(), 'latest'],
-        id: 1
-      })
-    });
-    const json = await res.json();
-    if (json && json.result) {
-      const val = parseInt(json.result, 16) / 1e18;
-      return isNaN(val) ? 0 : val;
-    }
-  } catch (e) {}
-  return 0;
-}
-
-async function fetchRealUsdtBalance(addr) {
-  if (!addr) return 0;
-  const cleanAddr = addr.trim();
-  if (cleanAddr.startsWith('T')) {
-    try {
-      const res = await fetch('https://trongrid.io' + cleanAddr);
-      const json = await res.json();
-      const tokens = (json.data && json.data[0] && json.data[0].trc20) ? json.data[0].trc20 : [];
-      const usdt = tokens.find(function(t) { return t['TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t']; });
-      return usdt ? parseInt(usdt['TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t']) / 1e6 : 0;
-    } catch (e) { return 0; }
-  }
-  if (cleanAddr.startsWith('0x')) {
-    try {
-      const dataHex = '0x70a08231' + cleanAddr.slice(2).padStart(64, '0');
-      const res = await fetch('https://binance.org', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          jsonrpc: '2.0',
-          method: 'eth_call',
-          params: [{ to: '0x55d398326f99059fF775485246999027B3197955', data: dataHex }, 'latest'],
-          id: 1
-        })
-      });
-      const json = await res.json();
-      const val = parseInt(json.result, 16) / 1e18;
-      return isNaN(val) ? 0 : val;
-    } catch (e) { return 0; }
-  }
-  return 0;
-}
-
-let realUsdtBalance = 0;
-
-async function syncCloudProfile() {
-  const client = getDb();
-  if (!client || !currentUser) return;
-  const { data } = await client.from('profiles').select('*').eq('id', currentUser.id).single();
-  if (data) {
-    if (data.sidra_wallet) document.getElementById('wSidra').value = data.sidra_wallet;
-    if (data.usdt_wallet) document.getElementById('wUsdt').value = data.usdt_wallet;
-    const sdaOnChain = await fetchRealSidraBalance(data.sidra_wallet);
-    const usdtOnChain = await fetchRealUsdtBalance(data.usdt_wallet);
-    userBalance = data.sidra_wallet ? sdaOnChain : (Number(data.balance) || 0);
-    realUsdtBalance = usdtOnChain;
-  }
-  updateBalanceDisplay();
-}
-
-function updateBalanceDisplay() {
-  const usdt = realUsdtBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const sda = userBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  document.getElementById('homeBalanceSDA').innerText = sda + ' SDA';
-  document.getElementById('homeBalanceUSDT').innerText = '≈ ' + usdt + ' USDT';
-  document.getElementById('walletBalance').innerText = sda + ' SDA';
-  document.getElementById('walletUSDT').innerText = 'الرصيد الفعلي ' + usdt + ' USDT';
-  const escTxt = (translations[currentLang].escrowLbl || 'محجوز في الضمان: ') + escrowBalance.toFixed(2) + ' SDA';
-  document.getElementById('homeEscrowLock').innerText = escTxt;
-  document.getElementById('walletEscrowLock').innerText = escTxt;
-  document.getElementById('feesBox').innerText = platformFees.toFixed(2) + ' USDT';
-}
-
-function updateBalanceDisplay() {
-  const usdtVal = realUsdtBalance > 0 ? realUsdtBalance : (userBalance * 0.03);
-  const usdt = usdtVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const sda = userBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  
-  document.getElementById('homeBalanceSDA').innerText = sda + ' SDA';
-  document.getElementById('homeBalanceUSDT').innerText = '≈ ' + usdt + ' USDT';
-  document.getElementById('walletBalance').innerText = sda + ' SDA';
-  document.getElementById('walletUSDT').innerText = '≈ ' + usdt + ' USDT';
-  
-  const escTxt = (translations[currentLang].escrowLbl || 'محجوز في الضمان: ') + escrowBalance.toFixed(2) + ' SDA';
-  document.getElementById('homeEscrowLock').innerText = escTxt;
-  document.getElementById('walletEscrowLock').innerText = escTxt;
-  document.getElementById('feesBox').innerText = platformFees.toFixed(2) + ' USDT';
-}
 
     async function renderOffers() {
       const t = translations[currentLang], list = document.getElementById('offersList'), btnText = currentMode === 'buy' ? t.buyBtn : t.sellBtn, client = getDb();
