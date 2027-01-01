@@ -444,7 +444,7 @@ async function saveEditOffer() {
     async function loadChatMsgs() {
       const client = getDb(), box = document.getElementById('chatMessages');
       if (!client || !activeDealId) return;
-      const { error } = await client.from('offers').insert([{ user_id: currentUser.id, trader_name: trader, type: currentMode, price: price, available: available, bank_name: selectedWallets.join(' • ') }]);
+      const { data } = await client.from('messages').select('*').eq('deal_id', activeDealId).order('created_at', { ascending: true });
       box.innerHTML = (data && data.length) ? data.map(m => `<div style="margin-bottom:8px;padding:7px 10px;border-radius:8px;background:${currentUser && m.sender_email === currentUser.email ? 'rgba(234,185,82,.15)' : '#1e293b'};"><div style="font-size:.7rem;color:var(--gold);">${m.sender_email.split('@')[0]}</div><div>${m.content}</div></div>`).join('') : '<div style="color:var(--text-muted);text-align:center;">أرسل إثبات الدفع أو رقم المحفظة هنا</div>';
       box.scrollTop = box.scrollHeight;
     }
@@ -472,7 +472,7 @@ async function saveEditOffer() {
   if (!price || price <= 0 || !available || available <= 0) return alert('⚠️ يرجى إدخال السعر والكمية بشكل صحيح');
   const client = getDb();
   if (!client || !currentUser) { closeModal('adModal'); openModal('authModal'); return alert('⚠️ سجل الدخول أولاً'); }
-  const { error } = await client.from('offers').insert([{ user_id: currentUser.id, trader_name: trader, type: currentMode, price: price, available: available, bank: selectedWallets.join(' • ') }]);
+  const { error } = await client.from('offers').insert([{ user_id: currentUser.id, trader_name: trader, type: currentMode, price: price, available: available, bank_name: selectedWallets.join(' • ') }]);
   if (error) return alert('❌ خطأ: ' + error.message);
   closeModal('adModal'); renderOffers();
 }
