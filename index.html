@@ -503,7 +503,9 @@ async function saveEditOffer() {
   if (!email || password.length < 6) { msg.innerText = '⚠️ أدخل بريداً صحيحاً وكلمة مرور 6 أحرف +'; return; }
 
   const captchaToken = window.turnstile ? turnstile.getResponse() : null;
-  if (!captchaToken) { msg.innerText = '⚠️ يرجى إكمال التحقق الأمني (CAPTCHA) أولاً'; return; }
+            const captchaToken = window.turnstile ? turnstile.getResponse() : undefined;
+
+  msg.innerText = '⏳ جارِ الاتصال...';
 
   msg.innerText = '⏳ جارٍ الاتصال...';
   const { data, error } = authMode === 'signup'
