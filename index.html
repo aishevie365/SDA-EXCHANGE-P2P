@@ -511,29 +511,40 @@ async function sendChatMsg() {
   if (isTurnstileActive && !captchaToken) { msg.innerText = '⚠️ يرجى إكمال التحقق الأمني (CAPTCHA) أولاً'; return; }
 
 
-  msg.innerText = '⏳ جارٍ الاتصال...';
-  const { data, error } = authMode === 'signup'
-    ? await client.auth.signUp({ email, password, options: { captchaToken } })
-    : await client.auth.signInWithPassword({ email, password, options: { captchaToken } });
+    msg.innerText = '⏳ جارٍ الاتصال بالسحابة...';
+  try {
+    const authPayload = captchaToken ? { email, password, options: { captchaToken } } : { email, password };
+    const { data, error } = authMode === 'signup'
+      ? await client.auth.signUp(authPayload)
+      : await client.auth.signInWithPassword(authPayload);
 
-  if (window.turnstile) turnstile.reset();
+    if (window.turnstile && isTurnstileActive) turnstile.reset();
 
-  if (error) { msg.innerText = '❌ ' + error.message; return; }
-  if (data && data.user) {
-    if (authMode === 'signup' && !data.session) {
-      msg.innerText = '✅ تم إنشاء الحساب! تفقد بريدك الإلكتروني لتفعيل الحساب قبل الدخول.';
-      return;
+    if (error) { msg.innerText = '❌ ' + error.message; return; }
+    if (data && data.user) {
+      if (authMode === 'signup' && !data.session) {
+        msg.innerText = '✅ تم إنشاء الحساب! تفقد بريدك الإلكتروني لتفعيل الحساب قبل الدخول.';
+        return;
+      }
+      currentUser = data.user;
+      const hdrBtn = document.getElementById('headerLoginBtn');
+      if (hdrBtn) hdrBtn.innerText = currentUser.email.split('@')[0];
+      const profEl = document.getElementById('profileUser');
+      if (profEl) profEl.innerText = currentUser.email;
+      msg.innerText = '';
+      closeModal('authModal');
+      if (typeof updateLogoutButton === 'function') updateLogoutButton();
+      await syncCloudProfile();
+      renderOffers();
+      renderDeals();
+    } else {
+      msg.innerText = '⚠️ تعذر إتمام الدخول، تحقق من البيانات.';
     }
-    currentUser = data.user;
-    document.getElementById('headerLoginBtn').innerText = currentUser.email.split('@')[0];
-    document.getElementById('profileUser').innerText = currentUser.email;
-    msg.innerText = '';
-    closeModal('authModal');
-    await syncCloudProfile();
-    renderOffers();
-    renderDeals();
+  } catch (err) {
+    msg.innerText = '❌ خطأ في الاتصال: ' + (err.message || err);
   }
-   }
+}
+  
 let pendingFactorId = null;
 
 async function enrollUserMFA() {
