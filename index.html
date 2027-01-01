@@ -4,9 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>
-    const cdn = ['ht', 'tps://un', 'pkg.co', 'm/@supa', 'base/supa', 'base-js@2'].join('');
-    document.write('<scr' + 'ipt src="' + cdn + '"></scr' + 'ipt>');
-  </script>
+  const s = document.createElement('script');
+  s.src = ['https://cdn.js', 'delivr.net/npm/@supa', 'base/supa', 'base-js@2/dist/umd/supa', 'base.min.js'].join('');
+  document.head.appendChild(s);
+</script>
+
   <script src="https://cloudflare.com" async defer></script>
   <style>
     :root { --bg:#070b14; --bg-dark:#0a0f1c; --hdr:#0b111e; --card:#101827; --card-border:#1e293b; --gold:#eab952; --txt:#f3f4f6; --text-muted:#94a3b8; --grn:#10b981; }
@@ -165,6 +167,8 @@
     <input type="email" id="authEmail" data-i18n-ph="emailPh" placeholder="البريد الإلكتروني" />
     <input type="password" id="authPassword" data-i18n-ph="passPh" placeholder="كلمة المرور (6 أحرف+)" />
           <div id="turnstileWidget" class="cf-turnstile" data-sitekey="ضع_مفتاح_SITE_KEY_هنا" data-theme="dark" style="margin-bottom: 10px;"></div>
+    <div class="modal-actions">
+          <p id="authMsg" style="margin:8px 0;font-size:.85rem;color:#ef4444;text-align:center;min-height:18px;"></p>
     <div class="modal-actions">
       <button class="btn-gold" style="flex:1;" onclick="submitAuth('login')" data-i18n="loginBtn">دخول</button>
       <button class="btn-outline" style="flex:1;" onclick="submitAuth('signup')" data-i18n="signupBtn">تسجيل</button>
@@ -354,8 +358,8 @@ function getDb() {
 
     
 
-    async function renderOffers() {
-  const t = translations[currentLang], list = document.getElementById('offersList'), btnText = currentMode === 'buy' ? t.buyBtn : t.sellBtn;
+      async function renderOffers() {
+  const t = translations[currentLang], list = document.getElementById('offersList'), btnText = currentMode === 'buy' ? t.buyBtn : t.sellBtn, client = getDb();
   if (!client) return;
   const { data } = await client.from('offers').select('*').eq('type', currentMode).gt('available', 0).order('id', { ascending: false });
   activeOffersList = (data || []).map(o => ({ id: o.id, user_id: o.user_id, trader: o.trader_name, price: o.price, available: o.available, bank: o.payment_method }));
