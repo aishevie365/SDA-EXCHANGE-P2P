@@ -554,11 +554,15 @@ async function sendChatMsg() {
 let pendingFactorId = null;
 
 async function enrollUserMFA() {
-  const client = getDB();
+  const client = getDb();
   if (!client || !currentUser) return alert('⚠️ سجل الدخول أولاً');
+  const { data: factors } = await client.auth.mfa.listFactors();
+  if (factors?.totp?.some(f => f.status === 'verified')) return alert('✅ المصادقة الثنائية مفعّلة مسبقاً لحسابك!');
+  for (const f of (factors?.all || [])) {
+    if (f.status === 'unverified') await client.auth.mfa.unenroll({ factorId: f.id });
+  }
   const { data, error } = await client.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'SDA Authenticator' });
   if (error) return alert('❌ ' + error.message);
-
   pendingFactorId = data.id;
   document.getElementById('mfaQrImg').src = data.totp.qr_code;
   document.getElementById('mfaBox').style.display = 'block';
