@@ -274,7 +274,8 @@ function getDb() {
   }
   return sbClient;
 }
-        let currentLang = 'ar', currentMode = 'buy', currentUser = null, selectedOffer = null, activeDealId = null, walletActionType = 'deposit';
+     const getDB = getDb;  
+  let currentLang = 'ar', currentMode = 'buy', currentUser = null, selectedOffer = null, activeDealId = null, walletActionType = 'deposit';
     let userBalance = 0, escrowBalance = 0, platformFees = 0, deals = [], activeOffersList = [];
     let savedPinHash = localStorage.getItem('sda_pin_hash') || '', pendingCallback = null, isSettingPin = false, chatTimer = null;
   function escapeHTML(str) {
