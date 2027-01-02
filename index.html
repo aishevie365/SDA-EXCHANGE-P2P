@@ -491,23 +491,31 @@ async function sendChatMsg() {
 }
 
 
-    async function completeDeal(dealId) {
-      const client = getDb();
-      const { error } = await client.rpc('release_escrow_deal', { p_deal_id: dealId });
-      if (error) return alert('❌ ' + error.message);
-      await syncCloudProfile(); renderDeals(); alert('✅ تم تحرير الضمان ونقل SDA إلى المحفظة!');
-    }
     async function addOffer() {
-      const trader = document.getElementById('newTrader').value.trim() || (currentUser ? currentUser.email.split('@')[0] : 'Trader');
-      const price = parseFloat(document.getElementById('newPrice').value), available = parseFloat(document.getElementById('newAvailable').value);
-      const selectedWallets = Array.from(document.querySelectorAll('#multiWalletGroup input:checked')).map(cb => cb.value);
-      if (!price || !available || !selectedWallets.length) return alert('⚠️ أكمل السعر والكمية والمحافظ');
-      const client = getDb();
-      if (!client || !currentUser) { closeModal('adModal'); openModal('authModal'); return alert('⚠️ سجّل الدخول أولاً'); }
-      const { error } = await client.from('offers').insert([{ user_id: currentUser.id, trader_name: trader, type: currentMode, price, available, bank_name: selectedWallets.join(' • ') }]);
-      if (error) return alert('❌ خطأ: ' + error.message);
-      closeModal('adModal'); renderOffers();
-    }
+  const trader = document.getElementById('newTrader').value.trim() || (currentUser ? currentUser.email.split('@')[0] : 'Trader');
+  const price = parseFloat(document.getElementById('newPrice').value);
+  const available = parseFloat(document.getElementById('newAvailable').value);
+  const selectedWallets = Array.from(document.querySelectorAll('#multiWalletGroup input:checked')).map(cb => cb.value);
+  if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(available) || available <= 0 || !selectedWallets.length) {
+    return alert('⚠️ أكمل السعر والكمية الصحيحة واختر وسيلة دفع واحدة على الأقل');
+  }
+  const client = getDb();
+  if (!client || !currentUser) { closeModal('adModal'); openModal('authModal'); return alert('⚠️ سجل الدخول أولاً'); }
+  const { error } = await client.from('offers').insert([{
+    user_id: currentUser.id,
+    trader_name: trader,
+    type: currentMode,
+    price: price,
+    available: available,
+    payment_method: selectedWallets.join(' / ')
+  }]);
+  if (error) return alert('❌ فشل نشر الإعلان: ' + error.message);
+  document.getElementById('newPrice').value = '';
+  document.getElementById('newAvailable').value = '';
+  closeModal('adModal');
+  alert('✅ تم نشر إعلانك بنجاح!');
+  renderOffers();
+}
 
         async function submitAuth(authMode) {
   const email = document.getElementById('authEmail').value.trim();
