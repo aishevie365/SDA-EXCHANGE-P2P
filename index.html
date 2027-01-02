@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>document.write('<scr'+'ipt src="https://jsdelivr.net"></scr'+'ipt>');</script>
+  <script>
+  const u = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+  document.write('<scr' + 'ipt src="' + u + '"></scr' + 'ipt>');
+</script>
   <script src="https://cloudflare.com" async defer></script>
   <style>
     :root { --bg:#070b14; --bg-dark:#0a0f1c; --hdr:#0b111e; --card:#101827; --card-border:#1e293b; --gold:#eab952; --txt:#f3f4f6; --text-muted:#94a3b8; --grn:#10b981; }
