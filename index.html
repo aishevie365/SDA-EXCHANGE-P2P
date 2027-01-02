@@ -356,17 +356,16 @@ function getDb() {
     }
 
     
-
-      async function renderOffers() {
+async function renderOffers() {
   const t = translations[currentLang], list = document.getElementById('offersList'), btnText = currentMode === 'buy' ? t.buyBtn : t.sellBtn, client = getDb();
   if (!client) return;
-  const { data } = await client.from('offers').select('*').eq('type', currentMode).gt('available', 0).order('id', { ascending: false });
+  const { data } = await client.from('offers').select('*').eq('type', currentMode).gt('available', 0).order('created_at', { ascending: false });
   activeOffersList = (data || []).map(o => ({ id: o.id, user_id: o.user_id, trader: o.trader_name, price: o.price, available: o.available, bank: o.payment_method }));
   if (!activeOffersList.length) { list.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);">${escapeHTML(t.noOffers || 'لا توجد عروض متاحة حالياً')}</div>`; return; }
   list.innerHTML = activeOffersList.map((item, idx) => `
     <div class="card">
       <div class="card-row">
-        <div class="kyc-badge">KYC ✓ | 🛡️ Escrow ${currentUser && item.user_id === currentUser.id ? `<button onclick="openEditOffer(${Number(item.id)},${Number(item.price)},${Number(item.available)})" style="background:none;border:none;color:var(--gold);cursor:pointer;">✏️</button><button onclick="deleteOffer(${Number(item.id)})" style="background:none;border:none;color:#ef4444;cursor:pointer;">🗑️</button>` : ''}</div>
+        <div class="kyc-badge">KYC ✓ | 🛡️ Escrow ${currentUser && item.user_id === currentUser.id ? `<button onclick="openEditOffer('${escapeHTML(item.id)}',${Number(item.price)},${Number(item.available)})" style="background:none;border:none;color:var(--gold);cursor:pointer;font-size:1rem;">✏️</button><button onclick="deleteOffer('${escapeHTML(item.id)}')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:1rem;">🗑️</button>` : ''}</div>
         <div class="trader-info"><span class="on-badge"><span class="dot"></span> En ligne</span><span>${escapeHTML(item.trader)}</span></div>
       </div>
       <div class="price">USDT ${Number(item.price).toFixed(2)}</div>
@@ -375,8 +374,7 @@ function getDb() {
     </div>`).join('');
 }
 
-
-    async function deleteOffer(id) {
+async function deleteOffer(id) {
   const client = getDb();
   if (!client || !confirm('هل تريد حذف هذا الإعلان نهائياً؟')) return;
   const { error } = await client.from('offers').delete().eq('id', id);
@@ -403,34 +401,46 @@ async function saveEditOffer() {
   renderOffers();
 }
 
+function openOrder(idx) {
+  if (!currentUser) { openModal('authModal'); return alert('⚠️ سجّل الدخول بحسابك السحابي لبدء صفقة حقيقية'); }
+  selectedOffer = activeOffersList[idx];
+  if (!selectedOffer) return;
+  document.getElementById('modalTitle').innerText = selectedOffer.trader;
+  document.getElementById('modalTrader').innerText = 'USDT ' + Number(selectedOffer.price).toFixed(2);
+  document.getElementById('amountInput').value = '';
+  calcTotal(); openModal('orderModal');
+}
 
-    function openOrder(idx) {
-      if (!currentUser) { openModal('authModal'); return alert('⚠️ سجّل الدخول بحسابك السحابي لبدء صفقة حقيقية'); }
-      selectedOffer = activeOffersList[idx];
-      document.getElementById('modalTitle').innerText = selectedOffer.trader;
-      document.getElementById('modalTrader').innerText = 'USDT ' + Number(selectedOffer.price).toFixed(2);
-      document.getElementById('amountInput').value = '';
-      calcTotal(); openModal('orderModal');
-    }
+function calcTotal() {
+  const amt = parseFloat(document.getElementById('amountInput').value) || 0;
+  const base = amt * (selectedOffer ? Number(selectedOffer.price) : 0), fee = base * 0.02;
+  document.getElementById('basePrice').innerText = 'USDT ' + base.toFixed(2);
+  document.getElementById('feePrice').innerText = 'USDT ' + fee.toFixed(2);
+  document.getElementById('totalPrice').innerText = 'USDT ' + (base + fee).toFixed(2);
+}
 
-    function calcTotal() {
-      const amt = parseFloat(document.getElementById('amountInput').value) || 0;
-      const base = amt * (selectedOffer ? Number(selectedOffer.price) : 0), fee = base * 0.02;
-      document.getElementById('basePrice').innerText = 'USDT ' + base.toFixed(2);
-      document.getElementById('feePrice').innerText = 'USDT ' + fee.toFixed(2);
-      document.getElementById('totalPrice').innerText = 'USDT ' + (base + fee).toFixed(2);
-    }
+async function confirmOrder() {
+  const amt = parseFloat(document.getElementById('amountInput').value), client = getDb();
+  if (!amt || amt <= 0 || amt > selectedOffer.available) return alert('⚠️ كمية غير صالحة');
+  if (currentMode === 'sell' && amt > userBalance) return alert('⚠️ رصيدك السحابي غير كافٍ');
+  const base = amt * Number(selectedOffer.price), fee = base * 0.02;
+  const isBuy = currentMode === 'buy';
+  const { error } = await client.from('deals').insert([{
+    offer_id: selectedOffer.id,
+    buyer_id: isBuy ? currentUser.id : selectedOffer.user_id,
+    seller_id: isBuy ? selectedOffer.user_id : currentUser.id,
+    trader_name: selectedOffer.trader,
+    type: isBuy ? 'شراء SDA' : 'بيع SDA',
+    amount: amt,
+    total_usdt: base + fee,
+    fee_usdt: fee,
+    status: 'pending'
+  }]);
+  if (error) return alert('❌ خطأ: ' + error.message);
+  await client.from('offers').update({ available: selectedOffer.available - amt }).eq('id', selectedOffer.id);
+  closeModal('orderModal'); switchPage('deals'); renderOffers();
+}
 
-    async function confirmOrder() {
-      const amt = parseFloat(document.getElementById('amountInput').value), client = getDb();
-      if (!amt || amt <= 0 || amt > selectedOffer.available) return alert('⚠️ كمية غير صالحة');
-      if (currentMode === 'sell' && amt > userBalance) return alert('⚠️ رصيدك السحابي غير كافٍ');
-      const base = amt * Number(selectedOffer.price), fee = base * 0.02;
-      const { error } = await client.from('deals').insert([{ offer_id: String(selectedOffer.id), buyer_id: currentUser.id, seller_id: selectedOffer.user_id, trader_name: selectedOffer.trader, type: currentMode === 'buy' ? 'شراء SDA' : 'بيع SDA', amount: amt, total_usdt: base + fee, fee_usdt: fee }]);
-      if (error) return alert('❌ خطأ: ' + error.message);
-      await client.from('offers').update({ available: selectedOffer.available - amt }).eq('id', selectedOffer.id);
-      closeModal('orderModal'); switchPage('deals'); renderOffers();
-    }
 
     async function renderDeals() {
   const t = translations[currentLang], list = document.getElementById('dealsList'), client = getDb();
